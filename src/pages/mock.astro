@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Quiz from '../islands/Quiz.tsx';
+import { url } from '../lib/url';
+---
+<Base title="모의고사" tab="review">
+  <h1>모의고사</h1>
+  <p class="row small"><a href={url('review/')}>카드</a> · <a href={url('quiz/')}>퀴즈</a> · <span class="chip plain">모의고사</span></p>
+  <Quiz client:only="preact" base={url('')} mock />
+</Base>
