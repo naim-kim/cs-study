@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  tab?: 'today' | 'review' | 'games' | 'find' | 'none';
+}
+const { title, description = 'CS·AWS·정처기·SQLD를 한곳에서: 개념, 카드, 퀴즈, 진도.', tab = 'none' } = Astro.props;
+const tabs = [
+  { id: 'today', label: '오늘', ic: '☀', href: url('') },
+  { id: 'review', label: '복습', ic: '↻', href: url('review/') },
+  { id: 'games', label: '게임', ic: '◆', href: url('games/') },
+  { id: 'find', label: '찾기', ic: '⌕', href: url('find/') },
+];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      crossorigin
+    />
+    <title>{title} · cs-study</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href={url('')}>cs-study</a>
+        <span class="spacer"></span>
+        <a class="iconlink" href={url('settings/')} aria-label="설정">☰</a>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <nav class="tabbar" aria-label="주요 메뉴">
+      <ul>
+        {tabs.map((t) => (
+          <li>
+            <a href={t.href} aria-current={tab === t.id ? 'page' : undefined}>
+              <span class="ic" aria-hidden="true">{t.ic}</span>
+              {t.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </body>
+</html>

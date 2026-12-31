@@ -1,0 +1,6 @@
+---
+import { GOAL_INFO, type Goal } from '../lib/goals';
+interface Props { goals: Goal[] }
+const { goals } = Astro.props;
+---
+<span class="chips">{goals.map((g) => <span class={`chip ${g}`}>{GOAL_INFO[g].short}</span>)}</span>

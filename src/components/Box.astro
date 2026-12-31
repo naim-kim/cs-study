@@ -1,0 +1,23 @@
+---
+import { GOAL_INFO, type Goal } from '../lib/goals';
+interface Props {
+  kind: 'under' | 'trap' | 'analogy' | 'misconception' | 'tryit';
+  goal?: Goal;
+  title?: string;
+}
+const { kind, goal, title } = Astro.props;
+const defaults = {
+  under: 'CS 속 들여다보기 (CS under the hood)',
+  trap: '시험 함정',
+  analogy: '비유',
+  misconception: '흔한 오해',
+  tryit: '직접 해보기',
+};
+const label = title ?? (kind === 'trap' && goal ? `${GOAL_INFO[goal].short} 함정` : defaults[kind]);
+---
+<aside class={`box ${kind}`}>
+  <span class="box-title">
+    {goal && <span class={`chip ${goal}`}>{GOAL_INFO[goal].short}</span>} {label}
+  </span>
+  <slot />
+</aside>
