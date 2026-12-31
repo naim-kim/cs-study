@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+const games = [
+  { href: 'games/cidr/', name: 'CIDR 서브넷 챌린지', desc: '블록 크기, AWS 사용 가능 IP, 네트워크 주소. VPC 전에 손에 익히기.', tag: 'SAA · 정처기 · 면접' },
+  { href: 'concepts/request-journey/', name: '패킷의 여행', desc: 'DNS → TCP → TLS → HTTP를 한 단계씩 눌러 보기.', tag: 'SAA · 면접' },
+];
+const soon = ['보안 그룹 vs NACL: 허용될까?', 'AWS 서비스 고르기 시나리오', 'IAM 정책: 허용될까?', 'SQL 결과 맞히기'];
+---
+<Base title="게임" tab="games">
+  <h1>게임</h1>
+  <p class="small muted">짧게(3분 이내), 한 손으로. 결과는 진도에 들어가요.</p>
+  <ul class="list">
+    {games.map((g) => (<li><a href={url(g.href)}><strong>{g.name}</strong> <span class="chip plain">{g.tag}</span><br /><span class="small muted">{g.desc}</span></a></li>))}
+  </ul>
+  <h2>준비 중</h2>
+  <ul class="small muted">{soon.map((s) => <li>{s}</li>)}</ul>
+</Base>

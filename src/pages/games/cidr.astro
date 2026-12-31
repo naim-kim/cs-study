@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import CidrGame from '../../islands/games/CidrGame.tsx';
+---
+<Base title="CIDR 서브넷 챌린지" tab="games">
+  <h1>CIDR 서브넷 챌린지</h1>
+  <CidrGame client:only="preact" />
+  <h2>규칙의 근거</h2>
+  <ul class="small">
+    <li>/n 블록의 주소 수 = 2^(32−n): <a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632 (CIDR)</a></li>
+    <li>AWS는 서브넷마다 5개 IP(앞 4개, 마지막 1개)를 예약: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html">Amazon VPC User Guide · Subnet CIDR blocks</a></li>
+    <li>사설 주소 대역 10/8, 172.16/12, 192.168/16: <a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918</a></li>
+  </ul>
+</Base>
