@@ -55,5 +55,37 @@ const tabs = [
         ))}
       </ul>
     </nav>
+    <script>
+      // Diagrams fit the screen width; tapping one opens it at full size in an overlay.
+      for (const pic of document.querySelectorAll('article picture')) {
+        const hint = document.createElement('span');
+        hint.className = 'zoom-hint';
+        hint.textContent = '그림을 누르면 크게 볼 수 있어요';
+        pic.after(hint);
+        pic.addEventListener('click', () => {
+          const img = pic.querySelector('img');
+          if (!img) return;
+          const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+          const src = dark ? pic.querySelector('source')?.getAttribute('srcset') ?? img.src : img.src;
+          const box = document.createElement('div');
+          box.className = 'zoom-overlay';
+          box.setAttribute('role', 'dialog');
+          box.setAttribute('aria-label', '그림 크게 보기');
+          const big = document.createElement('img');
+          big.src = src;
+          big.alt = img.alt;
+          // The SVG says width=100%, so size the big image from its viewBox width.
+          const vb = decodeURIComponent(src).match(/viewBox=['"][-\d.]+ [-\d.]+ ([\d.]+)/);
+          if (vb) big.style.width = `${Math.max(Number(vb[1]), window.innerWidth - 24)}px`;
+          const close = document.createElement('button');
+          close.className = 'btn';
+          close.textContent = '닫기 ✕';
+          close.onclick = () => box.remove();
+          box.append(close, big);
+          document.body.append(box);
+          close.focus();
+        });
+      }
+    </script>
   </body>
 </html>
