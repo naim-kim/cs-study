@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Today from '../islands/Today.tsx';
+import { url } from '../lib/url';
+---
+<Base title="오늘" tab="today">
+  <h1>오늘</h1>
+  <Today client:only="preact" base={url('')} />
+  <noscript>이 화면은 JavaScript가 필요해요. 개념 페이지는 <a href={url('find/')}>찾기</a>에서 볼 수 있어요.</noscript>
+</Base>

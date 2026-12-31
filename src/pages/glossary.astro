@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadAll } from '../lib/content';
+import { url } from '../lib/url';
+
+const { concepts } = await loadAll();
+const terms = concepts
+  .flatMap((c) => c.data.terms.map((t) => ({ ...t, conceptId: c.id, conceptTitle: c.data.title.ko })))
+  .sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
+---
+<Base title="용어집" tab="find">
+  <h1>용어집 (glossary)</h1>
+  <p class="small muted">용어 {terms.length}개. 각 용어는 설명이 있는 개념 페이지로 이어져요.</p>
+  <dl>
+    {terms.map((t) => (
+      <>
+        <dt id={`${t.conceptId}-${t.en.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}><strong>{t.ko}</strong> <span class="muted">({t.en})</span></dt>
+        <dd>{t.def} <a class="small" href={url(`concepts/${t.conceptId}/`)}>→ {t.conceptTitle}</a></dd>
+      </>
+    ))}
+  </dl>
+</Base>

@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Settings from '../islands/Settings.tsx';
+---
+<Base title="설정">
+  <h1>설정</h1>
+  <Settings client:only="preact" />
+  <p class="small muted">cs-study는 AI(Claude)의 도움으로 만든 공부 앱이에요. 모든 설명은 새로 썼고, 각 페이지의 출처와 대조해 확인해요.</p>
+</Base>

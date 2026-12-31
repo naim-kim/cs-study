@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import GoalChips from '../../components/GoalChips.astro';
+import { getCollection, render } from 'astro:content';
+import { loadAll } from '../../lib/content';
+import { moduleName } from '../../lib/goals';
+import { url } from '../../lib/url';
+import ConceptStatus from '../../islands/ConceptStatus.tsx';
+
+export async function getStaticPaths() {
+  const concepts = await getCollection('concepts');
+  return concepts.map((c) => ({ params: { id: c.id }, props: { entry: c } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { units, questions, concepts } = await loadAll();
+const d = entry.data;
+const myUnits = units.filter((u) => u.conceptId === entry.id);
+const myQs = questions.filter((q) => q.conceptId === entry.id);
+const recall = myQs.filter((q) => q.type === 'short');
+const byId = new Map(concepts.map((c) => [c.id, c]));
+const linkList = (refs: { id: string }[]) => refs.map((r) => byId.get(r.id)).filter(Boolean);
+const prereq = linkList(d.prerequisites);
+const related = linkList(d.related);
+const fmt = (x: Date) => x.toISOString().slice(0, 10);
+---
+<Base title={d.title.ko} description={d.summary} tab="find">
+  <article data-pagefind-body>
+    <p class="small muted" style="margin:0">
+      <a href={url('find/')}>찾기</a> › {moduleName(d.module)}{d.kind === 'primer' && ' · 프라이머'}
+    </p>
+    <h1>{d.title.ko} <span class="muted" style="font-weight:400;font-size:0.7em">({d.title.en})</span></h1>
+    <GoalChips goals={d.goals} />
+    {d.status === 'draft' && <p class="small bad">초안: 아직 사실 확인 전이에요.</p>}
+    {prereq.length > 0 && (
+      <p class="small muted">먼저 보면 좋은 개념: {prereq.map((c, i) => <>{i > 0 && ' · '}<a href={url(`concepts/${c!.id}/`)}>{c!.data.title.ko}</a></>)}</p>
+    )}
+    <ConceptStatus client:idle conceptId={entry.id} unitIds={myUnits.map((u) => u.unitId)} questionIds={myQs.map((q) => q.qid)} base={url('')} />
+
+    <Content />
+
+    <h2 id="recall">떠올리기 (recall)</h2>
+    <p class="small muted">답을 보기 전에 소리 내어 말하거나 적어 보세요. 막히는 곳이 바로 다시 볼 곳이에요.</p>
+    {recall.map((q, i) => (
+      <details class="recall">
+        <summary>Q{i + 1}. {q.stem}</summary>
+        <div>
+          <p><strong>답:</strong> {q.type === 'short' && q.answer[0]}</p>
+          <p class="small">{q.explanation}</p>
+        </div>
+      </details>
+    ))}
+    <p class="row">
+      <a class="btn primary" href={url(`quiz/?concept=${entry.id}`)}>이 개념 퀴즈 ({myQs.length})</a>
+      <a class="btn" href={url(`review/?concept=${entry.id}`)}>카드 복습 ({myUnits.length})</a>
+    </p>
+
+    <h2 id="cards">키워드 카드</h2>
+    <ul class="small">
+      {myUnits.filter((u) => !u.unitId.includes(':rev')).map((u) => (
+        <li><strong>{u.prompt}</strong> → {u.answer}</li>
+      ))}
+    </ul>
+
+    {d.terms.length > 0 && (
+      <>
+        <h2 id="terms">용어</h2>
+        <dl class="small">
+          {d.terms.map((t) => (<><dt><strong>{t.ko}</strong> ({t.en})</dt><dd>{t.def}</dd></>))}
+        </dl>
+      </>
+    )}
+
+    {related.length > 0 && (
+      <>
+        <h2>이어서 볼 개념</h2>
+        <ul class="list">{related.map((c) => <li><a href={url(`concepts/${c!.id}/`)}>{c!.data.title.ko} <span class="muted small">{c!.data.summary}</span></a></li>)}</ul>
+      </>
+    )}
+
+    <h2 id="sources">출처</h2>
+    <ol class="small">
+      {d.sources.map((s) => (<li><a href={s.url} rel="noopener">{s.title}</a> <span class="muted">(확인 {fmt(s.accessed)})</span></li>))}
+    </ol>
+    <p class="small muted">
+      업데이트 {fmt(d.updated)}{d.status === 'checked' && d.checkedAt && ` · 사실 확인 ${fmt(d.checkedAt)} (${d.checkedBy})`} ·
+      이 페이지는 AI 도움으로 작성했고, 위 출처와 대조해 확인했어요.
+    </p>
+  </article>
+</Base>

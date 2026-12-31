@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import GoalChips from '../components/GoalChips.astro';
+import Glossary from '../islands/Glossary.tsx';
+import { loadAll } from '../lib/content';
+import { MODULES, moduleName, GOAL_INFO, GOALS, type Goal } from '../lib/goals';
+import { url } from '../lib/url';
+import syllabus from '../data/syllabus.json';
+
+const { concepts } = await loadAll();
+const written = new Set(concepts.map((c) => c.id));
+const byModule = new Map<string, typeof concepts>();
+for (const c of concepts) {
+  if (!byModule.has(c.data.module)) byModule.set(c.data.module, []);
+  byModule.get(c.data.module)!.push(c);
+}
+const terms = concepts.flatMap((c) => [
+  { ko: c.data.title.ko, en: c.data.title.en, def: c.data.summary, conceptId: c.id, conceptTitle: c.data.title.ko, isConcept: true },
+  ...c.data.terms.map((t) => ({ ...t, conceptId: c.id, conceptTitle: c.data.title.ko, isConcept: false })),
+]);
+const roadmap = [...syllabus].sort((a, b) => (MODULES[a.module]?.order ?? 99) - (MODULES[b.module]?.order ?? 99));
+const roadModules = [...new Set(roadmap.map((s) => s.module))];
+---
+<Base title="찾기" tab="find">
+  <h1>찾기</h1>
+  <Glossary client:idle terms={terms} base={url('')} />
+  <p class="row small"><a class="btn" href={url('map/')}>개념 지도</a><a class="btn" href={url('glossary/')}>용어집 전체</a></p>
+
+  <h2>개념 페이지</h2>
+  {[...byModule.entries()].map(([m, list]) => (
+    <section>
+      <h3>{moduleName(m)}</h3>
+      <ul class="list">
+        {list.map((c) => (
+          <li>
+            <a href={url(`concepts/${c.id}/`)}>
+              <strong>{c.data.title.ko}</strong> {c.data.kind === 'primer' && <span class="chip plain">프라이머</span>}
+              {c.data.status === 'draft' && <span class="chip plain">초안</span>}
+              <br /><span class="small muted">{c.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <h2 id="roadmap">전체 범위 (로드맵)</h2>
+  <p class="small muted">공식 출제 기준·가이드에서 뽑은 개념 {syllabus.length}개. 진하게 표시된 것이 작성된 페이지예요. 목표별: {GOALS.map((g) => `${GOAL_INFO[g].short} ${syllabus.filter((s) => s.goals.includes(g)).length}`).join(' · ')}</p>
+  {roadModules.map((m) => (
+    <details class="recall">
+      <summary>{moduleName(m)} <span class="muted small">({roadmap.filter((s) => s.module === m && written.has(s.id)).length}/{roadmap.filter((s) => s.module === m).length})</span></summary>
+      <div>
+        <ul class="small">
+          {roadmap.filter((s) => s.module === m).map((s) => (
+            <li>
+              {written.has(s.id) ? <a href={url(`concepts/${s.id}/`)}><strong>{s.titleKo}</strong></a> : <span class="muted">{s.titleKo}</span>}{' '}
+              <GoalChips goals={s.goals as Goal[]} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
+  ))}
+</Base>

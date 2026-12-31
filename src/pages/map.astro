@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import ConceptMap from '../islands/ConceptMap.tsx';
+import { loadAll } from '../lib/content';
+import { moduleName } from '../lib/goals';
+import { url } from '../lib/url';
+
+const { concepts } = await loadAll();
+const nodes = concepts.map((c) => ({ id: c.id, label: c.data.title.ko, module: moduleName(c.data.module) }));
+const edges = concepts.flatMap((c) => c.data.prerequisites.map((p) => ({ from: p.id, to: c.id })));
+---
+<Base title="개념 지도" tab="find">
+  <h1>개념 지도</h1>
+  <p class="small muted">화살표는 "먼저 알면 좋은 개념 → 다음 개념"이에요. 노드를 누르면 페이지로 가요.</p>
+  <ConceptMap client:visible nodes={nodes} edges={edges} base={url('')} />
+  <h2>목록으로 보기</h2>
+  <ul class="small">
+    {concepts.map((c) => (
+      <li><a href={url(`concepts/${c.id}/`)}>{c.data.title.ko}</a>{c.data.prerequisites.length > 0 && <span class="muted"> ← {c.data.prerequisites.map((p) => concepts.find((x) => x.id === p.id)?.data.title.ko).join(', ')}</span>}</li>
+    ))}
+  </ul>
+</Base>
