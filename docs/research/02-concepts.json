@@ -1,0 +1,2918 @@
+[
+  {
+    "id": "aws-global-infrastructure",
+    "titleKo": "AWS 글로벌 인프라(리전·AZ·엣지 로케이션)",
+    "titleEn": "AWS global infrastructure (Regions, AZs, edge locations)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-foundations",
+    "saaOrder": 1,
+    "maarekSection": 3
+  },
+  {
+    "id": "shared-responsibility-model",
+    "titleKo": "공동 책임 모델",
+    "titleEn": "Shared responsibility model",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-foundations",
+    "saaOrder": 2,
+    "maarekSection": 3
+  },
+  {
+    "id": "iam-users-groups",
+    "titleKo": "IAM 사용자와 그룹",
+    "titleEn": "IAM users and groups",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 3,
+    "maarekSection": 4
+  },
+  {
+    "id": "iam-policy",
+    "titleKo": "IAM 정책(JSON 구조)",
+    "titleEn": "IAM policies (JSON structure)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 4,
+    "maarekSection": 4
+  },
+  {
+    "id": "least-privilege",
+    "titleKo": "최소 권한 원칙",
+    "titleEn": "Principle of least privilege",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 5,
+    "maarekSection": 4
+  },
+  {
+    "id": "iam-mfa-root",
+    "titleKo": "루트 사용자 보호·비밀번호 정책·MFA",
+    "titleEn": "Root user protection, password policy, MFA",
+    "goals": [
+      "saa",
+      "jcg"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 6,
+    "maarekSection": 4
+  },
+  {
+    "id": "iam-access-keys",
+    "titleKo": "액세스 키",
+    "titleEn": "Access keys",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 7,
+    "maarekSection": 4
+  },
+  {
+    "id": "aws-cli",
+    "titleKo": "AWS CLI",
+    "titleEn": "AWS CLI",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 8,
+    "maarekSection": 4
+  },
+  {
+    "id": "iam-roles",
+    "titleKo": "IAM 역할(서비스용, EC2 인스턴스 프로파일)",
+    "titleEn": "IAM roles for services (EC2 instance profile)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 9,
+    "maarekSection": 4
+  },
+  {
+    "id": "iam-security-tools",
+    "titleKo": "IAM 보안 도구(자격 증명 보고서·Access Advisor)",
+    "titleEn": "IAM security tools (Credentials Report, Access Advisor)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 10,
+    "maarekSection": 4
+  },
+  {
+    "id": "authn-vs-authz",
+    "titleKo": "인증과 인가",
+    "titleEn": "Authentication vs authorization",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "sec-fundamentals",
+    "saaOrder": 11,
+    "maarekSection": 4
+  },
+  {
+    "id": "rbac",
+    "titleKo": "역할 기반 접근 제어",
+    "titleEn": "Role-based access control (RBAC)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "sec-fundamentals",
+    "saaOrder": 12,
+    "maarekSection": 4
+  },
+  {
+    "id": "ec2-basics",
+    "titleKo": "EC2 기본(인스턴스 구성·수명 주기)",
+    "titleEn": "EC2 basics (instance configuration, lifecycle)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 13,
+    "maarekSection": 5
+  },
+  {
+    "id": "ec2-instance-types",
+    "titleKo": "EC2 인스턴스 유형·패밀리·크기",
+    "titleEn": "EC2 instance types, families, sizes",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 14,
+    "maarekSection": 5
+  },
+  {
+    "id": "virtualization",
+    "titleKo": "가상화·하이퍼바이저·VM과 컨테이너",
+    "titleEn": "Virtualization, hypervisors, VMs vs containers",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "os",
+    "saaOrder": 15,
+    "maarekSection": 5
+  },
+  {
+    "id": "security-groups",
+    "titleKo": "보안 그룹",
+    "titleEn": "Security groups",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 16,
+    "maarekSection": 5
+  },
+  {
+    "id": "well-known-ports",
+    "titleKo": "주요 포트(22·80·443·3389 등)",
+    "titleEn": "Well-known ports",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 17,
+    "maarekSection": 5
+  },
+  {
+    "id": "ssh-and-instance-connect",
+    "titleKo": "SSH·EC2 Instance Connect",
+    "titleEn": "SSH and EC2 Instance Connect",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 18,
+    "maarekSection": 5
+  },
+  {
+    "id": "ec2-user-data",
+    "titleKo": "EC2 사용자 데이터(부트스트랩)",
+    "titleEn": "EC2 user data (bootstrapping)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 19,
+    "maarekSection": 5
+  },
+  {
+    "id": "ec2-purchasing-options",
+    "titleKo": "EC2 구매 옵션(온디맨드·RI·Savings Plans·스팟·전용)",
+    "titleEn": "EC2 purchasing options (On-Demand, RI, Savings Plans, Spot, Dedicated)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 20,
+    "maarekSection": 5
+  },
+  {
+    "id": "public-vs-private-ip",
+    "titleKo": "공인 IP와 사설 IP",
+    "titleEn": "Public vs private IP",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 21,
+    "maarekSection": 6
+  },
+  {
+    "id": "elastic-ip-eni",
+    "titleKo": "탄력적 IP·ENI",
+    "titleEn": "Elastic IP and Elastic Network Interface",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 22,
+    "maarekSection": 6
+  },
+  {
+    "id": "placement-groups",
+    "titleKo": "배치 그룹",
+    "titleEn": "Placement groups",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 23,
+    "maarekSection": 6
+  },
+  {
+    "id": "ec2-hibernate",
+    "titleKo": "EC2 최대 절전 모드",
+    "titleEn": "EC2 hibernate",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2",
+    "saaOrder": 24,
+    "maarekSection": 6
+  },
+  {
+    "id": "ebs-volumes",
+    "titleKo": "EBS 볼륨·다중 연결",
+    "titleEn": "EBS volumes and Multi-Attach",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2-storage",
+    "saaOrder": 25,
+    "maarekSection": 7
+  },
+  {
+    "id": "ebs-snapshots",
+    "titleKo": "EBS 스냅샷",
+    "titleEn": "EBS snapshots",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2-storage",
+    "saaOrder": 26,
+    "maarekSection": 7
+  },
+  {
+    "id": "ami",
+    "titleKo": "AMI",
+    "titleEn": "Amazon Machine Image (AMI)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2-storage",
+    "saaOrder": 27,
+    "maarekSection": 7
+  },
+  {
+    "id": "instance-store",
+    "titleKo": "인스턴스 스토어",
+    "titleEn": "EC2 instance store",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2-storage",
+    "saaOrder": 28,
+    "maarekSection": 7
+  },
+  {
+    "id": "ebs-volume-types",
+    "titleKo": "EBS 볼륨 유형·IOPS·처리량",
+    "titleEn": "EBS volume types (SSD vs HDD), IOPS, throughput",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2-storage",
+    "saaOrder": 29,
+    "maarekSection": 7
+  },
+  {
+    "id": "efs",
+    "titleKo": "Amazon EFS",
+    "titleEn": "Amazon EFS",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ec2-storage",
+    "saaOrder": 30,
+    "maarekSection": 7
+  },
+  {
+    "id": "block-file-object-storage",
+    "titleKo": "블록·파일·객체 스토리지(DAS·NAS·SAN)",
+    "titleEn": "Block vs file vs object storage (DAS, NAS, SAN)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "aws-ec2-storage",
+    "saaOrder": 31,
+    "maarekSection": 7
+  },
+  {
+    "id": "raid",
+    "titleKo": "RAID",
+    "titleEn": "RAID",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "osi-model",
+    "titleKo": "OSI 7계층·TCP/IP 4계층",
+    "titleEn": "OSI 7-layer and TCP/IP models",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 32,
+    "maarekSection": 8
+  },
+  {
+    "id": "tcp-vs-udp",
+    "titleKo": "TCP와 UDP",
+    "titleEn": "TCP vs UDP",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 33,
+    "maarekSection": 8
+  },
+  {
+    "id": "http-basics",
+    "titleKo": "HTTP 메서드·상태 코드·버전(1.1·2·3)",
+    "titleEn": "HTTP methods, status codes, versions",
+    "goals": [
+      "saa",
+      "interview",
+      "coding"
+    ],
+    "module": "web",
+    "saaOrder": 34,
+    "maarekSection": 8
+  },
+  {
+    "id": "scalability-vs-ha",
+    "titleKo": "확장성과 고가용성",
+    "titleEn": "Scalability vs high availability",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "aws-ha",
+    "saaOrder": 35,
+    "maarekSection": 8
+  },
+  {
+    "id": "horizontal-vs-vertical-scaling",
+    "titleKo": "수평 확장과 수직 확장",
+    "titleEn": "Horizontal vs vertical scaling",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-ha",
+    "saaOrder": 36,
+    "maarekSection": 8
+  },
+  {
+    "id": "load-balancing",
+    "titleKo": "로드 밸런싱 개념",
+    "titleEn": "Load balancing concepts",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-ha",
+    "saaOrder": 37,
+    "maarekSection": 8
+  },
+  {
+    "id": "elb-types",
+    "titleKo": "ELB 유형(ALB L7·NLB L4·GWLB)",
+    "titleEn": "ELB types (ALB L7, NLB L4, GWLB)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ha",
+    "saaOrder": 38,
+    "maarekSection": 8
+  },
+  {
+    "id": "elb-features",
+    "titleKo": "ELB 기능(고정 세션·교차 영역·SNI·연결 드레이닝)",
+    "titleEn": "ELB features (sticky sessions, cross-zone, SNI, connection draining)",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-ha",
+    "saaOrder": 39,
+    "maarekSection": 8
+  },
+  {
+    "id": "auto-scaling-group",
+    "titleKo": "오토 스케일링 그룹·스케일링 정책",
+    "titleEn": "EC2 Auto Scaling groups and scaling policies",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ha",
+    "saaOrder": 40,
+    "maarekSection": 8
+  },
+  {
+    "id": "rds",
+    "titleKo": "Amazon RDS(백업·복원 포함)",
+    "titleEn": "Amazon RDS (incl. backups and restore)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-db",
+    "saaOrder": 41,
+    "maarekSection": 9
+  },
+  {
+    "id": "read-replicas",
+    "titleKo": "읽기 전용 복제본",
+    "titleEn": "Read replicas",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-db",
+    "saaOrder": 42,
+    "maarekSection": 9
+  },
+  {
+    "id": "multi-az",
+    "titleKo": "다중 AZ 배포",
+    "titleEn": "Multi-AZ deployments",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-db",
+    "saaOrder": 43,
+    "maarekSection": 9
+  },
+  {
+    "id": "db-replication",
+    "titleKo": "데이터베이스 복제(동기·비동기)",
+    "titleEn": "Database replication (sync vs async)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "db-internals",
+    "saaOrder": 44,
+    "maarekSection": 9
+  },
+  {
+    "id": "aurora",
+    "titleKo": "Amazon Aurora·Aurora Serverless",
+    "titleEn": "Amazon Aurora and Aurora Serverless",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-db",
+    "saaOrder": 45,
+    "maarekSection": 9
+  },
+  {
+    "id": "connection-pooling",
+    "titleKo": "커넥션 풀·RDS Proxy",
+    "titleEn": "Connection pooling and RDS Proxy",
+    "goals": [
+      "saa",
+      "interview",
+      "coding"
+    ],
+    "module": "db-internals",
+    "saaOrder": 46,
+    "maarekSection": 9
+  },
+  {
+    "id": "elasticache",
+    "titleKo": "ElastiCache(Redis·Memcached)",
+    "titleEn": "Amazon ElastiCache (Redis, Memcached)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-db",
+    "saaOrder": 47,
+    "maarekSection": 9
+  },
+  {
+    "id": "caching-strategies",
+    "titleKo": "캐싱 전략(지연 로딩·Write-through·TTL)",
+    "titleEn": "Caching strategies (lazy loading, write-through, TTL)",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-db",
+    "saaOrder": 48,
+    "maarekSection": 9
+  },
+  {
+    "id": "dns",
+    "titleKo": "DNS 동작 원리",
+    "titleEn": "How DNS works",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 49,
+    "maarekSection": 10
+  },
+  {
+    "id": "dns-record-types",
+    "titleKo": "DNS 레코드 유형·TTL(A·AAAA·CNAME·Alias)",
+    "titleEn": "DNS record types and TTL (A, AAAA, CNAME, Alias)",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-dns",
+    "saaOrder": 50,
+    "maarekSection": 10
+  },
+  {
+    "id": "route53-routing-policies",
+    "titleKo": "Route 53 라우팅 정책·상태 확인",
+    "titleEn": "Route 53 routing policies and health checks",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-dns",
+    "saaOrder": 51,
+    "maarekSection": 10
+  },
+  {
+    "id": "stateless-vs-stateful",
+    "titleKo": "무상태와 상태 유지",
+    "titleEn": "Stateless vs stateful workloads",
+    "goals": [
+      "saa",
+      "interview",
+      "coding"
+    ],
+    "module": "aws-arch",
+    "saaOrder": 52,
+    "maarekSection": 11
+  },
+  {
+    "id": "multi-tier-architecture",
+    "titleKo": "다계층 아키텍처",
+    "titleEn": "Multi-tier architecture",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "aws-arch",
+    "saaOrder": 53,
+    "maarekSection": 11
+  },
+  {
+    "id": "session-management",
+    "titleKo": "세션 관리(쿠키·세션·토큰)",
+    "titleEn": "Session management (cookies, sessions, tokens)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "web",
+    "saaOrder": 54,
+    "maarekSection": 11
+  },
+  {
+    "id": "elastic-beanstalk",
+    "titleKo": "Elastic Beanstalk",
+    "titleEn": "AWS Elastic Beanstalk",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-arch",
+    "saaOrder": 55,
+    "maarekSection": 11
+  },
+  {
+    "id": "s3-buckets-objects",
+    "titleKo": "S3 버킷과 객체",
+    "titleEn": "S3 buckets and objects",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 56,
+    "maarekSection": 12
+  },
+  {
+    "id": "resource-based-policy",
+    "titleKo": "리소스 기반 정책",
+    "titleEn": "Resource-based policies",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam",
+    "saaOrder": 57,
+    "maarekSection": 12
+  },
+  {
+    "id": "s3-bucket-policy",
+    "titleKo": "S3 버킷 정책·퍼블릭 액세스 차단·미리 서명된 URL·액세스 포인트",
+    "titleEn": "S3 bucket policies, Block Public Access, pre-signed URLs, Access Points",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 58,
+    "maarekSection": 12
+  },
+  {
+    "id": "s3-versioning-replication",
+    "titleKo": "S3 버전 관리·복제(CRR·SRR)",
+    "titleEn": "S3 versioning and replication (CRR, SRR)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 59,
+    "maarekSection": 12
+  },
+  {
+    "id": "s3-storage-classes",
+    "titleKo": "S3 스토리지 클래스·Glacier",
+    "titleEn": "S3 storage classes and Glacier",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 60,
+    "maarekSection": 12
+  },
+  {
+    "id": "s3-lifecycle",
+    "titleKo": "S3 수명 주기 규칙",
+    "titleEn": "S3 lifecycle rules",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 61,
+    "maarekSection": 13
+  },
+  {
+    "id": "s3-advanced",
+    "titleKo": "S3 고급(요청자 지불·이벤트 알림·멀티파트·전송 가속)",
+    "titleEn": "S3 advanced (Requester Pays, event notifications, multipart, Transfer Acceleration)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 62,
+    "maarekSection": 13
+  },
+  {
+    "id": "s3-encryption",
+    "titleKo": "S3 암호화(SSE-S3·SSE-KMS·SSE-C)",
+    "titleEn": "S3 encryption (SSE-S3, SSE-KMS, SSE-C)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 63,
+    "maarekSection": 14
+  },
+  {
+    "id": "cors",
+    "titleKo": "CORS",
+    "titleEn": "Cross-Origin Resource Sharing (CORS)",
+    "goals": [
+      "saa",
+      "interview",
+      "coding"
+    ],
+    "module": "web",
+    "saaOrder": 64,
+    "maarekSection": 14
+  },
+  {
+    "id": "s3-object-lock",
+    "titleKo": "S3 객체 잠금·Glacier 볼트 잠금",
+    "titleEn": "S3 Object Lock and Glacier Vault Lock",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-s3",
+    "saaOrder": 65,
+    "maarekSection": 14
+  },
+  {
+    "id": "cdn",
+    "titleKo": "CDN 개념",
+    "titleEn": "Content delivery network (CDN)",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 66,
+    "maarekSection": 15
+  },
+  {
+    "id": "cloudfront",
+    "titleKo": "Amazon CloudFront(OAC 포함)",
+    "titleEn": "Amazon CloudFront (incl. OAC)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-edge",
+    "saaOrder": 67,
+    "maarekSection": 15
+  },
+  {
+    "id": "global-accelerator",
+    "titleKo": "AWS Global Accelerator·애니캐스트",
+    "titleEn": "AWS Global Accelerator and Anycast IP",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-edge",
+    "saaOrder": 68,
+    "maarekSection": 15
+  },
+  {
+    "id": "snow-family",
+    "titleKo": "AWS Snow Family",
+    "titleEn": "AWS Snow Family",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-storage",
+    "saaOrder": 69,
+    "maarekSection": 16
+  },
+  {
+    "id": "fsx",
+    "titleKo": "Amazon FSx",
+    "titleEn": "Amazon FSx",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-storage",
+    "saaOrder": 70,
+    "maarekSection": 16
+  },
+  {
+    "id": "hybrid-storage-transfer",
+    "titleKo": "하이브리드 스토리지·전송(Storage Gateway·Transfer Family·DataSync)",
+    "titleEn": "Hybrid storage and transfer (Storage Gateway, Transfer Family, DataSync)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-storage",
+    "saaOrder": 71,
+    "maarekSection": 16
+  },
+  {
+    "id": "message-queue",
+    "titleKo": "메시지 큐",
+    "titleEn": "Message queues",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-integration",
+    "saaOrder": 72,
+    "maarekSection": 17
+  },
+  {
+    "id": "pub-sub",
+    "titleKo": "발행/구독",
+    "titleEn": "Publish/subscribe",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-integration",
+    "saaOrder": 73,
+    "maarekSection": 17
+  },
+  {
+    "id": "sqs",
+    "titleKo": "Amazon SQS(가시성 타임아웃·DLQ·FIFO)",
+    "titleEn": "Amazon SQS (visibility timeout, DLQ, FIFO)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-integration",
+    "saaOrder": 74,
+    "maarekSection": 17
+  },
+  {
+    "id": "sns",
+    "titleKo": "Amazon SNS",
+    "titleEn": "Amazon SNS",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-integration",
+    "saaOrder": 75,
+    "maarekSection": 17
+  },
+  {
+    "id": "fan-out",
+    "titleKo": "팬아웃 패턴(SNS+SQS)",
+    "titleEn": "Fan-out pattern (SNS + SQS)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-integration",
+    "saaOrder": 76,
+    "maarekSection": 17
+  },
+  {
+    "id": "kinesis",
+    "titleKo": "Kinesis Data Streams·Data Firehose",
+    "titleEn": "Kinesis Data Streams and Data Firehose",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-integration",
+    "saaOrder": 77,
+    "maarekSection": 17
+  },
+  {
+    "id": "amazon-mq",
+    "titleKo": "Amazon MQ",
+    "titleEn": "Amazon MQ",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-integration",
+    "saaOrder": 78,
+    "maarekSection": 17
+  },
+  {
+    "id": "containers-docker",
+    "titleKo": "컨테이너와 도커",
+    "titleEn": "Containers and Docker",
+    "goals": [
+      "saa",
+      "interview",
+      "coding"
+    ],
+    "module": "aws-containers",
+    "saaOrder": 79,
+    "maarekSection": 18
+  },
+  {
+    "id": "ecs-fargate",
+    "titleKo": "Amazon ECS·Fargate·ECR",
+    "titleEn": "Amazon ECS, Fargate, ECR",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-containers",
+    "saaOrder": 80,
+    "maarekSection": 18
+  },
+  {
+    "id": "eks",
+    "titleKo": "Amazon EKS",
+    "titleEn": "Amazon EKS",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-containers",
+    "saaOrder": 81,
+    "maarekSection": 18
+  },
+  {
+    "id": "serverless",
+    "titleKo": "서버리스 개념",
+    "titleEn": "Serverless concepts",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-serverless",
+    "saaOrder": 82,
+    "maarekSection": 19
+  },
+  {
+    "id": "lambda",
+    "titleKo": "AWS Lambda(제한·동시성·메모리)",
+    "titleEn": "AWS Lambda (limits, concurrency, memory sizing)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-serverless",
+    "saaOrder": 83,
+    "maarekSection": 19
+  },
+  {
+    "id": "dynamodb",
+    "titleKo": "Amazon DynamoDB(용량 모드 RCU·WCU)",
+    "titleEn": "Amazon DynamoDB (capacity modes, RCU/WCU)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-serverless",
+    "saaOrder": 84,
+    "maarekSection": 19
+  },
+  {
+    "id": "dynamodb-features",
+    "titleKo": "DynamoDB DAX·Streams·글로벌 테이블",
+    "titleEn": "DynamoDB DAX, Streams, global tables",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-serverless",
+    "saaOrder": 85,
+    "maarekSection": 19
+  },
+  {
+    "id": "partitioning",
+    "titleKo": "파티셔닝·샤딩",
+    "titleEn": "Partitioning and sharding",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "db-internals",
+    "saaOrder": 86,
+    "maarekSection": 19
+  },
+  {
+    "id": "api-gateway",
+    "titleKo": "Amazon API Gateway",
+    "titleEn": "Amazon API Gateway",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-serverless",
+    "saaOrder": 87,
+    "maarekSection": 19
+  },
+  {
+    "id": "rest-api",
+    "titleKo": "REST API",
+    "titleEn": "REST API design",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "web",
+    "saaOrder": 88,
+    "maarekSection": 19
+  },
+  {
+    "id": "step-functions",
+    "titleKo": "AWS Step Functions",
+    "titleEn": "AWS Step Functions",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-serverless",
+    "saaOrder": 89,
+    "maarekSection": 19
+  },
+  {
+    "id": "cognito",
+    "titleKo": "Amazon Cognito",
+    "titleEn": "Amazon Cognito",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-serverless",
+    "saaOrder": 90,
+    "maarekSection": 19
+  },
+  {
+    "id": "event-driven-architecture",
+    "titleKo": "이벤트 기반 아키텍처",
+    "titleEn": "Event-driven architecture",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-arch",
+    "saaOrder": 91,
+    "maarekSection": 20
+  },
+  {
+    "id": "microservices",
+    "titleKo": "마이크로서비스 아키텍처",
+    "titleEn": "Microservices architecture",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-arch",
+    "saaOrder": 92,
+    "maarekSection": 20
+  },
+  {
+    "id": "sql-vs-nosql",
+    "titleKo": "관계형과 NoSQL(키-값·문서·컬럼·그래프)",
+    "titleEn": "Relational vs NoSQL (key-value, document, wide-column, graph)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "db-internals",
+    "saaOrder": 93,
+    "maarekSection": 21
+  },
+  {
+    "id": "aws-db-selection",
+    "titleKo": "AWS 데이터베이스 선택(DocumentDB·Neptune·Keyspaces 포함)",
+    "titleEn": "Choosing an AWS database (incl. DocumentDB, Neptune, Keyspaces)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-db",
+    "saaOrder": 94,
+    "maarekSection": 21
+  },
+  {
+    "id": "athena",
+    "titleKo": "Amazon Athena",
+    "titleEn": "Amazon Athena",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-analytics",
+    "saaOrder": 95,
+    "maarekSection": 22
+  },
+  {
+    "id": "redshift",
+    "titleKo": "Amazon Redshift",
+    "titleEn": "Amazon Redshift",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-analytics",
+    "saaOrder": 96,
+    "maarekSection": 22
+  },
+  {
+    "id": "row-vs-columnar",
+    "titleKo": "행 기반과 열 기반 저장(Parquet)",
+    "titleEn": "Row vs columnar storage (Parquet)",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-analytics",
+    "saaOrder": 97,
+    "maarekSection": 22
+  },
+  {
+    "id": "emr",
+    "titleKo": "Amazon EMR",
+    "titleEn": "Amazon EMR",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-analytics",
+    "saaOrder": 98,
+    "maarekSection": 22
+  },
+  {
+    "id": "glue-lake-formation",
+    "titleKo": "AWS Glue·Lake Formation·데이터 레이크",
+    "titleEn": "AWS Glue, Lake Formation, data lakes",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-analytics",
+    "saaOrder": 99,
+    "maarekSection": 22
+  },
+  {
+    "id": "etl",
+    "titleKo": "ETL",
+    "titleEn": "Extract, transform, load (ETL)",
+    "goals": [
+      "saa",
+      "jcg"
+    ],
+    "module": "aws-analytics",
+    "saaOrder": 100,
+    "maarekSection": 22
+  },
+  {
+    "id": "analytics-other",
+    "titleKo": "OpenSearch·MSK·Amazon Quick",
+    "titleEn": "OpenSearch Service, MSK, Amazon Quick",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-analytics",
+    "saaOrder": 101,
+    "maarekSection": 22
+  },
+  {
+    "id": "ml-services",
+    "titleKo": "AWS ML·AI 서비스(SageMaker AI·Rekognition·Comprehend 등)",
+    "titleEn": "AWS ML/AI services (SageMaker AI, Rekognition, Comprehend, ...)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-ml",
+    "saaOrder": 102,
+    "maarekSection": 23
+  },
+  {
+    "id": "cloudwatch",
+    "titleKo": "CloudWatch 지표·알람·로그",
+    "titleEn": "CloudWatch metrics, alarms, logs",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-monitoring",
+    "saaOrder": 103,
+    "maarekSection": 24
+  },
+  {
+    "id": "eventbridge",
+    "titleKo": "Amazon EventBridge",
+    "titleEn": "Amazon EventBridge",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-monitoring",
+    "saaOrder": 104,
+    "maarekSection": 24
+  },
+  {
+    "id": "cloudtrail",
+    "titleKo": "AWS CloudTrail",
+    "titleEn": "AWS CloudTrail",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-monitoring",
+    "saaOrder": 105,
+    "maarekSection": 24
+  },
+  {
+    "id": "aws-config",
+    "titleKo": "AWS Config",
+    "titleEn": "AWS Config",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-monitoring",
+    "saaOrder": 106,
+    "maarekSection": 24
+  },
+  {
+    "id": "x-ray",
+    "titleKo": "AWS X-Ray",
+    "titleEn": "AWS X-Ray",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-monitoring",
+    "saaOrder": 107,
+    "maarekSection": 24
+  },
+  {
+    "id": "logging-monitoring",
+    "titleKo": "로그 분석·모니터링(APM)",
+    "titleEn": "Logging and monitoring (APM)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "organizations-scp",
+    "titleKo": "Organizations·SCP·Control Tower",
+    "titleEn": "AWS Organizations, SCPs, Control Tower",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam-adv",
+    "saaOrder": 108,
+    "maarekSection": 25
+  },
+  {
+    "id": "iam-policy-evaluation",
+    "titleKo": "IAM 정책 평가 로직·조건·권한 경계",
+    "titleEn": "IAM policy evaluation, conditions, permission boundaries",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam-adv",
+    "saaOrder": 109,
+    "maarekSection": 25
+  },
+  {
+    "id": "sts-assume-role",
+    "titleKo": "STS·역할 전환·교차 계정 접근",
+    "titleEn": "STS, role switching, cross-account access",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam-adv",
+    "saaOrder": 110,
+    "maarekSection": 25
+  },
+  {
+    "id": "identity-federation",
+    "titleKo": "ID 페더레이션(SAML·OIDC·Directory Service)",
+    "titleEn": "Identity federation (SAML, OIDC, Directory Service)",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-iam-adv",
+    "saaOrder": 111,
+    "maarekSection": 25
+  },
+  {
+    "id": "iam-identity-center",
+    "titleKo": "IAM Identity Center",
+    "titleEn": "AWS IAM Identity Center",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-iam-adv",
+    "saaOrder": 112,
+    "maarekSection": 25
+  },
+  {
+    "id": "oauth-jwt",
+    "titleKo": "OAuth·JWT",
+    "titleEn": "OAuth and JWT",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "web"
+  },
+  {
+    "id": "encryption-at-rest-in-transit",
+    "titleKo": "저장 중·전송 중 암호화",
+    "titleEn": "Encryption at rest and in transit",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "sec-fundamentals",
+    "saaOrder": 113,
+    "maarekSection": 26
+  },
+  {
+    "id": "symmetric-vs-asymmetric",
+    "titleKo": "대칭키와 공개키 암호",
+    "titleEn": "Symmetric vs asymmetric encryption",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "sec-fundamentals",
+    "saaOrder": 114,
+    "maarekSection": 26
+  },
+  {
+    "id": "hashing",
+    "titleKo": "암호학적 해시",
+    "titleEn": "Cryptographic hashing",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "sec-fundamentals"
+  },
+  {
+    "id": "tls-handshake",
+    "titleKo": "TLS/HTTPS 핸드셰이크",
+    "titleEn": "TLS/HTTPS handshake",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 115,
+    "maarekSection": 26
+  },
+  {
+    "id": "kms",
+    "titleKo": "AWS KMS(봉투 암호화·CloudHSM 비교)",
+    "titleEn": "AWS KMS (envelope encryption, vs CloudHSM)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-security",
+    "saaOrder": 116,
+    "maarekSection": 26
+  },
+  {
+    "id": "kms-key-policy-rotation",
+    "titleKo": "KMS 키 정책·키 교체",
+    "titleEn": "KMS key policies and key rotation",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-security",
+    "saaOrder": 117,
+    "maarekSection": 26
+  },
+  {
+    "id": "ssm-parameter-store",
+    "titleKo": "SSM Parameter Store",
+    "titleEn": "SSM Parameter Store",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-security",
+    "saaOrder": 118,
+    "maarekSection": 26
+  },
+  {
+    "id": "secrets-manager",
+    "titleKo": "AWS Secrets Manager",
+    "titleEn": "AWS Secrets Manager",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-security",
+    "saaOrder": 119,
+    "maarekSection": 26
+  },
+  {
+    "id": "acm",
+    "titleKo": "AWS Certificate Manager",
+    "titleEn": "AWS Certificate Manager (ACM)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-security",
+    "saaOrder": 120,
+    "maarekSection": 26
+  },
+  {
+    "id": "waf",
+    "titleKo": "AWS WAF·Firewall Manager",
+    "titleEn": "AWS WAF and Firewall Manager",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-security",
+    "saaOrder": 121,
+    "maarekSection": 26
+  },
+  {
+    "id": "shield-ddos",
+    "titleKo": "AWS Shield·DDoS 방어",
+    "titleEn": "AWS Shield and DDoS protection",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "aws-security",
+    "saaOrder": 122,
+    "maarekSection": 26
+  },
+  {
+    "id": "threat-detection-services",
+    "titleKo": "GuardDuty·Inspector·Macie",
+    "titleEn": "GuardDuty, Inspector, Macie",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-security",
+    "saaOrder": 123,
+    "maarekSection": 26
+  },
+  {
+    "id": "sql-injection",
+    "titleKo": "SQL 인젝션",
+    "titleEn": "SQL injection",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "sec-fundamentals",
+    "saaOrder": 124,
+    "maarekSection": 26
+  },
+  {
+    "id": "xss-csrf",
+    "titleKo": "XSS·CSRF",
+    "titleEn": "XSS and CSRF",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "sec-fundamentals"
+  },
+  {
+    "id": "attack-types",
+    "titleKo": "서비스 공격 유형(DoS·스푸핑·스니핑 등)",
+    "titleEn": "Common attack types (DoS, spoofing, sniffing, ...)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "sec-fundamentals"
+  },
+  {
+    "id": "secure-coding",
+    "titleKo": "시큐어 코딩·Secure SDLC(입력 검증·에러 처리)",
+    "titleEn": "Secure coding and Secure SDLC (input validation, error handling)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "sec-fundamentals"
+  },
+  {
+    "id": "ip-addressing",
+    "titleKo": "IPv4·IPv6 주소 체계",
+    "titleEn": "IPv4 and IPv6 addressing",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 125,
+    "maarekSection": 27
+  },
+  {
+    "id": "cidr",
+    "titleKo": "CIDR·서브넷 마스크",
+    "titleEn": "CIDR and subnet masks",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 126,
+    "maarekSection": 27
+  },
+  {
+    "id": "vpc",
+    "titleKo": "Amazon VPC",
+    "titleEn": "Amazon VPC",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 127,
+    "maarekSection": 27
+  },
+  {
+    "id": "subnets-public-private",
+    "titleKo": "퍼블릭·프라이빗 서브넷·인터넷 게이트웨이·배스천",
+    "titleEn": "Public/private subnets, internet gateway, bastion host",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 128,
+    "maarekSection": 27
+  },
+  {
+    "id": "route-tables",
+    "titleKo": "라우팅 테이블",
+    "titleEn": "Route tables",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 129,
+    "maarekSection": 27
+  },
+  {
+    "id": "nat",
+    "titleKo": "NAT 개념",
+    "titleEn": "Network address translation (NAT)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 130,
+    "maarekSection": 27
+  },
+  {
+    "id": "nat-gateway",
+    "titleKo": "NAT 게이트웨이와 NAT 인스턴스",
+    "titleEn": "NAT gateway vs NAT instance",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 131,
+    "maarekSection": 27
+  },
+  {
+    "id": "nacl",
+    "titleKo": "네트워크 ACL",
+    "titleEn": "Network ACLs",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 132,
+    "maarekSection": 27
+  },
+  {
+    "id": "stateful-vs-stateless-firewall",
+    "titleKo": "상태 기반·비상태 방화벽",
+    "titleEn": "Stateful vs stateless firewalls",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 133,
+    "maarekSection": 27
+  },
+  {
+    "id": "vpc-peering",
+    "titleKo": "VPC 피어링",
+    "titleEn": "VPC peering",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 134,
+    "maarekSection": 27
+  },
+  {
+    "id": "vpc-endpoints",
+    "titleKo": "VPC 엔드포인트·PrivateLink",
+    "titleEn": "VPC endpoints and PrivateLink",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 135,
+    "maarekSection": 27
+  },
+  {
+    "id": "vpc-flow-logs",
+    "titleKo": "VPC 흐름 로그",
+    "titleEn": "VPC Flow Logs",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 136,
+    "maarekSection": 27
+  },
+  {
+    "id": "vpn-ipsec",
+    "titleKo": "VPN·IPsec",
+    "titleEn": "VPN and IPsec",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 137,
+    "maarekSection": 27
+  },
+  {
+    "id": "site-to-site-vpn",
+    "titleKo": "Site-to-Site VPN·Client VPN",
+    "titleEn": "Site-to-Site VPN and Client VPN",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 138,
+    "maarekSection": 27
+  },
+  {
+    "id": "routing-protocols",
+    "titleKo": "라우팅 프로토콜(RIP·OSPF·BGP)",
+    "titleEn": "Routing protocols (RIP, OSPF, BGP)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "net",
+    "saaOrder": 139,
+    "maarekSection": 27
+  },
+  {
+    "id": "direct-connect",
+    "titleKo": "AWS Direct Connect",
+    "titleEn": "AWS Direct Connect",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 140,
+    "maarekSection": 27
+  },
+  {
+    "id": "transit-gateway",
+    "titleKo": "AWS Transit Gateway",
+    "titleEn": "AWS Transit Gateway",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 141,
+    "maarekSection": 27
+  },
+  {
+    "id": "network-firewall",
+    "titleKo": "AWS Network Firewall",
+    "titleEn": "AWS Network Firewall",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 142,
+    "maarekSection": 27
+  },
+  {
+    "id": "data-transfer-costs",
+    "titleKo": "네트워크 데이터 전송 비용",
+    "titleEn": "Network data transfer costs",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-vpc",
+    "saaOrder": 143,
+    "maarekSection": 27
+  },
+  {
+    "id": "dr-strategies",
+    "titleKo": "재해 복구 전략과 RPO·RTO",
+    "titleEn": "DR strategies and RPO/RTO",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-dr",
+    "saaOrder": 144,
+    "maarekSection": 28
+  },
+  {
+    "id": "backup-strategies",
+    "titleKo": "백업 방식(전체·증분·차등)",
+    "titleEn": "Backup types (full, incremental, differential)",
+    "goals": [
+      "saa",
+      "jcg",
+      "interview"
+    ],
+    "module": "db-internals",
+    "saaOrder": 145,
+    "maarekSection": 28
+  },
+  {
+    "id": "dms",
+    "titleKo": "AWS DMS·SCT(동종·이종 마이그레이션)",
+    "titleEn": "AWS DMS and SCT (homogeneous vs heterogeneous migration)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-dr",
+    "saaOrder": 146,
+    "maarekSection": 28
+  },
+  {
+    "id": "application-migration-service",
+    "titleKo": "Application Migration Service·Discovery Service",
+    "titleEn": "Application Migration Service and Application Discovery Service",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-dr",
+    "saaOrder": 147,
+    "maarekSection": 28
+  },
+  {
+    "id": "aws-backup",
+    "titleKo": "AWS Backup",
+    "titleEn": "AWS Backup",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-dr",
+    "saaOrder": 148,
+    "maarekSection": 28
+  },
+  {
+    "id": "immutable-infrastructure",
+    "titleKo": "불변 인프라",
+    "titleEn": "Immutable infrastructure",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-arch",
+    "saaOrder": 149,
+    "maarekSection": 29
+  },
+  {
+    "id": "service-quotas-throttling",
+    "titleKo": "서비스 할당량·스로틀링",
+    "titleEn": "Service quotas and throttling",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-arch",
+    "saaOrder": 150,
+    "maarekSection": 29
+  },
+  {
+    "id": "cloudformation",
+    "titleKo": "CloudFormation·IaC",
+    "titleEn": "CloudFormation and infrastructure as code",
+    "goals": [
+      "saa",
+      "interview"
+    ],
+    "module": "aws-other",
+    "saaOrder": 151,
+    "maarekSection": 30
+  },
+  {
+    "id": "systems-manager",
+    "titleKo": "Systems Manager(Session Manager 포함)",
+    "titleEn": "AWS Systems Manager (incl. Session Manager)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-other",
+    "saaOrder": 152,
+    "maarekSection": 30
+  },
+  {
+    "id": "other-compute",
+    "titleKo": "AWS Batch·Outposts·Wavelength",
+    "titleEn": "AWS Batch, Outposts, Wavelength",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-other",
+    "saaOrder": 153,
+    "maarekSection": 30
+  },
+  {
+    "id": "cost-management",
+    "titleKo": "비용 관리(Cost Explorer·Budgets·CUR·태그·Compute Optimizer)",
+    "titleEn": "Cost management (Cost Explorer, Budgets, CUR, tags, Compute Optimizer)",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-other",
+    "saaOrder": 154,
+    "maarekSection": 30
+  },
+  {
+    "id": "well-architected",
+    "titleKo": "Well-Architected 프레임워크",
+    "titleEn": "AWS Well-Architected Framework",
+    "goals": [
+      "saa"
+    ],
+    "module": "aws-other",
+    "saaOrder": 155,
+    "maarekSection": 31
+  },
+  {
+    "id": "tcp-handshake",
+    "titleKo": "TCP 3-way·4-way 핸드셰이크",
+    "titleEn": "TCP 3-way and 4-way handshake",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "net"
+  },
+  {
+    "id": "tcp-flow-congestion-control",
+    "titleKo": "TCP 흐름 제어·혼잡 제어",
+    "titleEn": "TCP flow control and congestion control",
+    "goals": [
+      "interview"
+    ],
+    "module": "net"
+  },
+  {
+    "id": "web-request-flow",
+    "titleKo": "URL 입력부터 응답까지",
+    "titleEn": "What happens when you type a URL",
+    "goals": [
+      "interview"
+    ],
+    "module": "web"
+  },
+  {
+    "id": "network-devices",
+    "titleKo": "네트워크 장비·ARP(허브·스위치·라우터)",
+    "titleEn": "Network devices and ARP (hub, switch, router)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "net"
+  },
+  {
+    "id": "sync-async-blocking",
+    "titleKo": "동기/비동기·블로킹/논블로킹",
+    "titleEn": "Sync vs async, blocking vs non-blocking",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "os-overview",
+    "titleKo": "운영체제 개념과 종류",
+    "titleEn": "Operating system concepts and types",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "process-vs-thread",
+    "titleKo": "프로세스와 스레드",
+    "titleEn": "Process vs thread",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "process-states-pcb",
+    "titleKo": "프로세스 상태·PCB·문맥 교환",
+    "titleEn": "Process states, PCB, context switch",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "cpu-scheduling",
+    "titleKo": "CPU 스케줄링(FCFS·SJF·RR·HRN 등)",
+    "titleEn": "CPU scheduling (FCFS, SJF, RR, HRN, ...)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "system-call-interrupt",
+    "titleKo": "시스템 콜과 인터럽트",
+    "titleEn": "System calls and interrupts",
+    "goals": [
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "ipc",
+    "titleKo": "프로세스 간 통신",
+    "titleEn": "Inter-process communication (IPC)",
+    "goals": [
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "race-condition",
+    "titleKo": "경쟁 조건·임계 구역",
+    "titleEn": "Race conditions and critical sections",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "mutex-semaphore",
+    "titleKo": "뮤텍스와 세마포어",
+    "titleEn": "Mutex and semaphore",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "deadlock",
+    "titleKo": "교착 상태",
+    "titleEn": "Deadlock",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "memory-management",
+    "titleKo": "메모리 관리(배치 전략·페이징·세그먼테이션·TLB)",
+    "titleEn": "Memory management (placement, paging, segmentation, TLB)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "virtual-memory",
+    "titleKo": "가상 메모리",
+    "titleEn": "Virtual memory",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "page-replacement",
+    "titleKo": "페이지 교체·스레싱(FIFO·LRU·LFU·OPT)",
+    "titleEn": "Page replacement and thrashing (FIFO, LRU, LFU, OPT)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "locality-cache",
+    "titleKo": "지역성과 캐시 메모리",
+    "titleEn": "Locality and cache memory",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "file-system",
+    "titleKo": "파일 시스템",
+    "titleEn": "File systems",
+    "goals": [
+      "interview"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "linux-shell",
+    "titleKo": "리눅스 명령·권한·환경 변수·쉘 스크립트",
+    "titleEn": "Linux commands, permissions, env vars, shell scripts",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "os"
+  },
+  {
+    "id": "data-model-overview",
+    "titleKo": "데이터 모델 개념(개념·논리·물리)",
+    "titleEn": "Data model overview (conceptual, logical, physical)",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "er-model",
+    "titleKo": "E-R 모델",
+    "titleEn": "Entity-relationship (E-R) model",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "entity-attribute-relationship",
+    "titleKo": "엔터티·속성·관계(카디널리티·선택성)",
+    "titleEn": "Entity, attribute, relationship (cardinality, optionality)",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "identifier-keys",
+    "titleKo": "식별자와 키(기본·후보·대체·외래·본질·인조)",
+    "titleEn": "Identifiers and keys (primary, candidate, alternate, foreign, natural, surrogate)",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "functional-dependency",
+    "titleKo": "함수 종속",
+    "titleEn": "Functional dependency",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "anomalies",
+    "titleKo": "이상 현상(삽입·삭제·갱신)",
+    "titleEn": "Anomalies (insert, delete, update)",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "normalization",
+    "titleKo": "정규화(1NF~BCNF)",
+    "titleEn": "Normalization (1NF to BCNF)",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "denormalization",
+    "titleKo": "반정규화",
+    "titleEn": "Denormalization",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "null-handling",
+    "titleKo": "NULL 속성과 처리",
+    "titleEn": "NULL attributes and handling",
+    "goals": [
+      "jcg",
+      "sqld",
+      "coding"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "integrity-constraints",
+    "titleKo": "무결성 제약 조건",
+    "titleEn": "Integrity constraints",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "relational-model",
+    "titleKo": "관계 데이터 모델(릴레이션·튜플·도메인)",
+    "titleEn": "Relational model (relation, tuple, domain)",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "relational-algebra",
+    "titleKo": "관계 대수와 관계 해석",
+    "titleEn": "Relational algebra and calculus",
+    "goals": [
+      "jcg"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "view-catalog",
+    "titleKo": "뷰·시스템 카탈로그",
+    "titleEn": "Views and system catalog",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "db-model"
+  },
+  {
+    "id": "distributed-db",
+    "titleKo": "분산 데이터베이스",
+    "titleEn": "Distributed databases",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "db-internals"
+  },
+  {
+    "id": "ddl",
+    "titleKo": "DDL(CREATE·ALTER·DROP)",
+    "titleEn": "DDL",
+    "goals": [
+      "jcg",
+      "sqld",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "dml",
+    "titleKo": "DML(INSERT·UPDATE·DELETE·MERGE)",
+    "titleEn": "DML",
+    "goals": [
+      "jcg",
+      "sqld",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "dcl",
+    "titleKo": "DCL(GRANT·REVOKE)",
+    "titleEn": "DCL",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "tcl",
+    "titleKo": "TCL(COMMIT·ROLLBACK·SAVEPOINT)",
+    "titleEn": "TCL",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "select-basics",
+    "titleKo": "SELECT·WHERE·ORDER BY",
+    "titleEn": "SELECT, WHERE, ORDER BY",
+    "goals": [
+      "jcg",
+      "sqld",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "sql-functions",
+    "titleKo": "SQL 함수(문자·숫자·날짜·변환·NULL 함수)",
+    "titleEn": "SQL single-row functions (string, number, date, conversion, NULL)",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "group-by-having",
+    "titleKo": "GROUP BY·HAVING·집계 함수",
+    "titleEn": "GROUP BY, HAVING, aggregate functions",
+    "goals": [
+      "jcg",
+      "sqld",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "joins",
+    "titleKo": "조인(INNER·OUTER·CROSS·NATURAL, ANSI 표준 조인)",
+    "titleEn": "Joins (inner, outer, cross, natural; ANSI syntax)",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "subqueries",
+    "titleKo": "서브쿼리",
+    "titleEn": "Subqueries",
+    "goals": [
+      "jcg",
+      "sqld",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "set-operators",
+    "titleKo": "집합 연산자(UNION·INTERSECT·MINUS)",
+    "titleEn": "Set operators (UNION, INTERSECT, MINUS)",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "group-functions-rollup",
+    "titleKo": "그룹 함수(ROLLUP·CUBE·GROUPING SETS)",
+    "titleEn": "Group functions (ROLLUP, CUBE, GROUPING SETS)",
+    "goals": [
+      "jcg",
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "window-functions",
+    "titleKo": "윈도우 함수",
+    "titleEn": "Window functions",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "top-n",
+    "titleKo": "Top N 쿼리(ROWNUM·FETCH FIRST)",
+    "titleEn": "Top-N queries",
+    "goals": [
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "hierarchical-query",
+    "titleKo": "계층형 쿼리·셀프 조인",
+    "titleEn": "Hierarchical queries and self joins",
+    "goals": [
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "pivot-unpivot",
+    "titleKo": "PIVOT·UNPIVOT",
+    "titleEn": "PIVOT and UNPIVOT",
+    "goals": [
+      "sqld"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "regex-sql",
+    "titleKo": "SQL 정규 표현식(REGEXP 함수)",
+    "titleEn": "Regular expressions in SQL (REGEXP functions)",
+    "goals": [
+      "sqld",
+      "coding"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "procedural-sql",
+    "titleKo": "절차형 SQL(프로시저·트리거·사용자 정의 함수)",
+    "titleEn": "Procedural SQL (procedures, triggers, UDFs)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "sql-tuning",
+    "titleKo": "SQL 성능 튜닝·실행 계획",
+    "titleEn": "SQL tuning and execution plans",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "sql"
+  },
+  {
+    "id": "transaction-acid",
+    "titleKo": "트랜잭션·ACID·트랜잭션 상태",
+    "titleEn": "Transactions, ACID, transaction states",
+    "goals": [
+      "jcg",
+      "sqld",
+      "interview",
+      "coding"
+    ],
+    "module": "db-internals"
+  },
+  {
+    "id": "isolation-levels",
+    "titleKo": "트랜잭션 격리 수준",
+    "titleEn": "Transaction isolation levels",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "db-internals"
+  },
+  {
+    "id": "concurrency-control-locking",
+    "titleKo": "동시성 제어·로킹",
+    "titleEn": "Concurrency control and locking",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "db-internals"
+  },
+  {
+    "id": "db-recovery",
+    "titleKo": "회복 기법(로그·체크포인트)",
+    "titleEn": "Database recovery (log, checkpoint)",
+    "goals": [
+      "jcg"
+    ],
+    "module": "db-internals"
+  },
+  {
+    "id": "cap-theorem",
+    "titleKo": "CAP 정리",
+    "titleEn": "CAP theorem",
+    "goals": [
+      "interview"
+    ],
+    "module": "db-internals"
+  },
+  {
+    "id": "index",
+    "titleKo": "인덱스",
+    "titleEn": "Indexes",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "db-internals"
+  },
+  {
+    "id": "btree",
+    "titleKo": "B-Tree·B+Tree",
+    "titleEn": "B-Tree and B+Tree",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "array-vs-linked-list",
+    "titleKo": "배열과 연결 리스트",
+    "titleEn": "Array vs linked list",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "stack-queue",
+    "titleKo": "스택과 큐",
+    "titleEn": "Stack and queue",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "tree-basics",
+    "titleKo": "트리·이진 트리·순회",
+    "titleEn": "Trees, binary trees, traversal",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "bst",
+    "titleKo": "이진 탐색 트리·균형 트리(AVL·레드-블랙)",
+    "titleEn": "Binary search tree and balanced trees (AVL, red-black)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "heap-priority-queue",
+    "titleKo": "힙과 우선순위 큐",
+    "titleEn": "Heap and priority queue",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "hash-table",
+    "titleKo": "해시 테이블·충돌 해결",
+    "titleEn": "Hash table and collision resolution",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "graph",
+    "titleKo": "그래프 표현(인접 행렬·리스트)",
+    "titleEn": "Graph representation (adjacency matrix/list)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "trie",
+    "titleKo": "트라이",
+    "titleEn": "Trie",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "ds"
+  },
+  {
+    "id": "big-o",
+    "titleKo": "시간·공간 복잡도(Big-O)",
+    "titleEn": "Time and space complexity (Big-O)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "sorting",
+    "titleKo": "정렬(버블·선택·삽입·퀵·병합·힙·기수·계수)",
+    "titleEn": "Sorting (bubble, selection, insertion, quick, merge, heap, radix, counting)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "binary-search",
+    "titleKo": "이분 탐색",
+    "titleEn": "Binary search",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "dfs-bfs",
+    "titleKo": "DFS·BFS",
+    "titleEn": "DFS and BFS",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "graph-algorithms",
+    "titleKo": "최단 경로·최소 신장 트리(다익스트라·크루스칼·프림)",
+    "titleEn": "Shortest path and MST (Dijkstra, Kruskal, Prim)",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "dynamic-programming",
+    "titleKo": "동적 계획법",
+    "titleEn": "Dynamic programming",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "greedy",
+    "titleKo": "탐욕 알고리즘",
+    "titleEn": "Greedy algorithms",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "recursion",
+    "titleKo": "재귀",
+    "titleEn": "Recursion",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "two-pointers-sliding-window",
+    "titleKo": "투 포인터·슬라이딩 윈도우",
+    "titleEn": "Two pointers and sliding window",
+    "goals": [
+      "coding"
+    ],
+    "module": "algo"
+  },
+  {
+    "id": "sdlc-models",
+    "titleKo": "생명주기 모델(폭포수·나선형·애자일)",
+    "titleEn": "SDLC models (waterfall, spiral, agile)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "agile-scrum",
+    "titleKo": "애자일·스크럼·XP",
+    "titleEn": "Agile, Scrum, XP",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "requirements-engineering",
+    "titleKo": "요구공학·요구사항 분석",
+    "titleEn": "Requirements engineering and analysis",
+    "goals": [
+      "jcg"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "uml",
+    "titleKo": "UML 다이어그램",
+    "titleEn": "UML diagrams",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "oop-principles",
+    "titleKo": "객체지향(캡슐화·상속·다형성·추상화)",
+    "titleEn": "OOP (encapsulation, inheritance, polymorphism, abstraction)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "solid",
+    "titleKo": "SOLID 원칙",
+    "titleEn": "SOLID principles",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "coupling-cohesion",
+    "titleKo": "결합도와 응집도",
+    "titleEn": "Coupling and cohesion",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "design-patterns",
+    "titleKo": "디자인 패턴(GoF)",
+    "titleEn": "Design patterns (GoF)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "architecture-patterns",
+    "titleKo": "아키텍처 패턴(계층·MVC·클라이언트-서버)",
+    "titleEn": "Architecture patterns (layered, MVC, client-server)",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "ui-design",
+    "titleKo": "UI 설계(UI 지침·스토리보드·목업)",
+    "titleEn": "UI design (guidelines, storyboard, mockup)",
+    "goals": [
+      "jcg"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "interface-design-middleware",
+    "titleKo": "인터페이스 설계·미들웨어",
+    "titleEn": "Interface design and middleware",
+    "goals": [
+      "jcg"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "cost-estimation",
+    "titleKo": "비용 산정(COCOMO·기능 점수)",
+    "titleEn": "Cost estimation (COCOMO, function points)",
+    "goals": [
+      "jcg"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "test-levels",
+    "titleKo": "테스트 레벨·TDD(단위·통합·시스템·인수)",
+    "titleEn": "Test levels and TDD (unit, integration, system, acceptance)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "test-techniques",
+    "titleKo": "테스트 기법·테스트 오라클·자동화 도구",
+    "titleEn": "Test techniques (black/white-box), test oracles, automation tools",
+    "goals": [
+      "jcg",
+      "interview"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "refactoring-clean-code",
+    "titleKo": "리팩토링·클린 코드",
+    "titleEn": "Refactoring and clean code",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "version-control-git",
+    "titleKo": "형상·버전 관리(Git)",
+    "titleEn": "Configuration and version control (Git)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "ci-cd",
+    "titleKo": "CI/CD·빌드 자동화",
+    "titleEn": "CI/CD and build automation",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "sw-quality-standards",
+    "titleKo": "소프트웨어 품질 표준(ISO/IEC 9126·SQuaRE)",
+    "titleEn": "Software quality standards (ISO/IEC 9126, SQuaRE)",
+    "goals": [
+      "jcg"
+    ],
+    "module": "se"
+  },
+  {
+    "id": "it-trends",
+    "titleKo": "IT 신기술 용어(네트워크·SW·HW·DB)",
+    "titleEn": "IT trend terms (network, SW, HW, DB)",
+    "goals": [
+      "jcg"
+    ],
+    "module": "infra"
+  },
+  {
+    "id": "data-types-variables",
+    "titleKo": "데이터 타입·변수·연산자",
+    "titleEn": "Data types, variables, operators",
+    "goals": [
+      "jcg",
+      "coding"
+    ],
+    "module": "lang"
+  },
+  {
+    "id": "programming-paradigms",
+    "titleKo": "프로그래밍 패러다임(절차·객체·함수·선언형)",
+    "titleEn": "Programming paradigms (procedural, OO, functional, declarative)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "lang"
+  },
+  {
+    "id": "exception-handling",
+    "titleKo": "예외 처리",
+    "titleEn": "Exception handling",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "lang"
+  },
+  {
+    "id": "call-by-value-reference",
+    "titleKo": "값 전달과 참조 전달",
+    "titleEn": "Call by value vs call by reference",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "lang"
+  },
+  {
+    "id": "jvm-gc",
+    "titleKo": "JVM·가비지 컬렉션",
+    "titleEn": "JVM and garbage collection",
+    "goals": [
+      "interview",
+      "coding"
+    ],
+    "module": "lang"
+  },
+  {
+    "id": "spring-di-ioc",
+    "titleKo": "스프링 프레임워크(DI·IoC)",
+    "titleEn": "Spring framework (DI, IoC)",
+    "goals": [
+      "jcg",
+      "interview",
+      "coding"
+    ],
+    "module": "lang"
+  },
+  {
+    "id": "batch-program",
+    "titleKo": "배치 프로그램",
+    "titleEn": "Batch programs",
+    "goals": [
+      "jcg",
+      "coding"
+    ],
+    "module": "lang"
+  }
+]
