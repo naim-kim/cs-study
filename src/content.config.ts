@@ -4,16 +4,17 @@ import { z } from 'astro/zod';
 
 // Exam goals. Keep in step with src/lib/goals.ts.
 export const Goal = z.enum(['saa', 'jcg', 'sqld', 'interview', 'coding']);
-const Id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'kebab-case id');
+const Id = z.coerce.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'kebab-case id');
 const base = './src/content/concepts';
 
-const source = z.object({
+// strictObject: an unquoted comma in a YAML flow map creates a stray key; reject it instead of silently truncating.
+const source = z.strictObject({
   title: z.string().min(1),
   url: z.url(),
   accessed: z.coerce.date(),
 });
 
-const term = z.object({
+const term = z.strictObject({
   ko: z.string().min(1),
   en: z.string().min(1),
   def: z.string().min(1),
@@ -24,7 +25,7 @@ const concepts = defineCollection({
   schema: z
     .object({
       id: Id,
-      title: z.object({ ko: z.string().min(1), en: z.string().min(1) }),
+      title: z.strictObject({ ko: z.string().min(1), en: z.string().min(1) }),
       goals: z.array(Goal).min(1),
       module: z.string(),
       order: z.number(),
@@ -45,11 +46,11 @@ const concepts = defineCollection({
 });
 
 const card = z
-  .object({
+  .strictObject({
     id: Id,
     type: z.enum(['basic', 'cloze', 'reverse']).default('basic'),
     front: z.string().min(1),
-    back: z.string().optional(),
+    back: z.coerce.string().optional(),
     why: z.string().optional(),
     goals: z.array(Goal).optional(),
   })
@@ -72,10 +73,10 @@ const qBase = {
 };
 
 const question = z.discriminatedUnion('type', [
-  z.object({ ...qBase, type: z.literal('mcq'), choices: z.array(z.string()).min(2), answer: z.number().int().min(0) }),
-  z.object({ ...qBase, type: z.literal('multi'), choices: z.array(z.string()).min(2), answer: z.array(z.number().int().min(0)).min(2) }),
-  z.object({ ...qBase, type: z.literal('short'), answer: z.array(z.string()).min(1) }),
-  z.object({ ...qBase, type: z.literal('order'), choices: z.array(z.string()).min(2) }),
+  z.strictObject({ ...qBase, type: z.literal('mcq'), choices: z.array(z.coerce.string()).min(2), answer: z.number().int().min(0) }),
+  z.strictObject({ ...qBase, type: z.literal('multi'), choices: z.array(z.coerce.string()).min(2), answer: z.array(z.number().int().min(0)).min(2) }),
+  z.strictObject({ ...qBase, type: z.literal('short'), answer: z.array(z.coerce.string()).min(1) }),
+  z.strictObject({ ...qBase, type: z.literal('order'), choices: z.array(z.coerce.string()).min(2) }),
 ]);
 
 const questions = defineCollection({
