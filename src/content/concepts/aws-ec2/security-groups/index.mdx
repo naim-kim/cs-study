@@ -1,0 +1,143 @@
+---
+id: security-groups
+title: { ko: 보안 그룹, en: Security groups }
+goals: [saa]
+module: aws-ec2
+order: 16
+kind: concept
+summary: 인스턴스(네트워크 인터페이스)에 붙는 가상 방화벽. 허용 규칙만 쓰고, 연결 상태를 기억해서 허용된 요청의 응답은 반대 방향 규칙과 상관없이 통과시킨다(stateful).
+prerequisites: []
+related: [ssh-and-instance-connect]
+terms:
+  - { ko: 보안 그룹, en: security group, def: 연결된 리소스로 들어오고 나가는 트래픽 중 허용할 것만 규칙으로 정하는 가상 방화벽. }
+  - { ko: 인바운드 규칙, en: inbound rule, def: 리소스로 들어오는 트래픽 중 허용할 프로토콜·포트·소스를 정한 규칙. }
+  - { ko: 아웃바운드 규칙, en: outbound rule, def: 리소스에서 나가는 트래픽 중 허용할 프로토콜·포트·목적지를 정한 규칙. }
+  - { ko: 상태 기반, en: stateful, def: 연결 상태를 추적해서 허용된 요청의 응답 트래픽을 자동으로 통과시키는 방식. }
+  - { ko: 연결 추적, en: connection tracking, def: 방화벽이 흐름마다 상태 정보를 기록해 두고 이후 패킷이 기존 연결의 일부인지 판단하는 기능. }
+  - { ko: 보안 그룹 참조, en: security group referencing, def: "규칙의 소스나 목적지에 IP 대신 다른 보안 그룹 ID를 넣어, 그 그룹에 연결된 인스턴스들의 사설 IP를 허용하는 방식." }
+  - { ko: 네트워크 ACL, en: network ACL, def: 서브넷 단위로 적용되는 비상태(stateless) 방화벽. 허용과 거부 규칙을 번호 순서대로 평가한다. }
+sources:
+  - { title: "Amazon VPC User Guide — Control traffic to your AWS resources using security groups", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Security group rules (basics, components, referencing)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Default security groups for your VPCs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Compare security groups and network ACLs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html#VPC_Security_Comparison", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Control subnet traffic with network ACLs (basics)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html#nacl-basics", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Amazon EC2 security groups for your EC2 instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Amazon EC2 security group connection tracking", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Change the security groups for your Amazon EC2 instance", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/changing-security-group.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Troubleshoot issues connecting to your Amazon EC2 Linux instance (Connection timed out)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html#TroubleshootingInstancesConnectionTimeout", accessed: 2026-12-31 }
+  - { title: "AWS CLI Command Reference — aws ec2 authorize-security-group-ingress", url: "https://docs.aws.amazon.com/cli/latest/reference/ec2/authorize-security-group-ingress.html", accessed: 2026-12-31 }
+  - { title: "netfilter Packet Filtering HOWTO — 7.3 The State Match", url: "https://www.netfilter.org/documentation/HOWTO/packet-filtering-HOWTO-7.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 1, Task 1.2", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>보안 그룹은 인스턴스 앞의 "허용 목록" 방화벽이다. 들어온 요청을 허용하면 그 응답은 연결 추적 덕분에 아웃바운드 규칙을 보지 않고 나간다.</Summary>
+
+```mermaid
+flowchart LR
+  C["클라이언트<br/>203.0.113.10"] -->|"① 요청 TCP 443"| IN{"인바운드 규칙에<br/>맞는 허용이 있나?"}
+  IN -->|"없음"| DROP["버림<br/>(거부 규칙은 없다)"]
+  IN -->|"있음"| CT[("연결 추적 테이블<br/>흐름 기록")]
+  CT --> EC2["EC2 인스턴스<br/>(네트워크 인터페이스)"]
+  EC2 -->|"② 응답"| CHK{"추적 중인<br/>연결의 응답인가?"}
+  CHK -->|"예"| OUT["아웃바운드 규칙과<br/>상관없이 통과"]
+  OUT --> C
+```
+
+## 한눈에 보기
+
+- 보안 그룹(security group)은 연결된 리소스의 **들어오고 나가는 트래픽**을 제어하는 가상 방화벽이다.
+- 규칙은 **허용(allow)만** 쓸 수 있다. 거부(deny) 규칙은 없다.
+- 새로 만든 보안 그룹: **인바운드 규칙 없음**(= 들어오는 것 전부 막힘), **아웃바운드는 전부 허용** 규칙 하나.
+- **상태 기반(stateful)**: 허용된 요청의 응답은 반대 방향 규칙과 상관없이 통과한다.
+- 소스로 IP 대신 **다른 보안 그룹**을 지정할 수 있다.
+- 네트워크 ACL(NACL)은 **서브넷 단위**, **비상태(stateless)**, 허용과 거부 모두 쓴다.
+
+## 설명
+
+### 무엇에 붙나
+
+인스턴스를 시작할 때 보안 그룹을 하나 이상 지정한다. 지정하지 않으면 그 VPC의 기본 보안 그룹이 붙는다. 실행 중에도 보안 그룹을 바꿀 수 있다. 한 인스턴스에 여러 그룹을, 한 그룹을 여러 인스턴스에 붙일 수 있다. AWS 비교표는 보안 그룹을 **인스턴스 수준(instance level)**, NACL을 **서브넷 수준**(subnet level)으로 구분한다. 네트워크 인터페이스(network interface, ENI) 하나에 붙일 수 있는 보안 그룹 수와 규칙 수에는 쿼터가 있다.
+
+### 규칙의 구성
+
+규칙 하나는 **프로토콜**(TCP 6, UDP 17, ICMP 1 등), **포트 범위**(예: `22`, `7000-8000`), **소스**(인바운드) 또는 **목적지**(아웃바운드)로 이뤄진다. 소스·목적지에는 단일 IP(`/32`), CIDR 블록, 프리픽스 리스트(prefix list) ID, 보안 그룹 ID를 넣을 수 있다.
+
+### 허용만 있고, 전부 모아서 본다
+
+거부 규칙이 없으므로 "막는다"는 곧 "허용 규칙을 안 만든다"이다. 인스턴스에 보안 그룹이 여러 개 붙어 있으면 모든 그룹의 규칙을 **하나로 합쳐서** 평가한다. 어느 규칙이든 하나라도 허용하면 통과한다. 규칙을 바꾸면 그 그룹이 붙은 모든 리소스에 자동으로 반영된다.
+
+### 기본값: 새 그룹 vs 기본 그룹
+
+- **직접 만든 새 보안 그룹**: 인바운드 규칙이 없어서 들어오는 트래픽이 없다. 아웃바운드에는 모든 트래픽 허용 규칙이 하나 있다. 이 규칙을 지우면 나가는 트래픽도 막힌다.
+- **VPC의 기본 보안 그룹(이름 `default`)**: 인바운드에 "자기 자신(같은 그룹에 속한 리소스)으로부터 오는 모든 트래픽 허용" 규칙이 있고, 아웃바운드는 전부 허용이다. 기본 보안 그룹은 삭제할 수 없다.
+
+### 다른 보안 그룹을 소스로 참조하기
+
+소스에 `sg-…` 같은 보안 그룹 ID를 넣으면, **그 그룹에 연결된 인스턴스들의 사설 IP**에서 오는 트래픽이 허용된다. 참조된 그룹의 규칙이 복사되어 오는 것은 아니다. 전형적인 3계층 예: 로드 밸런서 그룹은 인터넷(0.0.0.0/0)에서 HTTP/HTTPS 허용 → 웹 서버 그룹은 "로드 밸런서 그룹"에서만 허용 → DB 그룹은 "웹 서버 그룹"에서만 허용. 인스턴스가 늘거나 IP가 바뀌어도 규칙을 고칠 필요가 없다.
+
+### 보안 그룹이 거르지 않는 것
+
+Amazon DNS(Route 53 Resolver), DHCP, 인스턴스 메타데이터, Amazon Time Sync Service 등 일부 트래픽은 보안 그룹이 필터링하지 않는다.
+
+### 보안 그룹 vs 네트워크 ACL (비교만)
+
+| 항목 | 보안 그룹 | 네트워크 ACL |
+|---|---|---|
+| 적용 수준 | 인스턴스 수준 | 서브넷 수준 |
+| 규칙 종류 | 허용만 | 허용 + 거부 |
+| 평가 방식 | 모든 규칙을 보고 판단 | 번호 오름차순, 처음 맞는 규칙에서 결정 |
+| 응답 트래픽 | 자동 허용(stateful) | 명시적으로 허용해야 함(stateless) |
+
+AWS는 보안 그룹을 주된 수단으로 쓰고, 특정 IP 차단처럼 **거부가 필요할 때** NACL을 보조로 쓰라고 권한다. NACL 자체는 뒤의 `nacl` 페이지에서 다룬다.
+
+<Box kind="analogy">
+보안 그룹은 건물 입구의 **초대 명단**이다. 명단에 있는 손님만 들어오고, 그 손님이 나갈 때는 다시 검사하지 않는다(응답 자동 허용). "이 사람 출입 금지" 같은 블랙리스트 칸은 아예 없다.
+
+이 비유가 틀리는 지점: 실제로는 사람(IP)뿐 아니라 프로토콜·포트까지 맞아야 하고, 명단에 "○○팀 소속 전원"(보안 그룹 참조)처럼 그룹 단위로도 적을 수 있다. 또 아웃바운드에도 별도 명단이 있다.
+</Box>
+
+<Box kind="under">
+**연결 추적(connection tracking)이 stateful을 만든다.** 보안 그룹은 흐름(flow)마다 상태 정보를 기록한다. 응답 패킷은 "새 요청"이 아니라 "이미 성립된 연결"로 분류되어 반대 방향 규칙을 거치지 않는다. 리눅스 방화벽 netfilter도 같은 원리다. 연결 추적 모듈(`ip_conntrack`)이 패킷을 NEW(새 연결을 만드는 패킷), ESTABLISHED(기존 연결에 속한 패킷), RELATED(기존 연결과 관련된 패킷, 예: ICMP 오류), INVALID로 분류하고, 방화벽 규칙은 이 상태를 보고 판단한다.
+
+AWS 문서에 나오는 세부 동작:
+- TCP·UDP·ICMP가 아닌 프로토콜은 IP 주소와 프로토콜 번호만 추적한다. 인스턴스가 보낸 트래픽에 대해 상대가 600초 안에 같은 종류로 답하면 응답으로 보고 받아 준다.
+- 규칙을 바꿔도 **이미 추적 중인 연결은 바로 끊기지 않는다.** 즉시 끊으려면 서브넷의 NACL로 막아야 한다. NACL은 상태가 없어서 기존 연결도 바로 끊긴다.
+- 한쪽 규칙이 0.0.0.0/0(또는 ::/0)의 TCP/UDP를 허용하고, 반대 방향 규칙이 모든 포트(0-65535)의 응답을 0.0.0.0/0으로 허용하면 그 흐름은 **추적하지 않는다(untracked)**. 예: 인바운드 TCP 80을 0.0.0.0/0에 열고 아웃바운드가 전부 허용인 경우. 이런 흐름은 허용 규칙을 지우거나 바꾸면 즉시 끊긴다. 단, NAT 게이트웨이·Network Load Balancer 등을 거치는 연결은 자동으로 추적되고, ICMP는 항상 추적된다.
+- 인스턴스마다 추적할 수 있는 연결 수에 상한이 있다. 상한에 닿으면 새 연결을 만들 수 없어 주고받는 패킷이 버려진다. 유휴 연결 추적 타임아웃은 네트워크 인터페이스 단위로 설정할 수 있다(Nitro 기반 인스턴스만).
+</Box>
+
+<Box kind="misconception">
+"아웃바운드 규칙이 막혀 있으면 웹 서버가 응답을 못 보낸다" — 틀렸다. 인바운드 443이 허용된 요청의 응답은 연결 추적 덕분에 아웃바운드 규칙과 상관없이 나간다. 아웃바운드 규칙은 **인스턴스가 먼저 시작하는** 연결(예: 외부 API 호출, 패키지 다운로드)에 적용된다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **"특정 IP를 차단하라" → 보안 그룹이 아니다.** 보안 그룹엔 거부 규칙이 없다. 특정 IP·대역을 명시적으로 막는 건 NACL(서브넷 수준)의 역할이다. Task 1.2 "Designing VPC architectures with security components" 에서 둘의 차이를 묻는다.
+- **"앱 서버만 DB에 접근" → DB 보안 그룹의 소스를 앱 서버 보안 그룹 ID로.** 앱 서버 IP를 하나씩 적거나 서브넷 CIDR 전체를 여는 보기는 오토 스케일링에 취약하거나 너무 넓다.
+- **응답 트래픽용 아웃바운드 규칙을 따로 열 필요 없다(stateful).** 반대로 NACL은 상태를 저장하지 않으므로 응답 방향 규칙도 명시적으로 허용해야 한다.
+- **새 보안 그룹의 기본값**은 인바운드 전부 차단, 아웃바운드 전부 허용. "기본 보안 그룹"은 같은 그룹 내부 트래픽도 허용한다는 점이 다르다.
+- **연결 시간 초과**(connection timed out)가 나면 보안 그룹 인바운드 규칙부터 확인한다. AWS 문제 해결 문서도 보안 그룹 → 라우팅 테이블 → NACL 순으로 점검하라고 안내한다(Task 1.2의 포트·프로토콜·트래픽 제어 항목).
+</Box>
+
+## 직접 해보기
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+# 앱 서버 그룹(sg-0aaa…)에 웹 서버 그룹(sg-0bbb…)에서 오는 TCP 8080만 허용하는 인바운드 규칙 추가
+aws ec2 authorize-security-group-ingress \
+    --group-id sg-0aaaaaaaaaaaaaaaa \
+    --protocol tcp \
+    --port 8080 \
+    --source-group sg-0bbbbbbbbbbbbbbbb
+```
+
+`--source-group`에 IP 대신 보안 그룹 ID를 넣는 것이 "보안 그룹 참조"다. 허용은 소스 그룹에 속한 인스턴스의 **사설 IP** 기준이다(공인 IP나 탄력적 IP 기준이 아니다). 이 명령은 AWS 계정이 필요해서 실행하지 않았고, 옵션(`--group-id`, `--protocol`, `--port`, `--source-group`)은 AWS CLI v2 레퍼런스와 대조했다.

@@ -1,0 +1,41 @@
+cards:
+  - id: on-demand-billing
+    type: cloze
+    front: 온디맨드 인스턴스는 running 상태인 시간만 {{c1::초}} 단위로 과금되며, 최소 {{c2::60초}}다.
+  - id: sp-commit-unit
+    front: Savings Plans는 무엇을 약정하나?
+    back: 1년 또는 3년 동안 일정한 시간당 사용 금액(USD/시간).
+  - id: ri-commit-unit
+    front: 예약 인스턴스(RI)는 무엇을 약정하나?
+    back: 인스턴스 유형·리전 같은 특정 인스턴스 구성을 1년 또는 3년.
+  - id: compute-vs-instance-sp
+    front: Compute Savings Plans와 EC2 Instance Savings Plans의 차이는?
+    back: Compute는 패밀리·크기·리전·OS·테넌시와 무관하고 Fargate·Lambda에도 적용. EC2 Instance는 한 리전의 특정 패밀리로 고정(크기·OS·테넌시는 변경 가능).
+  - id: ri-is-billing
+    front: RI는 물리 인스턴스인가?
+    back: 아니다. 속성이 맞는 온디맨드 사용분에 붙는 청구 할인이다.
+  - id: standard-vs-convertible
+    front: Standard RI와 Convertible RI의 차이는?
+    back: Standard는 할인이 가장 크지만 교환 불가(마켓플레이스 판매 가능). Convertible은 할인이 적지만 다른 속성의 Convertible RI로 교환 가능(판매 불가).
+  - id: regional-zonal-ri
+    front: 리전 RI와 존 RI 중 용량을 예약하는 것은?
+    back: 존(zonal) RI. 리전 RI는 용량 예약 없이 리전 내 모든 AZ에 할인만 적용된다.
+  - id: spot-notice
+    type: cloze
+    front: 스팟 인스턴스 중지·종료 전에는 {{c1::2분}} 전에 중단 알림이 온다.
+    why: 최대 절전(hibernate) 동작은 바로 시작되므로 2분 예고가 없다.
+  - id: spot-notice-channel
+    front: 스팟 중단 알림은 어디서 확인하나?
+    back: 인스턴스 메타데이터의 spot/instance-action 항목, 그리고 EventBridge 이벤트(EC2 Spot Instance Interruption Warning).
+  - id: spot-fit
+    front: 스팟 인스턴스가 맞는 워크로드는?
+    back: 실행 시점이 유연하고 중단돼도 되는 작업 — 데이터 분석, 배치, 백그라운드 처리 등.
+  - id: dh-vs-di
+    front: 전용 호스트와 전용 인스턴스의 핵심 차이는?
+    back: 전용 호스트는 호스트 단위 과금, 소켓·코어 가시성, 호스트 고정, 완전한 BYOL. 전용 인스턴스는 인스턴스 단위 과금이고 이것들이 없다.
+  - id: odcr-billing
+    front: 온디맨드 용량 예약을 비워 두면 요금이 나가나?
+    back: 나간다. 실행 여부와 상관없이 온디맨드 요금이 청구되고, 자체 할인은 없다(Savings Plans·리전 RI와 결합하면 할인).
+  - id: sp-over-ri
+    front: AWS는 RI와 Savings Plans 중 무엇을 권장하나?
+    back: Savings Plans. 구성 대신 사용 금액을 약정해 더 유연하다.

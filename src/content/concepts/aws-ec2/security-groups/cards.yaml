@@ -1,0 +1,41 @@
+cards:
+  - id: what-sg
+    front: 보안 그룹(security group)은 무엇인가?
+    back: '연결된 리소스(예: EC2 인스턴스)로 들어오고 나가는 트래픽 중 허용할 것만 규칙으로 정하는 가상 방화벽.'
+  - id: allow-only
+    type: cloze
+    front: 보안 그룹 규칙은 {{c1::허용(allow)}} 규칙만 쓸 수 있고, {{c2::거부(deny)}} 규칙은 쓸 수 없다.
+  - id: new-sg-defaults
+    front: 새로 만든 보안 그룹의 기본 규칙은?
+    back: 인바운드 규칙 없음(들어오는 트래픽 전부 차단), 아웃바운드는 모든 트래픽 허용 규칙 하나.
+  - id: default-sg-inbound
+    front: VPC의 기본 보안 그룹(default)의 인바운드 기본 규칙은?
+    back: 같은 보안 그룹에 연결된 리소스에서 오는 모든 트래픽 허용(소스 = 자기 자신의 그룹 ID).
+    why: 새로 만든 그룹은 인바운드가 비어 있다는 점과 헷갈리기 쉽다.
+  - id: stateful-why
+    front: 보안 그룹이 stateful이라는 것은 무슨 뜻이고, 무엇이 그걸 가능하게 하나?
+    back: 허용된 요청의 응답은 반대 방향 규칙과 상관없이 통과한다. 연결 추적(connection tracking)이 흐름 상태를 기록하기 때문이다.
+  - id: sg-reference
+    front: 인바운드 규칙의 소스에 다른 보안 그룹 ID를 넣으면 무엇이 허용되나?
+    back: 그 보안 그룹에 연결된 인스턴스들의 사설 IP에서 오는 트래픽(지정한 프로토콜·포트). 참조된 그룹의 규칙이 복사되지는 않는다.
+  - id: multi-sg
+    front: 인스턴스에 보안 그룹이 여러 개 붙어 있으면 규칙은 어떻게 평가되나?
+    back: 모든 그룹의 규칙을 하나로 합쳐 평가한다. 하나라도 허용하면 통과.
+  - id: sg-vs-nacl-level
+    type: cloze
+    front: 보안 그룹은 {{c1::인스턴스}} 수준, 네트워크 ACL은 {{c2::서브넷}} 수준에서 동작한다.
+  - id: nacl-stateless
+    front: 네트워크 ACL에서 응답 트래픽은 어떻게 처리되나?
+    back: 자동 허용되지 않는다(stateless). 응답 방향 규칙을 명시적으로 허용해야 한다.
+  - id: nacl-order
+    front: 네트워크 ACL은 규칙을 어떤 순서로 평가하나?
+    back: 번호 오름차순으로 보다가 처음 맞는 규칙에서 결정한다. 보안 그룹은 모든 규칙을 본다.
+  - id: rule-change-tracked
+    front: 보안 그룹 규칙을 지우면 이미 추적 중인 연결은 어떻게 되나?
+    back: 바로 끊기지 않고 연결이 타임아웃될 때까지 유지된다. 즉시 끊으려면 NACL로 막는다.
+  - id: block-ip
+    front: '"특정 IP 대역만 콕 집어 차단" 요구에 맞는 것은?'
+    back: 네트워크 ACL의 거부 규칙. 보안 그룹은 거부 규칙이 없다.
+  - id: rule-parts
+    front: 보안 그룹 규칙을 이루는 요소는?
+    back: 프로토콜, 포트 범위(ICMP는 타입·코드), 소스(인바운드) 또는 목적지(아웃바운드), 선택적 설명.

@@ -1,0 +1,158 @@
+---
+id: ec2-purchasing-options
+title: { ko: EC2 구매 옵션(온디맨드·RI·Savings Plans·스팟·전용), en: "EC2 purchasing options (On-Demand, RI, Savings Plans, Spot, Dedicated)" }
+goals: [saa]
+module: aws-ec2
+order: 20
+kind: concept
+summary: 같은 EC2라도 사는 방식이 다르다. 약정 없이(온디맨드), 1·3년 약정으로 할인(Savings Plans·RI), 중단을 감수하고 싸게(스팟), 물리 서버 격리(전용), 용량만 확보(Capacity Reservation).
+prerequisites: []
+related: []
+terms:
+  - { ko: 온디맨드 인스턴스, en: On-Demand Instance, def: 장기 약정 없이 실행 중인 시간만 초 단위(최소 60초)로 내는 기본 구매 방식. }
+  - { ko: Savings Plans, en: Savings Plans, def: 1년 또는 3년 동안 시간당 일정 사용액(USD/시간)을 약정하고 할인을 받는 방식. }
+  - { ko: 예약 인스턴스, en: Reserved Instance (RI), def: 인스턴스 유형·리전 등 특정 구성을 1년 또는 3년 약정하고 받는 청구 할인. 물리 인스턴스가 아니다. }
+  - { ko: 컨버터블 RI, en: Convertible Reserved Instance, def: 할인은 Standard보다 적지만 약정 기간 중 다른 속성의 Convertible RI로 교환할 수 있는 RI. }
+  - { ko: 스팟 인스턴스, en: Spot Instance, def: 남는 EC2 용량을 싸게 쓰는 대신 EC2가 용량을 회수하면 중단될 수 있는 인스턴스. }
+  - { ko: 전용 호스트, en: Dedicated Host, def: 나에게 완전히 할당된 물리 서버. 소켓·코어가 보이고 소켓·코어 단위 라이선스(BYOL)를 쓸 수 있다. 호스트 단위 과금. }
+  - { ko: 전용 인스턴스, en: Dedicated Instance, def: 한 AWS 계정 전용 하드웨어에서 도는 인스턴스. 배치 제어나 소켓·코어 가시성은 없다. 인스턴스 단위 과금. }
+  - { ko: 온디맨드 용량 예약, en: On-Demand Capacity Reservation, def: "특정 AZ에 용량을 확보해 두는 기능. 그 자체로는 할인이 없고, 사용 여부와 상관없이 온디맨드 요금이 나간다." }
+sources:
+  - { title: "Amazon EC2 User Guide — Amazon EC2 billing and purchasing options", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Purchasing On-Demand Instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html", accessed: 2026-12-31 }
+  - { title: "AWS Savings Plans User Guide — Savings Plans types", url: "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html", accessed: 2026-12-31 }
+  - { title: "AWS Savings Plans User Guide — What are Savings Plans?", url: "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Reserved Instances for Amazon EC2 overview", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Types of Reserved Instances (offering classes)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-types.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Regional and zonal Reserved Instances (scope)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Spot Instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Spot Instance interruptions", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Spot Instance interruption notices", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Amazon EC2 Dedicated Hosts", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Amazon EC2 Dedicated Instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Reserve compute capacity with EC2 On-Demand Capacity Reservations", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Capacity Reservation pricing and billing", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 pricing (aws.amazon.com)", url: "https://aws.amazon.com/ec2/pricing/", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 4, Task 4.2", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain4.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>요구 사항을 "중단돼도 되나 → 오래 꾸준히 쓰나 → 물리 격리·라이선스가 필요한가 → 용량 보장이 필요한가" 순서로 물으면 구매 옵션이 하나로 좁혀진다.</Summary>
+
+```mermaid
+flowchart TD
+  S["EC2 워크로드"] --> Q1{"물리 서버 격리나<br/>소켓·코어 단위 라이선스(BYOL)가 필요한가?"}
+  Q1 -->|"소켓·코어 보임·BYOL·호스트 고정"| DH["전용 호스트<br/>Dedicated Host"]
+  Q1 -->|"전용 하드웨어만"| DI["전용 인스턴스<br/>Dedicated Instance"]
+  Q1 -->|"아니오"| Q2{"중단돼도 괜찮고<br/>실행 시점이 유연한가?"}
+  Q2 -->|"예"| SP["스팟<br/>Spot"]
+  Q2 -->|"아니오"| Q3{"1·3년 꾸준히 쓸<br/>사용량이 있나?"}
+  Q3 -->|"아니오 (짧고 불규칙)"| OD["온디맨드<br/>On-Demand"]
+  Q3 -->|"예"| Q4{"구성(패밀리·리전)이<br/>바뀔 수 있나?"}
+  Q4 -->|"바뀜"| CSP["Compute Savings Plans"]
+  Q4 -->|"고정"| ISP["EC2 Instance Savings Plans<br/>또는 RI"]
+  OD -.->|"특정 AZ 용량 보장 필요 시 추가"| CR["온디맨드 용량 예약<br/>Capacity Reservation"]
+```
+
+## 한눈에 보기
+
+| 옵션 | 약정 | 할인 | 중단 위험 | 용량 보장 | 대표 용도 |
+|---|---|---|---|---|---|
+| 온디맨드 | 없음 | 없음(기준 가격) | 없음(내가 결정) | 없음 | 짧고 불규칙한, 중단되면 안 되는 작업 |
+| Savings Plans | 1·3년, USD/시간 | 있음 | 없음 | 없음 | 꾸준한 사용량, 구성은 바뀔 수 있음 |
+| 예약 인스턴스(RI) | 1·3년, 특정 구성 | 있음 | 없음 | 존(zonal) RI만 | 구성이 고정된 꾸준한 사용 |
+| 스팟 | 없음 | 큼 | **있음(2분 경고)** | 없음 | 배치, 데이터 분석, 백그라운드 작업 |
+| 전용 호스트 | 없음(호스트 예약은 선택) | 호스트 예약(Dedicated Host Reservation)으로 가능 | 없음 | — | BYOL, 규정 준수, 호스트 고정 |
+| 전용 인스턴스 | — | 전용 RI 구매 가능 | 없음 | 용량 예약과 함께 가능 | 다른 계정과 하드웨어 공유 금지 |
+| 용량 예약 | 즉시 사용형은 없음 | **없음** | 없음 | 특정 AZ | 업무상 중요한(business-critical) 워크로드의 용량 확보 |
+
+## 설명
+
+### 온디맨드
+
+약정 없이 `running` 상태인 시간만 **초 단위**(최소 60초)로 낸다. 초당 가격은 고정이다. AWS는 짧고 불규칙하며 중단되면 안 되는 작업에 온디맨드를 권한다. 다른 옵션의 할인은 모두 온디맨드 가격을 기준으로 말한다.
+
+### Savings Plans
+
+1년 또는 3년 동안 **시간당 사용 금액**(USD/시간)을 약정한다. 약정 조건은 구매 후 바꿀 수 없다. 결제는 전액 선결제·부분 선결제·선결제 없음 중에서 고른다. EC2 쪽은 두 종류다.
+
+- **Compute Savings Plans**: 인스턴스 패밀리·크기·리전·OS·테넌시와 상관없이 적용되고, Fargate와 Lambda에도 적용된다. AWS 문서 표기는 온디맨드 대비 "up to 66%" 할인.
+- **EC2 Instance Savings Plans**: 한 리전의 **특정 인스턴스 패밀리**(예: 버지니아의 m5)를 약정한다. 그 안에서 크기·OS·테넌시는 바뀌어도 된다. 문서 표기는 최대 72%.
+
+AWS는 RI보다 Savings Plans를 권한다. 스팟 사용분은 Savings Plans가 적용되지 않는다.
+
+### 예약 인스턴스(RI)
+
+RI는 물리 인스턴스가 아니라 **청구 할인**이다. 인스턴스 유형·리전·테넌시·플랫폼 같은 속성이 맞는 온디맨드 사용분에 자동으로 붙는다. 기간은 1년 또는 3년(3년 할인이 더 크다), 결제는 전액·부분·무 선결제. 구매 후 취소할 수 없고, 만료되면 자동 갱신 없이 온디맨드 요금으로 돌아간다.
+
+- **Standard**: 할인이 가장 크다. 일부 속성 수정은 되지만 교환은 안 된다. RI 마켓플레이스에서 팔 수 있다.
+- **Convertible**: 할인은 더 적지만, 기간 중 패밀리·유형·플랫폼·범위·테넌시가 다른 Convertible RI로 **교환**할 수 있다. 마켓플레이스 판매는 안 된다.
+- **범위(scope)**: 리전(regional) RI는 용량을 예약하지 않고 리전 내 아무 AZ에나 할인이 붙는다. 존(zonal) RI는 지정한 AZ에 **용량도 예약**한다. 가격은 같다.
+
+### 스팟 인스턴스
+
+남는 EC2 용량을 온디맨드보다 싸게 쓴다. EC2 요금 페이지 표기는 온디맨드 대비 최대 90% 할인이다. 대신 EC2가 용량을 되찾을 때(또는 내가 정한 최고가를 스팟 가격이 넘을 때) 인스턴스를 **종료·중지·최대 절전** 중 지정한 동작으로 중단한다. 중지·종료 **2분 전**에 중단 알림이 온다(최대 절전은 바로 시작되므로 2분 예고가 없다). 실행 시점이 유연하고 중단돼도 되는 데이터 분석, 배치, 백그라운드 처리에 맞는다.
+
+### 전용 호스트 vs 전용 인스턴스
+
+둘 다 전용 물리 서버에서 돌고, AWS 문서상 성능·보안·물리적 차이는 없다.
+
+| | 전용 호스트 | 전용 인스턴스 |
+|---|---|---|
+| 과금 | 호스트 단위 | 인스턴스 단위 |
+| 소켓·코어·호스트 ID 가시성 | 있음 | 없음 |
+| 호스트 고정(affinity)·배치 제어 | 있음 | 없음 |
+| BYOL | 지원(소켓·코어·VM 단위 라이선스) | 일부만 |
+| 용량 예약 사용 | 안 됨 | 됨 |
+
+전용 인스턴스는 다른 계정과는 하드웨어를 나누지 않지만, **같은 계정의 일반 인스턴스와는 나눌 수 있다.**
+
+### 온디맨드 용량 예약(Capacity Reservation)
+
+특정 AZ에 원하는 기간만큼 용량을 확보한다. 즉시 사용형은 약정이 없어 언제든 취소할 수 있다. 실행 여부와 상관없이 **온디맨드 요금**이 나간다(빈 자리도 과금). 그 자체에는 할인이 없고, Savings Plans나 리전 RI와 **함께 쓰면** 할인이 붙는다(존 RI 할인은 적용 안 됨).
+
+<Box kind="analogy">
+EC2 구매 옵션은 **호텔 객실 예약**과 비슷하다. 온디맨드는 당일 정가 투숙, Savings Plans는 "1년간 매달 얼마는 이 체인에서 쓰겠다"는 멤버십(어느 지점·객실이든), RI는 "이 지점 이 객실 타입"을 1년 계약, 스팟은 빈 방 땡처리(대신 성수기 손님이 오면 2분 안에 나가야 함), 전용 호스트는 층 하나를 통째로 빌리기, 용량 예약은 "방은 비워 두되 정가는 매일 낸다"는 홀드다.
+
+이 비유가 틀리는 지점: RI와 Savings Plans는 실제 방(인스턴스)을 잡아 두는 게 아니라 **청구서 할인**일 뿐이다(존 RI만 용량 예약 포함). 또 스팟을 내보내는 건 가격 경쟁이 아니라 주로 EC2의 용량 회수다.
+</Box>
+
+<Box kind="under">
+**스팟 중단 알림은 인스턴스 메타데이터와 이벤트로 온다.** EC2가 스팟을 중지·종료하기로 하면, 인스턴스 메타데이터 서비스(IMDS, `http://169.254.169.254`)의 `spot/instance-action` 항목에 동작(`stop`/`terminate`)과 예정 시각(UTC)이 나타난다. 중단 예정이 없으면 이 경로는 HTTP 404를 돌려준다. 같은 알림이 EventBridge 이벤트("EC2 Spot Instance Interruption Warning")로도 발행된다. AWS는 이 알림을 **5초마다** 확인하라고 권하고, 알림은 best effort로 발행된다. 그래서 스팟용 앱은 2분 안에 작업 상태를 저장하고 빠질 수 있게 짜야 한다. 체크포인트, 큐에서 작업을 다시 가져오는 구조가 이 2분을 버티는 장치다.
+
+**RI·Savings Plans는 과금 엔진의 매칭 규칙이다.** 인스턴스는 그대로 온디맨드로 돌고, 청구 단계에서 속성(유형·리전·테넌시·플랫폼)이 맞는 사용분에 할인율을 적용한다. 그래서 RI를 사도 아무 인스턴스도 새로 뜨지 않고, 이미 돌던 맞는 인스턴스에 즉시 할인이 붙는다.
+</Box>
+
+<Box kind="misconception">
+"RI를 사면 그 용량이 보장된다" — 리전 RI는 용량을 예약하지 않는다. 이 페이지에서 다룬 옵션 중 용량까지 확보되는 건 **존 RI**와 **온디맨드 용량 예약**이다(Savings Plans도 용량은 예약하지 않는다). 반대로 "용량 예약은 할인도 준다"도 틀렸다. 용량 예약 자체엔 할인이 없다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+Task 4.2(비용 최적화 컴퓨팅)의 지식 항목에 구매 옵션(스팟, RI, Savings Plans)이 직접 들어 있다.
+
+- **"중단되면 안 됨" + "가장 저렴" → 스팟이 아니다.** 스팟은 2분 경고 후 중단될 수 있다. 중단 불가 + 짧고 불규칙 → 온디맨드, 꾸준함 → Savings Plans/RI.
+- **"1년 내 인스턴스 패밀리나 리전을 바꿀 수 있음", "Lambda·Fargate까지" → Compute Savings Plans.** EC2 Instance Savings Plans는 패밀리·리전이 고정이다.
+- **"교환 가능한 RI" → Convertible.** Standard는 교환 불가(수정만 가능), 대신 할인이 더 크고 마켓플레이스에서 팔 수 있다.
+- **"특정 AZ에 단기간 용량 보장, 장기 약정 없음" → 온디맨드 용량 예약.** RI는 1·3년 약정이 필요하다. 용량 예약은 안 써도 온디맨드 요금이 나간다는 점도 함께 묻는다.
+- **"소켓·코어 단위 기존 라이선스(BYOL)" → 전용 호스트.** 전용 인스턴스는 소켓·코어가 안 보이고 BYOL 지원이 일부뿐이다.
+- 할인율 숫자 자체보다 **어느 옵션이 어떤 조건에서 더 싼지**를 묻는다. 숫자를 쓸 때는 AWS 페이지의 "최대(up to)" 표기임을 기억한다.
+</Box>
+
+## 직접 해보기
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+# 스팟 인스턴스 안에서: 중단 예정인지 IMDSv2로 확인 (예정이 없으면 HTTP 404)
+TOKEN=`curl -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600"` \
+    && curl -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/spot/instance-action
+```
+
+중단이 예정되면 `{"action": "terminate", "time": "…Z"}` 같은 JSON이 돌아온다. 이 명령은 스팟 인스턴스 안에서만 의미가 있어 실행하지 않았다. 명령은 EC2 User Guide의 "Spot Instance interruption notices" 예시와 같다.

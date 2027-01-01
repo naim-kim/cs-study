@@ -1,0 +1,75 @@
+questions:
+  - id: r-spot-notice
+    type: short
+    stem: 스팟 인스턴스가 중지·종료되기 얼마 전에 중단 알림이 오나?
+    answer: [2분, 2 minutes, 120초]
+    explanation: EC2는 스팟을 중지·종료하기 2분 전에 중단 알림을 발행한다. 최대 절전은 바로 시작되므로 2분 예고가 없다.
+  - id: r-ri-terms
+    type: short
+    stem: 예약 인스턴스와 Savings Plans의 약정 기간 선택지는?
+    answer: [1년 또는 3년, 1년/3년, "1 or 3 years"]
+    explanation: 둘 다 1년 또는 3년 약정이다. RI는 3년 약정이 할인이 더 크다.
+  - id: r-convertible
+    type: short
+    stem: 약정 기간 중 다른 인스턴스 패밀리로 교환할 수 있는 RI 종류는?
+    answer: [Convertible, 컨버터블, Convertible RI]
+    explanation: Convertible RI는 다른 속성의 Convertible RI로 교환할 수 있다. Standard는 교환할 수 없다.
+  - id: r-zonal-capacity
+    type: short
+    stem: 리전 RI와 존 RI 중 용량을 예약해 주는 것은?
+    answer: [존 RI, zonal RI, 존]
+    explanation: 존 RI는 지정한 AZ에 용량을 예약한다. 리전 RI는 할인만 주고 AZ 유연성이 있다.
+  - id: r-compute-sp-lambda
+    type: short
+    stem: Lambda와 Fargate 사용량에도 적용되는 Savings Plans 종류는?
+    answer: [Compute Savings Plans, 컴퓨트 Savings Plans, Compute]
+    explanation: Compute Savings Plans는 EC2뿐 아니라 Fargate·Lambda에도 적용된다. EC2 Instance Savings Plans는 EC2 특정 패밀리에만 적용된다.
+  - id: r-odcr-discount
+    type: short
+    stem: 온디맨드 용량 예약 자체에 청구 할인이 있나?
+    answer: [없다, 없음, no]
+    explanation: 용량 예약은 온디맨드 요금으로 청구되고 자체 할인은 없다. Savings Plans나 리전 RI와 결합하면 할인을 받을 수 있다.
+  - id: q-batch-cheapest
+    type: mcq
+    stem: 요구 사항 — 매일 밤 몇 시간 도는 이미지 변환 배치 작업. 작업은 체크포인트를 남겨 중간에 끊겨도 다시 이어서 할 수 있고, 아침까지만 끝나면 된다. 가장 비용 효율적인 구매 옵션은?
+    choices:
+      - 스팟 인스턴스
+      - 3년 Standard RI
+      - 온디맨드 인스턴스
+      - 전용 호스트
+    answer: 0
+    explanation: 중단을 견디고 실행 시점이 유연한 배치 작업은 스팟이 맞다. 하루 몇 시간만 도는 작업에 3년 RI를 사면 대부분의 시간 동안 할인이 놀고, 온디맨드는 할인이 없다. 전용 호스트는 라이선스·규정 준수용이다.
+    difficulty: 1
+  - id: q-flexible-commit
+    type: mcq
+    stem: 요구 사항 — 회사는 앞으로 3년간 컴퓨팅 비용이 꾸준할 것으로 본다. 하지만 1년 안에 일부 EC2 워크로드를 다른 리전으로 옮기고, 일부는 ECS on Fargate로 바꿀 계획이다. 할인을 최대한 유지하면서 이 변화를 허용하는 옵션은?
+    choices:
+      - EC2 Instance Savings Plans
+      - Standard 예약 인스턴스
+      - Compute Savings Plans
+      - 온디맨드 용량 예약
+    answer: 2
+    explanation: Compute Savings Plans는 패밀리·리전·OS·테넌시와 무관하게 적용되고 Fargate에도 적용된다. EC2 Instance Savings Plans는 리전과 패밀리가 고정이고, Standard RI는 교환이 안 된다. 용량 예약은 할인을 주지 않는다.
+    difficulty: 2
+  - id: q-capacity-event
+    type: mcq
+    stem: 요구 사항 — 다음 달 2주간 열리는 대규모 판매 행사 동안 특정 AZ에서 c5.2xlarge 인스턴스 40대를 반드시 띄울 수 있어야 한다. 장기 약정은 원하지 않는다. 가장 적합한 것은?
+    choices:
+      - 리전 Standard RI 40개를 1년 약정으로 구매한다
+      - 행사 기간에 맞춰 온디맨드 용량 예약을 만든다
+      - 스팟 인스턴스 40대를 요청한다
+      - Compute Savings Plans를 1년 약정으로 구매한다
+    answer: 1
+    explanation: 온디맨드 용량 예약은 1·3년 약정 없이 특정 AZ의 용량을 필요한 기간만 확보한다(즉시 사용형은 약정이 없고 언제든 취소 가능, 사용 여부와 상관없이 온디맨드 요금). 리전 RI와 Savings Plans는 용량을 예약하지 않고 1·3년 약정이 필요하다. 스팟은 용량을 보장하지 않고 중단될 수 있다.
+    difficulty: 2
+  - id: q-byol
+    type: multi
+    stem: 요구 사항 — 물리 코어 단위로 라이선스되는 기존 데이터베이스 소프트웨어를 AWS로 옮기려 한다. 라이선스 준수를 위해 소켓·코어 수를 확인하고, 인스턴스를 같은 물리 서버에 계속 배치해야 한다. 전용 호스트가 이 요구를 만족시키는 이유 두 가지를 고르세요.
+    choices:
+      - 소켓·물리 코어 수를 볼 수 있다
+      - 호스트 고정(affinity)으로 같은 물리 서버에 계속 배치할 수 있다
+      - 인스턴스 단위로 과금된다
+      - 온디맨드 용량 예약과 함께 쓸 수 있다
+    answer: [0, 1]
+    explanation: 전용 호스트는 소켓·코어 가시성과 호스트 고정을 제공해 코어 단위 BYOL에 맞다. 인스턴스 단위 과금은 전용 인스턴스의 특징이고(전용 호스트는 호스트 단위), 용량 예약은 전용 호스트와 함께 쓸 수 없다.
+    difficulty: 3

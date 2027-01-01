@@ -1,0 +1,42 @@
+cards:
+  - id: keypair-where
+    front: EC2 키 페어에서 공개 키와 개인 키는 각각 어디에 있나?
+    back: 공개 키는 인스턴스(리눅스는 ~/.ssh/authorized_keys), 개인 키는 사용자가 보관한다.
+  - id: lost-private-key
+    front: 개인 키를 잃어버리면 AWS에서 다시 받을 수 있나?
+    back: 없다. EC2는 개인 키 사본을 보관하지 않는다.
+    why: 콘솔에서 키 페어를 만들 때 개인 키 파일은 그때 한 번만 내려받을 수 있다.
+  - id: ssh-port
+    type: reverse
+    front: SSH 기본 포트
+    back: TCP 22
+  - id: chmod-400
+    front: chmod 400은 무슨 뜻이고 왜 개인 키에 필요한가?
+    back: 소유자 읽기만 허용하고 나머지 권한을 모두 없앤다. ssh는 다른 사용자가 접근할 수 있는 개인 키를 무시하므로, 권한이 열려 있으면 그 키로 접속이 안 된다.
+  - id: key-types
+    front: EC2가 지원하는 키 종류는?
+    back: RSA(리눅스·윈도우), ED25519(리눅스만). DSA는 받지 않는다.
+  - id: default-user
+    type: cloze
+    front: Amazon Linux AMI의 기본 사용자 이름은 {{c1::ec2-user}}, Ubuntu는 {{c2::ubuntu}}다.
+  - id: eic-how
+    front: EC2 Instance Connect는 어떻게 동작하나?
+    back: IAM 권한으로 Instance Connect API를 호출하면 SSH 공개 키가 인스턴스 메타데이터에 잠시 들어가고, sshd가 그 키를 조회해 인증한다.
+  - id: eic-60
+    type: cloze
+    front: EC2 Instance Connect가 밀어 넣은 공개 키는 인스턴스 메타데이터에 {{c1::60초}} 동안 남는다.
+  - id: eic-port
+    front: EC2 Instance Connect를 쓰면 보안 그룹의 22 인바운드가 필요 없나?
+    back: 필요하다. 콘솔 접속이면 소스는 EC2 Instance Connect 서비스 프리픽스 리스트, CLI/SSH 접속이면 내 IP.
+  - id: ssm-no-port
+    front: Session Manager가 인바운드 포트 없이 접속할 수 있는 이유는?
+    back: 인스턴스의 SSM Agent가 Systems Manager 엔드포인트로 아웃바운드 HTTPS(443) 연결을 만들고, 그 채널로 세션이 오가기 때문이다.
+  - id: ssm-needs
+    front: Session Manager를 쓰려면 인스턴스 쪽에 무엇이 필요한가?
+    back: 'SSM Agent, ssm·ssmmessages·ec2messages 엔드포인트로 가는 아웃바운드 HTTPS, Systems Manager 권한(예: AmazonSSMManagedInstanceCore가 든 인스턴스 프로파일).'
+  - id: ssm-logging
+    front: Session Manager 세션 기록을 남길 수 있는 곳은?
+    back: CloudTrail(API 호출), S3, CloudWatch Logs.
+  - id: no-public-ip
+    front: 퍼블릭 IP가 없는 인스턴스에 SSH로 들어가려면 Instance Connect 대신 무엇을 고려하나?
+    back: EC2 Instance Connect Endpoint(또는 포트 없이 Session Manager).

@@ -1,0 +1,146 @@
+---
+id: ssh-and-instance-connect
+title: { ko: SSH·EC2 Instance Connect, en: SSH and EC2 Instance Connect }
+goals: [saa]
+module: aws-ec2
+order: 18
+kind: concept
+summary: EC2 리눅스 인스턴스에 접속하는 세 가지 길. 키 페어 SSH(포트 22 인바운드 필요), EC2 Instance Connect(IAM 권한으로 60초짜리 공개 키를 밀어 넣음), Session Manager(인바운드 포트·SSH 키 없이 IAM으로 통제).
+prerequisites: [security-groups]
+related: [security-groups]
+terms:
+  - { ko: 키 페어, en: key pair, def: "공개 키와 개인 키 한 쌍. EC2는 공개 키를 인스턴스에 두고, 개인 키는 사용자가 보관한다." }
+  - { ko: 개인 키, en: private key, def: 사용자만 가지고 있어야 하는 키 파일. 접속 시 신원을 증명한다. EC2는 사본을 보관하지 않는다. }
+  - { ko: authorized_keys, en: authorized_keys, def: 리눅스 사용자 홈의 ~/.ssh/authorized_keys. 여기 적힌 공개 키에 맞는 개인 키로 로그인할 수 있다. }
+  - { ko: EC2 Instance Connect, en: EC2 Instance Connect, def: IAM 정책으로 SSH 접속을 통제하는 기능. 접속 때마다 공개 키를 인스턴스 메타데이터에 60초 동안 넣는다. }
+  - { ko: 세션 관리자, en: Session Manager, def: "Systems Manager의 도구. SSM Agent가 바깥으로 연결을 열어, 인바운드 포트나 SSH 키 없이 셸 세션을 준다." }
+  - { ko: SSM 에이전트, en: SSM Agent, def: 관리형 노드에서 실행되며 Systems Manager와 통신하는 에이전트. Session Manager 세션을 열 때 필요하다. }
+  - { ko: 프리픽스 리스트, en: prefix list, def: 여러 CIDR 블록을 묶은 목록. AWS가 관리하는 EC2 Instance Connect 서비스 IP 목록도 있다. }
+sources:
+  - { title: "Amazon EC2 User Guide — Amazon EC2 key pairs and Amazon EC2 instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Create a key pair for your Amazon EC2 instance", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — General connection prerequisites (private key permissions, default usernames)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connection-prereqs-general.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Connect to your Linux instance using an SSH client", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-ssh.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Connect using a public IP address and EC2 Instance Connect", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-eic.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Prerequisites for EC2 Instance Connect", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-prerequisites.html", accessed: 2026-12-31 }
+  - { title: "AWS Systems Manager User Guide — AWS Systems Manager Session Manager", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html", accessed: 2026-12-31 }
+  - { title: "AWS Systems Manager User Guide — Step 1: Complete Session Manager prerequisites", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-prerequisites.html", accessed: 2026-12-31 }
+  - { title: "AWS Systems Manager User Guide — Step 2: Verify or add instance permissions for Session Manager", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-getting-started-instance-profile.html", accessed: 2026-12-31 }
+  - { title: "AWS Systems Manager User Guide — Reference: ec2messages, ssmmessages, and other API operations", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html", accessed: 2026-12-31 }
+  - { title: "AWS Systems Manager User Guide — Working with SSM Agent", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/ssm-agent.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Troubleshoot issues connecting to your Amazon EC2 Linux instance", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Managed prefix lists", url: "https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html", accessed: 2026-12-31 }
+  - { title: "OpenBSD manual — ssh-keygen(1)", url: "https://man.openbsd.org/ssh-keygen", accessed: 2026-12-31 }
+  - { title: "OpenBSD manual — ssh(1)", url: "https://man.openbsd.org/ssh", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 1, Task 1.2", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>개인 키는 내 PC에, 공개 키는 인스턴스에 둔다. 포트 22를 열고 키로 들어가거나(SSH·Instance Connect), 포트를 하나도 열지 않고 IAM으로 들어간다(Session Manager).</Summary>
+
+```mermaid
+flowchart LR
+  U["내 PC"] -->|"① SSH: 개인 키 + TCP 22"| SG1{"보안 그룹<br/>22 인바운드 허용?"}
+  SG1 --> A["인스턴스<br/>~/.ssh/authorized_keys"]
+  U -->|"② Instance Connect API<br/>(IAM 권한)"| MD["인스턴스 메타데이터<br/>공개 키 60초 보관"]
+  U -->|"②' 이어서 SSH TCP 22"| SG1
+  MD -.->|"sshd가 조회"| A
+  U -->|"③ Session Manager<br/>(IAM 권한)"| SSM["Systems Manager<br/>서비스"]
+  AG["SSM Agent<br/>(인스턴스 안)"] -->|"아웃바운드 HTTPS 443"| SSM
+```
+
+## 한눈에 보기
+
+| 방법 | 인바운드 22 필요? | 키 관리 | 누가 통제하나 |
+|---|---|---|---|
+| 키 페어 + SSH | 예 (내 IP에서) | 내가 개인 키 보관 | 개인 키를 가진 사람 |
+| EC2 Instance Connect | 예 (콘솔이면 Instance Connect 서비스 IP에서) | 접속마다 임시 공개 키(60초) | IAM 정책 |
+| Session Manager | 아니오 | SSH 키 필요 없음 | IAM 정책 |
+
+## 설명
+
+### 키 페어: 공개 키는 인스턴스, 개인 키는 나
+
+키 페어(key pair)는 공개 키와 개인 키 한 쌍이다. 리눅스 인스턴스가 처음 부팅될 때, 시작 시 지정한 공개 키가 `~/.ssh/authorized_keys`에 들어간다. SSH로 로그인할 때 그 공개 키에 맞는 개인 키를 내밀어야 한다. EC2는 개인 키 사본을 보관하지 않으므로 잃어버리면 되찾을 수 없다. 개인 키를 가진 사람은 누구든 그 인스턴스에 접속할 수 있다.
+
+### 키 종류와 가져오기
+
+EC2는 2048비트 SSH-2 RSA 키(리눅스·윈도우)와 ED25519 키(리눅스 전용)를 지원한다. ED25519는 윈도우 인스턴스에서 쓸 수 없고, DSA 키는 받지 않는다. EC2 콘솔에서 만들면 개인 키 파일을 **그때 한 번만** 내려받을 수 있다. `ssh-keygen` 같은 도구로 직접 만든 뒤 공개 키만 EC2에 가져오기(import)할 수도 있다.
+
+### SSH 접속 조건
+
+1. 보안 그룹이 **내 IP에서 오는 TCP 22 인바운드**를 허용해야 한다. VPC 기본 보안 그룹은 SSH를 기본으로 허용하지 않는다.
+2. macOS·리눅스라면 개인 키 파일을 나만 읽을 수 있게 권한을 줄여야 한다(AWS 안내는 `chmod 400`). 다른 사용자가 접근할 수 있는 키는 ssh가 무시해서 이 키로 접속할 수 없다.
+3. AMI별 기본 사용자 이름을 쓴다. Amazon Linux는 `ec2-user`, Ubuntu는 `ubuntu`, Debian은 `admin`.
+4. 인터넷으로 접속하려면 인스턴스에 퍼블릭 IP(또는 퍼블릭 DNS)가 있어야 한다.
+
+### EC2 Instance Connect
+
+IAM 정책으로 SSH 접속을 통제한다. 사용자가 접속하면 Instance Connect API가 **SSH 공개 키를 인스턴스 메타데이터에 60초 동안** 넣는다. 인스턴스의 SSH 데몬은 설치 시 설정된 `AuthorizedKeysCommand`로 메타데이터에서 그 키를 찾아 인증한다. 그래서 오래 가는 키를 나눠 줄 필요가 없고, 모든 접속 요청이 CloudTrail에 남는다. 추가 비용은 없다.
+
+조건도 있다. 인스턴스에 EC2 Instance Connect가 설치돼 있어야 하고(미리 설치된 AMI 또는 직접 설치), 여전히 **SSH(22) 인바운드**가 필요하다. 콘솔에서 접속하면 소스는 내 IP가 아니라 AWS가 관리하는 Instance Connect 서비스 프리픽스 리스트(`com.amazonaws.<region>.ec2-instance-connect`)다. 인터넷으로 접속하려면 퍼블릭 IP와 인터넷 경로가 필요하다. 퍼블릭 IP가 없는 인스턴스는 **EC2 Instance Connect Endpoint**를 대안으로 쓴다.
+
+### Session Manager
+
+Systems Manager의 도구로, **인바운드 포트를 열지 않고**, 배스천 호스트(bastion host)도 SSH 키도 없이 셸에 접속한다. 브라우저나 AWS CLI로 세션을 연다. 누가 어떤 노드에 접속할지는 IAM 정책으로 정한다. 세션 기록은 CloudTrail(API 호출), S3, CloudWatch Logs로 남길 수 있다.
+
+필요한 것: 노드에 **SSM Agent**, 노드에서 `ssm`·`ssmmessages`·`ec2messages` 엔드포인트로 가는 **아웃바운드 HTTPS(443)**, 그리고 인스턴스 권한(예: `AmazonSSMManagedInstanceCore` 정책이 든 인스턴스 프로파일, 또는 계정 단위 Default Host Management Configuration). 최신 SSM Agent는 가능하면 `ec2messages` 대신 `ssmmessages`를 쓰고, 2024년 이후 출시된 리전은 `ssmmessages`만 지원한다. 인터넷 경로가 없으면 PrivateLink VPC 엔드포인트로 연결할 수 있다. 클라이언트와 노드 사이 트래픽은 TLS 1.2로 암호화된다.
+
+<Box kind="analogy">
+SSH 키는 **현관 열쇠**다. 복사본을 가진 사람은 누구나 들어온다. Instance Connect는 **경비실이 60초짜리 일회용 출입증**을 찍어 주는 방식이고, 출입증 발급은 회사 인사 시스템(IAM)이 허락해야 한다. 그래도 현관문(포트 22)은 열려 있어야 한다. Session Manager는 **안에 있는 직원(SSM Agent)이 밖으로 전화를 걸어 연결해 주는** 방식이라 현관문이 잠겨 있어도 된다.
+
+이 비유가 틀리는 지점: Session Manager에도 연결 통로는 필요하다. 에이전트가 Systems Manager 엔드포인트까지 HTTPS로 나갈 수 있어야 하고(인터넷 또는 VPC 엔드포인트), 노드에 Systems Manager 권한이 있어야 한다.
+</Box>
+
+<Box kind="under">
+**공개 키 인증과 파일 권한.** OpenSSH `ssh` 매뉴얼에 따르면, `~/.ssh/authorized_keys`에는 로그인을 허락할 공개 키들이 적혀 있다. 로그인할 때 클라이언트는 개인 키를 가지고 있음을 증명하고, 서버는 그에 맞는 공개 키가 그 계정에 등록돼 있는지 확인한다. 개인 키는 사용자만 알아야 하므로, 개인 키 파일의 보호가 곧 보안이다. OpenSSH `ssh` 매뉴얼은 개인 키 파일이 다른 사용자에게 접근 가능하면 그 키를 **무시한다**고 적고 있다. 유닉스 권한 `400`은 소유자 읽기(r=4)만 남기고 그룹·기타 사용자의 모든 권한을 없앤다. AWS가 `chmod 400`을 요구하는 이유다.
+
+**Session Manager가 포트 없이 되는 이유.** 연결 방향이 반대다. 인스턴스의 SSM Agent가 먼저 Systems Manager 엔드포인트로 **아웃바운드** HTTPS 연결을 만든다. 사용자가 세션을 시작하면 서비스가 IAM 권한을 확인한 뒤 에이전트에게 메시지를 보내 양방향 채널을 연다. 보안 그룹은 stateful이라 이 아웃바운드 연결의 응답이 자동으로 들어오므로 인바운드 규칙이 필요 없다.
+</Box>
+
+<Box kind="misconception">
+"EC2 Instance Connect를 쓰면 포트 22를 닫아도 된다" — 틀렸다. Instance Connect는 **키 배포 방식**을 바꿀 뿐, 접속 자체는 SSH다. 보안 그룹에 22 인바운드가 있어야 한다. 포트를 아예 열지 않는 쪽은 Session Manager다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **"인바운드 포트를 열지 말고, 배스천 없이, 접속을 IAM으로 통제하고 기록하라" → Session Manager.** Instance Connect도 IAM으로 통제하지만 22 인바운드가 필요하므로 "포트를 열지 말라"는 조건을 못 맞춘다. Task 1.2 "Secure application access"와 연결되는 유형.
+- **개인 키를 잃어버렸다 → AWS에서 다시 내려받을 수 없다.** EC2는 개인 키 사본을 보관하지 않는다.
+- **SSH가 아예 연결되지 않는다** → 보안 그룹 22 인바운드(내 IP), 퍼블릭 IP, 인터넷 경로부터 확인한다. 개인 키 파일 권한이 다른 사용자에게 열려 있어도(예: `0777`) ssh가 키를 무시해 접속에 실패한다.
+- **윈도우 인스턴스에 ED25519 키** → 지원 안 됨. RSA를 써야 한다.
+- **콘솔 Instance Connect가 안 된다** → 보안 그룹 소스가 내 IP로만 돼 있으면 서비스 IP(프리픽스 리스트)가 막힌다.
+</Box>
+
+## 직접 해보기
+
+Docker에서 ED25519 키 페어를 만들어 본다(로컬에서 실행 확인함).
+
+```bash
+docker run --rm alpine sh -c "apk add -q openssh-keygen && ssh-keygen -t ed25519 -f /tmp/k -N '' -q && ls -l /tmp/k* && chmod 400 /tmp/k && ls -l /tmp/k"
+```
+
+출력(시각·크기는 실행마다 조금 다를 수 있다):
+
+```text
+-rw-------    1 root     root           411 Dec 31 01:19 /tmp/k
+-rw-r--r--    1 root     root            99 Dec 31 01:19 /tmp/k.pub
+-r--------    1 root     root           411 Dec 31 01:19 /tmp/k
+```
+
+- `-t ed25519`: 키 종류, `-f /tmp/k`: 저장 경로, `-N ''`: 암호문 없음, `-q`: 조용히.
+- `/tmp/k`가 개인 키, `/tmp/k.pub`가 공개 키다(같은 이름에 `.pub`). EC2에 가져오기(import)하는 쪽은 `.pub`다.
+- `chmod 400` 뒤에는 `-r--------`: 소유자 읽기만 남는다. 소유자도 쓰기는 못 한다.
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+ssh -i /path/my-key.pem ec2-user@<instance-public-dns-name>
+```
+
+`-i`는 공개 키 인증에 쓸 개인 키 파일을 고르는 옵션이다(ssh 매뉴얼). 사용자 이름은 AMI에 맞춘다(Amazon Linux `ec2-user`).
