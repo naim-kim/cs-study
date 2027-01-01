@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check && tsx scripts/check-content.ts",
-    "test": "vitest run",
+    "test": "vitest run tests/unit",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "e2e": "playwright test"

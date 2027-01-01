@@ -30,11 +30,11 @@ How to write a page: [content guide](content-guide.md). Add a term with `/add-te
 
 ### Phase 2a · before Mon 2027-01-04 (Naim's first SAA week: IAM & AWS CLI → EC2 basics)
 - [x] App basics: concept pages, cards, quizzes, mock tests, glossary, find, concept map, local progress with export/import, CIDR game
-- [ ] Request-journey primer (DNS → TCP → TLS → HTTP) + `dns`, `tcp-handshake`, `tls-handshake`, `http-basics`, `well-known-ports`
-- [ ] IAM & CLI: `aws-global-infrastructure`, `shared-responsibility-model`, `iam-users-groups`, `iam-policy`, `iam-roles`, `iam-mfa-root`, `iam-access-keys`, `aws-cli`, `iam-security-tools`
-- [ ] EC2 basics: `ec2-basics`, `ec2-instance-types`, `ec2-user-data`, `security-groups`, `ssh-and-instance-connect`, `ec2-purchasing-options`
-- [ ] Fact-check every page; tester runs app and snippets
-- [ ] CI (check, test, build, e2e) and Pages deploy workflow (enable only after Naim says yes)
+- [x] Request-journey primer (DNS → TCP → TLS → HTTP) + `dns`, `tcp-handshake`, `tls-handshake`, `http-basics`, `well-known-ports`
+- [x] IAM & CLI: `aws-global-infrastructure`, `shared-responsibility-model`, `iam-users-groups`, `iam-policy`, `iam-roles`, `iam-mfa-root`, `iam-access-keys`, `aws-cli`, `iam-security-tools`
+- [x] EC2 basics: `ec2-basics`, `ec2-instance-types`, `ec2-user-data`, `security-groups`, `ssh-and-instance-connect`, `ec2-purchasing-options`
+- [x] Fact-check every page; tester runs app and snippets
+- [x] CI (check, test, build, e2e) and Pages deploy on every push to main (Pages enabled 2026-12-31 with Naim's yes)
 
 ### Phase 2b · January, always a few days ahead of [the monthly plan](../../../hub/career/plan/monthly/2027-01.md)
 | Ready by | Naim's week | Pages |

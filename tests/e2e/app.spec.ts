@@ -17,6 +17,7 @@ test('review a card, then it counts toward today', async ({ page }) => {
 
 test('quiz: answer one question and see the explanation', async ({ page }) => {
   await page.goto('quiz/?goal=saa');
+  await expect(page.getByRole('button', { name: '제출' })).toBeVisible(); // count() below doesn't wait for loading
   const choice = page.locator('button.choice').first();
   if (await choice.count()) await choice.click();
   else await page.getByLabel('답').fill('모름');
@@ -25,6 +26,7 @@ test('quiz: answer one question and see the explanation', async ({ page }) => {
 });
 
 test('every concept page has a diagram, recall questions and sources', async ({ page, request }) => {
+  test.setTimeout(120_000);
   const data = await (await request.get('data/content.json')).json();
   for (const c of data.index) {
     await page.goto(`concepts/${c.id}/`);
