@@ -1,0 +1,184 @@
+---
+id: tls-handshake
+title: { ko: TLS 핸드셰이크와 HTTPS, en: TLS handshake and HTTPS }
+goals: [saa, jcg, interview]
+module: net
+order: 115
+kind: concept
+summary: HTTPS는 TLS로 보호한 HTTP다(HTTP/1.1·2는 TCP 위 TLS). TLS 1.3은 ClientHello에 키 공유를 미리 실어 1-RTT로 키를 합의하고, 비대칭키로 인증·키 교환을, 대칭키로 데이터 암호화를 맡긴다.
+prerequisites: [http-basics]
+related: [well-known-ports]
+terms:
+  - { ko: 핸드셰이크, en: handshake, def: 암호화 통신 전에 버전·알고리즘을 고르고 공유 키를 만들며 상대를 인증하는 TLS 첫 단계. }
+  - { ko: 키 공유, en: key_share, def: "ClientHello·ServerHello에 실리는 (EC)DHE 공개값. 양쪽이 이것으로 같은 비밀을 계산한다." }
+  - { ko: 인증 기관, en: certificate authority (CA), def: 인증서에 서명해 "이 공개키는 이 도메인의 것"임을 보증하는 기관. }
+  - { ko: 인증서 체인, en: certificate chain, def: "서버 인증서 → 중간 CA → 루트 CA로 이어지는 서명 사슬. 루트는 OS·브라우저에 미리 들어 있다." }
+  - { ko: 서버 이름 표시, en: SNI (Server Name Indication), def: "클라이언트가 접속하려는 호스트 이름을 핸드셰이크 처음에 알려, 한 IP의 서버가 맞는 인증서를 고르게 하는 TLS 확장." }
+  - { ko: 전방향 안전성, en: forward secrecy, def: 장기 개인키가 나중에 유출돼도 과거 세션 키를 복원할 수 없는 성질. TLS 1.3은 모든 공개키 교환에서 제공한다. }
+  - { ko: TLS 종료, en: TLS termination, def: 로드 밸런서 같은 중간 장치가 TLS를 풀고(복호화) 뒤쪽 대상에는 평문이나 새 TLS로 전달하는 구성. }
+sources:
+  - { title: "RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3 (Section 2, protocol overview)", url: "https://www.rfc-editor.org/rfc/rfc9846.html#section-2", accessed: 2026-12-31 }
+  - { title: "RFC 9846 — Section 1.3, Major differences from TLS 1.2", url: "https://www.rfc-editor.org/rfc/rfc9846.html#section-1.3", accessed: 2026-12-31 }
+  - { title: "High Performance Browser Networking — Transport Layer Security (TLS)", url: "https://hpbn.co/transport-layer-security-tls/", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Create an HTTPS listener for your Application Load Balancer", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — SSL certificates for your Application Load Balancer (default certificate, SNI certificate list)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/https-listener-certificates.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Server certificates for your Network Load Balancer", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/tls-listener-certificates.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Listeners for your Network Load Balancers (TLS listener vs TCP 443)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html", accessed: 2026-12-31 }
+  - { title: "IANA — Service Name and Transport Protocol Port Number Registry (https, 443)", url: "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml", accessed: 2026-12-31 }
+  - { title: "AWS Certificate Manager User Guide — What is ACM? (Supported Regions)", url: "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html#acm-regions", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+import Stepper from '@/islands/Stepper.tsx'
+
+<Summary>TLS 1.3 핸드셰이크는 "첫 인사에 내 키 조각을 미리 실어 보내" 한 번 왕복(1-RTT)만에 공유 키를 만들고, 인증서와 서명으로 서버가 진짜인지 확인한다.</Summary>
+
+```mermaid
+sequenceDiagram
+  participant C as 클라이언트
+  participant S as 서버 (example.com)
+  Note over C,S: TCP 3-way 핸드셰이크 뒤 (포트 443)
+  C->>S: ClientHello (key_share, SNI, 지원 암호 목록)
+  S->>C: ServerHello (key_share) — 여기서 공유 비밀 계산
+  Note over C,S: 이후 핸드셰이크 메시지는 모두 암호화
+  S->>C: EncryptedExtensions (ALPN 등)
+  S->>C: Certificate (서버 인증서 + 중간 CA)
+  S->>C: CertificateVerify (개인키 서명)
+  S->>C: Finished (핸드셰이크 MAC)
+  C->>S: Finished
+  C->>S: 애플리케이션 데이터 (HTTP 요청)
+```
+
+<Stepper client:visible label="TLS 1.3 전체 핸드셰이크"
+  nodes={[{ id: 'c', label: '클라이언트' }, { id: 's', label: '서버' }]}
+  steps={[
+    { active: ['c'], title: '1. ClientHello', msg: 'key_share + server_name + 암호 목록', text: '클라이언트가 지원하는 암호 방식과 함께 (EC)DHE 공개값(key_share)을 처음부터 실어 보낸다. 접속할 호스트 이름(SNI)도 여기 들어간다.' },
+    { active: ['s'], title: '2. ServerHello', msg: 'key_share', text: '서버가 방식 하나를 고르고 자기 공개값을 돌려준다. 이제 양쪽이 같은 공유 비밀을 계산할 수 있고, 여기서 만든 핸드셰이크 키로 이후 메시지를 암호화한다.' },
+    { active: ['s'], title: '3. EncryptedExtensions', msg: '암호화된 추가 설정', text: 'TLS 1.2에서는 평문으로 보내던 확장 응답(예: ALPN으로 고른 h2)을 암호화해서 보낸다.' },
+    { active: ['s'], title: '4. Certificate', msg: '서버 인증서 → 중간 CA', text: '서버 인증서가 맨 앞에 오고, 뒤 인증서가 앞 인증서를 보증하는 순서로 체인을 보낸다. 루트는 클라이언트에 이미 있으니 빼도 된다.' },
+    { active: ['s'], title: '5. CertificateVerify', msg: '전체 핸드셰이크에 대한 서명', text: '인증서 속 공개키에 짝이 맞는 개인키로 지금까지의 핸드셰이크를 서명한다. 인증서를 훔쳐 온 가짜 서버는 이 서명을 만들 수 없다.' },
+    { active: ['s'], title: '6. 서버 Finished', msg: '핸드셰이크 전체에 대한 MAC', text: '지금까지 주고받은 메시지가 변조되지 않았고 키가 같다는 것을 확인한다.' },
+    { active: ['c'], title: '7. 클라이언트 Finished → 데이터', msg: 'Finished + HTTP 요청', text: '클라이언트가 체인과 서명을 검증한 뒤 Finished를 보내고, 바로 애플리케이션 데이터(대칭키 암호화)를 보낸다.' },
+  ]} />
+
+## 한눈에 보기
+
+- HTTPS = HTTP over TLS, 기본 포트 443.
+- TLS 1.3 현재 규격은 **RFC 9846**(2026년 7월, RFC 8446을 폐기·대체).
+- **1.3은 1-RTT**: ClientHello에 key_share를 미리 실음. HPBN 기준 **1.2 전체 핸드셰이크는 2-RTT**.
+- 비대칭키 = 인증 + 키 교환, 대칭키(AEAD) = 실제 데이터 암호화.
+- ServerHello 이후 핸드셰이크 메시지는 전부 암호화된다(인증서 포함).
+- AWS: ALB HTTPS 리스너·NLB TLS 리스너가 TLS를 종료하고, ACM 인증서와 SNI 인증서 목록을 쓴다.
+
+## 설명
+
+### TLS가 주는 세 가지
+
+RFC 9846은 TLS 채널의 목표를 세 가지로 든다. **인증**(서버는 항상, 클라이언트는 선택), **기밀성**(양 끝만 내용을 봄), **무결성**(변조하면 들킴)이다. 데이터 길이는 숨기지 않는다는 점도 명시한다.
+
+### 1.2의 2-RTT에서 1.3의 1-RTT로
+
+HPBN은 새 TLS 연결의 "full handshake"에 왕복 두 번이 필요하다고 설명한다. 여기에 TCP 핸드셰이크 왕복 한 번이 더 붙는다. TLS 1.3은 클라이언트가 서버가 고를 만한 그룹을 예상해 ClientHello에 key_share를 먼저 넣는다. 서버가 ServerHello로 자기 값을 돌려주면 바로 공유 비밀이 생기므로 왕복 하나로 끝난다. 예상이 틀리면 서버가 HelloRetryRequest를 보내고, 클라이언트가 맞는 key_share로 다시 시작한다.
+
+### 세 단계
+
+RFC 9846은 핸드셰이크를 세 단계로 나눈다. (1) **키 교환**: ClientHello·ServerHello로 공유 키와 파라미터를 정한다. (2) **서버 파라미터**: EncryptedExtensions 등으로 나머지 설정을 정한다. (3) **인증**: Certificate·CertificateVerify·Finished로 서버(필요하면 클라이언트)를 인증하고 키를 확인한다.
+
+### 인증서와 CA 체인
+
+인증서는 "이 공개키는 이 도메인의 것"이라는 문서에 CA가 서명한 것이다. 브라우저와 OS는 신뢰하는 루트 CA 목록을 가지고 있다. 사이트 인증서는 보통 중간 CA가 서명하고, 중간 CA는 루트가 서명한다. 그래서 서버는 자기 인증서와 중간 인증서를 보내야 하고, 루트는 빼도 된다. RFC 9846은 서버 인증서를 반드시(MUST) 맨 앞에 두게 하고, 뒤 인증서가 바로 앞 것을 보증하는 순서를 권장(SHOULD)한다.
+
+### 비대칭키와 대칭키의 역할
+
+공개키 연산은 비싸다. 그래서 HPBN 설명대로 공개키 암호는 연결 설정 때 인증서 검증과 키 교환에만 쓰고, 이후 세션은 합의한 대칭키로 암호화한다. TLS 1.3에 남은 대칭 알고리즘은 모두 AEAD(암호화와 무결성 검사를 한 번에)다. 또 정적 RSA 키 교환이 빠져서, 모든 공개키 교환이 전방향 안전성(forward secrecy)을 가진다.
+
+### SNI
+
+한 IP에서 여러 HTTPS 사이트를 운영하면 서버는 어떤 인증서를 내밀지 알아야 한다. 클라이언트는 ClientHello의 server_name 확장(SNI)에 호스트 이름을 넣어 알린다. RFC 9846은 이 확장을 필수 구현 항목으로 둔다.
+
+<Box kind="analogy">
+처음 만난 두 사람이 자물쇠 달린 상자를 주고받는 장면. 신분증(인증서)은 구청(CA)이 도장을 찍어 줘서 믿을 수 있다. 신분증 사진과 얼굴이 같은지(CertificateVerify 서명)도 확인한다. 확인이 끝나면 둘만 아는 열쇠(대칭키)로 편지를 주고받는다.
+
+이 비유가 틀리는 지점: 실제로는 열쇠를 "건네는" 게 아니다. 양쪽이 공개값(key_share)만 교환하고, 같은 비밀을 각자 계산한다.
+</Box>
+
+<Box kind="under">
+**레코드 계층과 키 일정.** TLS는 핸드셰이크 메시지와 애플리케이션 데이터를 모두 "레코드"로 감싸 TCP에 싣는다. ServerHello까지는 평문 레코드다. 그 뒤 레코드는 (EC)DHE로 만든 공유 비밀에서 HKDF로 뽑은 **핸드셰이크 트래픽 키**로 보호된다. 그래서 서버 인증서도 암호화돼서 간다. 핸드셰이크가 끝나면 다시 HKDF로 **애플리케이션 트래픽 키**를 따로 뽑는다. RFC 9846은 HKDF 기반 키 유도를 키 분리(key separation)를 위한 설계로 설명한다. Finished는 전체 핸드셰이크에 대한 MAC이라서, 앞서 오간 메시지가 중간에 바뀌었다면 양쪽 MAC이 맞지 않는다.
+</Box>
+
+<Box kind="misconception">
+"HTTPS는 서버의 공개키로 모든 데이터를 암호화한다" — 아니다. 공개키 암호는 핸드셰이크에서 인증과 키 교환에만 쓰인다. 실제 HTTP 데이터는 합의한 대칭키(AEAD)로 암호화된다. 공개키 연산이 너무 비싸서 대량 데이터에 쓰지 않는다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**어디서 TLS가 풀리는지를 묻는다.** ALB HTTPS 리스너는 인증서로 프런트엔드 연결을 종료하고 요청을 복호화한 뒤 대상으로 보낸다. "로드 밸런서가 복호화하면 안 된다(종단 간 암호화를 대상에서 처리)"는 요구 사항이면 정답은 **NLB(또는 CLB)의 TCP 443 리스너**다. 이 경우 암호화된 트래픽이 그대로 대상까지 간다. 여러 도메인을 한 리스너로 받을 때는 **SNI 인증서 목록**에 인증서를 추가한다. 클라이언트가 SNI를 안 보내면 기본 인증서가 쓰인다. ACM 인증서는 **리전 리소스**라 리전마다 따로 요청하거나 가져와야 하고, 리전 간 복사는 안 된다. CloudFront에 붙일 ACM 인증서는 **us-east-1**에서 요청하거나 가져온다. 또 ACM이 발급해 로드 밸런서에 배포한 인증서는 ACM이 만료 전에 자동 갱신을 시도하지만, ACM에 가져온(import) 인증서는 만료일을 직접 챙겨 갱신해야 한다.
+</Box>
+
+<Box kind="trap" goal="jcg">
+**비대칭키로 데이터를 암호화한다고 고르지 말 것.** 보기에서 "SSL/TLS는 공개키 방식으로 데이터를 암호화한다"는 함정이다. 공개키(비대칭)는 키 교환·인증, 데이터는 대칭키다. 공개키 연산이 훨씬 비싸서, 연결 설정 때만 쓰고 대량 데이터는 대칭키로 처리한다.
+</Box>
+
+<Box kind="trap" goal="interview">
+**"HTTPS 접속 과정을 설명해 보세요."** TCP 3-way → ClientHello(key_share, SNI) → ServerHello → (암호화) EncryptedExtensions·Certificate·CertificateVerify·Finished → 클라이언트 Finished → HTTP 요청 순서로 답한다. "1.3이 1.2보다 빠른 이유"는 key_share를 첫 메시지에 미리 넣어 왕복 하나를 줄였기 때문이다. 인증서가 진짜라는 것은 CA 체인으로, 서버가 그 인증서의 주인이라는 것은 CertificateVerify 서명으로 확인한다는 구분까지 하면 좋다.
+</Box>
+
+## 직접 해보기
+
+`curl -v`로 실제 TLS 1.3 핸드셰이크 메시지 순서를 본다.
+
+```bash
+docker run --rm alpine sh -c "apk add -q curl openssl && curl -sv --http2 https://example.com -o /dev/null"
+```
+
+실제 출력(핸드셰이크 부분만):
+
+```text
+* ALPN: curl offers h2,http/1.1
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey
+* ALPN: server accepted h2
+* Server certificate:
+*   subject: CN=example.com
+*   issuer: C=US; O=SSL Corporation; CN=Cloudflare TLS Issuing ECC CA 3
+```
+
+- 순서가 위 다이어그램과 같다. `Change cipher spec` 줄은 TLS 1.3에서 기능이 없고, RFC 9846이 중간 장비 호환용으로만 남겨 둔 메시지다.
+- `ALPN: server accepted h2`는 EncryptedExtensions 안에서 HTTP/2가 선택됐다는 뜻이다.
+
+인증서 체인은 `openssl s_client`로 본다.
+
+```bash
+docker run --rm alpine sh -c "apk add -q openssl && openssl s_client -connect example.com:443 -servername example.com -tls1_3 </dev/null 2>/dev/null | grep -E '^Certificate chain|^ [0-9] s:|^   i:|^New, |Verify return'"
+```
+
+실제 출력:
+
+```text
+Certificate chain
+ 0 s:CN=example.com
+   i:C=US, O=SSL Corporation, CN=Cloudflare TLS Issuing ECC CA 3
+ 1 s:C=US, O=SSL Corporation, CN=Cloudflare TLS Issuing ECC CA 3
+   i:C=US, O=SSL Corporation, CN=SSL.com TLS Transit ECC CA R2
+ 2 s:C=US, O=SSL Corporation, CN=SSL.com TLS Transit ECC CA R2
+   i:C=US, O=SSL Corporation, CN=SSL.com TLS ECC Root CA 2022
+ 3 s:C=US, O=SSL Corporation, CN=SSL.com TLS ECC Root CA 2022
+   i:C=GB, ST=Greater Manchester, L=Salford, O=Comodo CA Limited, CN=AAA Certificate Services
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+```
+
+0번(서버 인증서)의 발급자(`i:`)가 1번의 주체(`s:`)와 같다. 이렇게 한 칸씩 위로 올라가는 것이 체인이다. 이 서버는 네 장을 보냈다. 검증은 3번 `SSL.com TLS ECC Root CA 2022`에서 끝난다. 같은 이름의 루트가 이 컨테이너의 신뢰 목록(CA 묶음)에 들어 있기 때문이다(`Verify return code: 0 (ok)`). `-servername`이 SNI 값이다.

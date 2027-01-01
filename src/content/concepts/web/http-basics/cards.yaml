@@ -1,0 +1,44 @@
+cards:
+  - id: message-parts
+    front: RFC 9110이 보는 HTTP 메시지의 네 부분은?
+    back: 제어 데이터(요청 줄/상태 줄), 헤더, 본문(content), 트레일러.
+  - id: safe-methods
+    type: cloze
+    front: RFC 9110의 안전한(safe) 메서드는 {{c1::GET, HEAD, OPTIONS, TRACE}}다.
+  - id: idempotent-methods
+    front: 멱등(idempotent) 메서드는?
+    back: 안전한 메서드 전부(GET·HEAD·OPTIONS·TRACE) + PUT, DELETE.
+  - id: post-not-idempotent
+    front: 응답을 못 받았을 때 POST를 자동 재시도하면 위험한 이유는?
+    back: POST는 멱등이 아니라서 두 번 처리되면 결과가 달라질 수 있다(예 주문 두 건).
+  - id: status-classes
+    front: 상태 코드 첫 자리 1–5의 의미는?
+    back: 1 정보 · 2 성공 · 3 리다이렉트 · 4 클라이언트 오류 · 5 서버 오류.
+  - id: unknown-code
+    front: 클라이언트가 모르는 상태 코드(예 299)를 받으면?
+    back: 그 클래스의 x00(예 200)과 같은 것으로 취급해야 한다.
+  - id: 401-vs-403
+    front: 401과 403의 차이는?
+    back: 401은 유효한 인증 정보가 없음, 403은 요청을 이해했지만 거부함.
+  - id: 304
+    type: reverse
+    front: 조건부 GET의 조건이 거짓이라 캐시된 사본을 쓰라는 상태 코드
+    back: 304 Not Modified
+  - id: h2-multiplex
+    front: HTTP/2가 HTTP/1.1보다 나아진 핵심은?
+    back: 한 TCP 연결에서 바이너리 프레임을 스트림별로 섞어 보내는 다중화(multiplexing)와 HPACK 헤더 압축.
+  - id: h2-tcp-hol
+    front: HTTP/2에 남은 헤드 오브 라인 블로킹은 어느 계층인가?
+    back: TCP 계층. 패킷 하나가 손실되면 그 연결의 모든 스트림이 재전송을 기다린다.
+  - id: h3-quic
+    type: cloze
+    front: HTTP/3은 {{c1::QUIC}} 위에서 동작하고, QUIC은 {{c2::UDP}} 데이터그램을 쓴다.
+  - id: alb-503
+    front: ALB가 503을 반환하는 대표 원인은?
+    back: 대상 그룹에 등록된 대상이 없음(또는 모두 unused 상태).
+  - id: alb-504
+    front: ALB가 504를 반환하는 대표 원인은?
+    back: 대상과 연결을 못 맺었거나(연결 타임아웃), 대상이 유휴 타임아웃 안에 응답하지 않음.
+  - id: alb-502
+    front: ALB가 502를 반환하는 대표 원인은?
+    back: 대상이 연결을 RST/FIN으로 끊음, 잘못된 형식의 응답, Lambda 대상 오류·타임아웃 등.

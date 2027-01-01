@@ -1,0 +1,147 @@
+---
+id: well-known-ports
+title: { ko: 주요 포트 번호, en: Well-known ports }
+goals: [saa, jcg, interview]
+module: net
+order: 17
+kind: concept
+summary: 포트(port)는 한 호스트 안에서 어느 서비스로 갈지 고르는 16비트 번호다. IANA가 0–1023·1024–49151·49152–65535 세 구간으로 나누고, 보안 그룹 문제는 22·3389·443·3306 같은 기본 포트를 알아야 풀린다.
+prerequisites: []
+related: [http-basics, tls-handshake]
+terms:
+  - { ko: 포트 번호, en: port number, def: TCP·UDP 헤더의 16비트 필드. 같은 IP 주소 안에서 어떤 애플리케이션 서비스로 보낼지 구분한다. }
+  - { ko: 시스템 포트, en: system ports (well-known ports), def: "0–1023 구간. IANA가 IETF Review 또는 IESG Approval 절차로만 배정한다." }
+  - { ko: 사용자 포트, en: user ports (registered ports), def: "1024–49151 구간. IANA에 등록해 배정받는 포트." }
+  - { ko: 동적 포트, en: dynamic / ephemeral ports, def: "49152–65535 구간. IANA가 배정하지 않으며, 클라이언트가 연결할 때 임시로 쓰는 출발지 포트로 쓰인다." }
+  - { ko: 소켓, en: socket, def: IP 주소와 포트 번호의 조합. TCP 연결은 양 끝 소켓 한 쌍으로 식별된다. }
+sources:
+  - { title: "RFC 6335 — IANA Procedures for the Service Name and Transport Protocol Port Number Registry (Section 6, port ranges)", url: "https://www.rfc-editor.org/rfc/rfc6335.html#section-6", accessed: 2026-12-31 }
+  - { title: "IANA — Service Name and Transport Protocol Port Number Registry", url: "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Security group rules for different use cases", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Control traffic to your AWS resources using security groups", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html#security-group-basics", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Control subnet traffic with network ACLs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html#nacl-basics", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Troubleshoot your Application Load Balancers (network ACL ephemeral ports)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html#target-not-inservice", accessed: 2026-12-31 }
+  - { title: "RFC 9293 — Transmission Control Protocol (Section 3.1 header format)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.1", accessed: 2026-12-31 }
+  - { title: "Linux kernel docs — IP Sysctl (ip_local_port_range)", url: "https://docs.kernel.org/networking/ip-sysctl.html", accessed: 2026-12-31 }
+  - { title: "RFC 4251 — The Secure Shell (SSH) Protocol Architecture", url: "https://www.rfc-editor.org/rfc/rfc4251", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Custom network ACLs for your VPC (Ephemeral ports)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html#nacl-ephemeral-ports", accessed: 2026-12-31 }
+  - { title: "AWS Certified Solutions Architect - Associate (SAA-C03) Exam Guide — Content Domain 1: Design Secure Architectures", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>IP 주소가 "어느 집"이라면 포트 번호는 "그 집의 몇 번 방(서비스)"이고, 보안 그룹은 방 번호 단위로 문을 연다.</Summary>
+
+```mermaid
+flowchart LR
+  C["클라이언트<br/>출발지 포트 50312 (동적)"] -->|"목적지 10.0.1.5:443"| H["서버 호스트 10.0.1.5"]
+  H --> P22["22 SSH"]
+  H --> P443["443 HTTPS (웹 서버)"]
+  H --> P3306["3306 MySQL"]
+  subgraph R["IANA 포트 구간"]
+    S["0–1023 시스템(well-known)"]
+    U["1024–49151 사용자(registered)"]
+    D["49152–65535 동적(dynamic)"]
+  end
+```
+
+## 한눈에 보기
+
+- 포트는 TCP·UDP 헤더의 **16비트** 필드라서 0–65535 범위다.
+- IANA 구간: **0–1023 시스템**, **1024–49151 사용자**, **49152–65535 동적**(배정 안 함).
+- 서버는 잘 알려진 포트에서 기다리고, 클라이언트는 임시(ephemeral) 포트에서 출발한다.
+- AWS 보안 그룹 예시에 나오는 기본 포트: 22 SSH, 3389 RDP, 80/443 웹, 3306·5432·1433·1521 DB.
+
+| 포트 | 프로토콜 | 서비스 | 근거 |
+| --- | --- | --- | --- |
+| 20 / 21 | TCP | FTP 데이터 / 제어 | IANA |
+| 22 | TCP | SSH | IANA, AWS |
+| 25 | TCP | SMTP | IANA |
+| 53 | TCP·UDP | DNS | IANA, AWS |
+| 80 | TCP | HTTP | IANA, AWS |
+| 443 | TCP | HTTPS | IANA, AWS |
+| 3389 | TCP | RDP (IANA 이름: ms-wbt-server) | IANA, AWS |
+| 3306 | TCP | MySQL / Aurora MySQL | IANA, AWS |
+| 5432 | TCP | PostgreSQL | IANA, AWS |
+| 1433 | TCP | Microsoft SQL Server | IANA, AWS |
+| 1521 | TCP | Oracle (기본값, AWS 문서 기준) | AWS |
+
+## 설명
+
+### 포트가 왜 필요한가
+
+IP 주소는 패킷을 호스트까지만 데려간다. 한 서버에서 웹 서버, SSH 데몬, DB가 동시에 돌기 때문에 "그중 누구에게"를 정할 번호가 더 필요하다. TCP는 포트 번호로 애플리케이션 서비스를 구분하고, 호스트 사이의 여러 흐름을 섞어 보낸다(multiplex). RFC 9293 헤더 그림에서 출발지 포트와 목적지 포트는 각각 16비트다.
+
+### IANA의 세 구간
+
+RFC 6335는 포트를 세 구간으로 나눈다. **시스템 포트** (0–1023)는 IETF Review나 IESG Approval을 거쳐야만 배정된다. **사용자 포트** (1024–49151)도 IANA가 배정한다. **동적 포트** (49152–65535)는 누구에게도 배정되지 않고, 연결마다 잠깐 쓰는 용도다. 경계를 정확히 외운다. well-known은 1023까지이고, 1024부터는 사용자 포트다.
+
+### 서버 포트와 클라이언트 포트
+
+서버는 정해진 포트(예: 443)에서 연결을 기다린다. 클라이언트는 운영체제가 고른 임시 포트를 출발지로 쓴다. 이 임시 포트 범위는 OS마다 다르다. 예를 들어 리눅스 커널 기본값은 32768–60999로, IANA의 동적 구간과 일치하지 않는다. AWS 문서도 임시 포트 범위는 요청을 시작한 클라이언트의 OS가 정한다고 설명한다. 그래서 여러 종류의 클라이언트를 받는 네트워크 ACL이라면 1024–65535를 열 수 있다고 안내한다. ELB가 보내는 요청의 임시 포트도 1024–65535다.
+
+### 등록 ≠ 실제 트래픽
+
+IANA 레지스트리는 "이 번호에 이 서비스가 등록돼 있다"는 기록일 뿐이다. IANA 스스로도 등록된 포트의 트래픽이 꼭 그 서비스라는 뜻은 아니라고 적어 둔다. 실제로 1521은 IANA에 다른 서비스(nCube License Manager)로 등록돼 있지만, AWS 문서는 Oracle DB의 기본 포트로 1521을 든다. 결국 포트는 관례이고, 서버 설정으로 얼마든지 바꿀 수 있다.
+
+### 보안 그룹에서 포트 읽기
+
+보안 그룹 규칙은 "프로토콜 + 포트 범위 + 출발지"로 쓴다. AWS 예시대로 웹 서버는 80·443을 0.0.0.0/0에 열고, DB는 3306 같은 포트를 **앱 서버의 보안 그룹 ID**에만 연다. SSH(22)·RDP(3389)는 특정 IP 범위로만 열라는 것이 AWS 권장 사항이다.
+
+<Box kind="analogy">
+아파트 주소(IP)와 호수(포트). 택배 기사는 주소로 동을 찾고, 호수로 집을 찾는다. 경비실(보안 그룹)은 "302호 택배만 통과" 같은 식으로 막는다.
+
+이 비유가 틀리는 지점: 아파트 호수는 고정이지만, 포트는 서버가 설정만 바꾸면 다른 번호에서도 같은 서비스를 열 수 있다. 그리고 클라이언트 쪽 "호수"는 연결마다 새로 뽑는 임시 번호다.
+</Box>
+
+<Box kind="under">
+**커널이 패킷을 소켓에 연결하는 방법.** 새 연결 요청(SYN)이 도착하면 커널은 TCP 헤더의 목적지 포트 16비트를 읽어, 그 포트를 `listen` 중인 소켓을 찾는다. 연결이 맺어지면 RFC 9293 표현대로 연결은 "소켓 한 쌍"(양 끝의 IP 주소와 포트)으로 정의된다. 그래서 서버는 443 하나로 수천 개 연결을 동시에 받을 수 있다. 클라이언트마다 (IP, 출발지 포트)가 달라서 커널이 각 연결을 따로 구분하기 때문이다. 클라이언트가 출발지 포트를 고를 때는 `ip_local_port_range` 범위에서 비어 있는 번호를 쓴다.
+</Box>
+
+<Box kind="misconception">
+"보안 그룹에서 인바운드 443을 열었으니, 응답이 나갈 아웃바운드 임시 포트도 따로 열어야 한다" — 틀리다. 보안 그룹은 **상태 저장**(stateful)이라서 허용된 요청의 응답은 규칙과 상관없이 나간다. 반대로 **네트워크 ACL은 상태 비저장**(stateless)이라서 응답이 쓰는 임시 포트를 직접 허용해야 한다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**DB 포트는 0.0.0.0/0이 아니라 보안 그룹 ID를 출발지로.** "웹 계층만 RDS MySQL에 접근" 요구 사항이면 정답은 DB 보안 그룹에 TCP 3306, 출발지 = 웹 계층 보안 그룹이다. 포트 번호도 구분해 둔다. PostgreSQL은 5432, MS SQL은 1433, Oracle은 1521이다. 또 NACL은 stateless라서 응답이 나갈 임시 포트(예: 1024–65535)를 열지 않으면 응답이 막힌다. 보안 그룹(stateful)과 헷갈리기 쉽다. 시험 가이드 Domain 1(보안 아키텍처 설계) Task 1.2의 "포트·프로토콜·네트워크 트래픽 제어"에 해당한다.
+</Box>
+
+<Box kind="trap" goal="jcg">
+**FTP는 포트가 둘이다.** 21은 제어(control), 20은 데이터(data)다. "FTP = 21" 하나만 외우면 데이터 포트 보기에서 틀린다. Telnet(23)과 SSH(22)는 번호가 붙어 있어 헷갈리기 쉬운데, 원격 접속을 암호화하는 쪽이 SSH다. 구간 경계도 정확히: well-known은 0–1023, 1024가 아니다.
+</Box>
+
+<Box kind="trap" goal="interview">
+**"서버 포트 하나에 클라이언트 수만큼 연결이 가능한 이유는?"** 연결은 (출발지 IP, 출발지 포트, 목적지 IP, 목적지 포트) 조합으로 구분되기 때문이다. 목적지 포트가 같아도 클라이언트 쪽 값이 다르면 다른 연결이다. "포트 하나 = 연결 하나"라고 답하면 틀린다.
+</Box>
+
+## 직접 해보기
+
+컨테이너 안의 `/etc/services`(서비스 이름 ↔ 포트 표)와 리눅스 임시 포트 범위를 본다.
+
+```bash
+docker run --rm alpine sh -c "grep -E '^(ftp-data|ftp|ssh|smtp|domain|http|https|mysql|postgresql|ms-wbt-server)[[:space:]]' /etc/services | grep tcp; cat /proc/sys/net/ipv4/ip_local_port_range"
+```
+
+실제 출력:
+
+```text
+ftp-data	20/tcp
+ftp		21/tcp
+ssh		22/tcp				# SSH Remote Login Protocol
+smtp		25/tcp		mail
+domain		53/tcp				# Domain Name Server
+http		80/tcp		www		# WorldWideWeb HTTP
+https		443/tcp				# http protocol over TLS/SSL
+mysql		3306/tcp
+ms-wbt-server	3389/tcp
+postgresql	5432/tcp	postgres	# PostgreSQL Database
+32768	60999
+```
+
+마지막 줄이 이 리눅스 커널의 임시 포트 범위다. IANA 동적 구간(49152–65535)과 다르다는 점을 눈으로 확인할 수 있다.

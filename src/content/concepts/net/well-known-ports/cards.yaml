@@ -1,0 +1,40 @@
+cards:
+  - id: port-bits
+    type: cloze
+    front: TCP·UDP 헤더의 포트 필드는 {{c1::16}}비트라서 범위가 0–65535다.
+  - id: system-range
+    type: cloze
+    front: IANA 시스템(well-known) 포트 구간은 {{c1::0–1023}}이다.
+  - id: dynamic-range
+    front: IANA 동적(dynamic/ephemeral) 포트 구간과 그 특징은?
+    back: 49152–65535. IANA가 배정하지 않고, 연결마다 임시로 쓴다.
+  - id: ssh
+    type: reverse
+    front: SSH 기본 포트
+    back: TCP 22
+  - id: rdp
+    type: reverse
+    front: RDP(Windows 원격 데스크톱) 기본 포트
+    back: TCP 3389
+  - id: ftp
+    front: FTP의 두 포트는 각각 무엇인가?
+    back: 21 = 제어(control), 20 = 데이터(data).
+  - id: dns
+    front: DNS 서버용 보안 그룹에서 53번은 어떤 프로토콜로 열어야 하나?
+    back: TCP와 UDP 둘 다.
+  - id: db-ports
+    front: MySQL·PostgreSQL·MS SQL Server·Oracle 기본 포트는? (AWS 보안 그룹 예시 기준)
+    back: 3306 · 5432 · 1433 · 1521
+    why: 보안 그룹 규칙은 포트 번호가 다르면 다른 DB를 여는 규칙이 된다.
+  - id: sg-stateful
+    front: 보안 그룹에서 인바운드 443만 열었다. 응답은 나갈 수 있나? 왜?
+    back: 나간다. 보안 그룹은 stateful이라 허용된 요청의 응답은 아웃바운드 규칙과 상관없이 허용된다.
+  - id: nacl-ephemeral
+    front: NACL에서 웹 응답이 막히는 흔한 이유는?
+    back: NACL은 stateless라서 응답이 쓰는 임시 포트(ELB 문서 기준 1024–65535)를 따로 허용해야 한다.
+  - id: many-conns
+    front: 서버가 포트 443 하나로 수많은 연결을 받을 수 있는 이유는?
+    back: 연결은 양 끝 소켓 한 쌍(IP+포트 둘씩)으로 식별되므로, 클라이언트의 IP·출발지 포트가 다르면 다른 연결이다.
+  - id: registry-not-truth
+    front: '"IANA 레지스트리에 등록된 포트 = 그 포트의 실제 트래픽"이 틀린 이유는?'
+    back: 등록은 기록일 뿐이고 서비스는 아무 포트에서나 열 수 있다. 예로 1521은 IANA상 다른 서비스로 등록돼 있지만 Oracle 기본 포트로 쓰인다.
