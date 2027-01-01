@@ -1,0 +1,38 @@
+cards:
+  - id: two-parts
+    front: 액세스 키를 이루는 두 부분은?
+    back: 액세스 키 ID(공개)와 비밀 액세스 키(비밀). 둘을 함께 써야 요청이 인증된다.
+  - id: secret-once
+    front: 비밀 액세스 키를 잃어버리면 어떻게 하나?
+    back: 다시 볼 수 없으므로 그 키를 삭제하고 새 키를 만든다. 비밀 키는 생성 시점에만 얻을 수 있다.
+  - id: max-keys
+    type: cloze
+    front: IAM 사용자 한 명은 액세스 키를 최대 {{c1::2}}개 가질 수 있다.
+    why: 두 번째 슬롯 덕분에 새 키로 옮긴 뒤 옛 키를 지우는 무중단 교체가 가능하다.
+  - id: akia-asia
+    front: 액세스 키 ID가 AKIA로 시작할 때와 ASIA로 시작할 때의 차이는?
+    back: AKIA는 IAM 사용자·루트의 장기 키, ASIA는 STS로 만든 임시 자격 증명의 키다.
+  - id: temp-extra
+    front: 임시 자격 증명에는 액세스 키 ID·비밀 키 말고 무엇이 더 있나?
+    back: 세션(보안) 토큰과 만료 시각.
+  - id: no-keys-on-ec2
+    front: EC2 위 앱에 액세스 키 대신 무엇을 써야 하나, 그 이유는?
+    back: IAM 역할(인스턴스 프로파일). 자동 갱신되는 임시 자격 증명이 공급돼 키를 배포·교체할 필요가 없다.
+  - id: rotation-order
+    front: 액세스 키를 끊김 없이 교체하는 순서는?
+    back: 두 번째 키 생성 → 앱을 새 키로 전환 → 옛 키 마지막 사용 확인 → 옛 키 비활성화 → 앱 동작 확인 → 옛 키 삭제.
+  - id: deactivate-first
+    front: 교체할 때 옛 키를 바로 지우지 않고 먼저 비활성화하는 이유는?
+    back: 아직 옛 키를 쓰는 앱이 있으면 다시 활성화해 되돌릴 수 있기 때문이다. 삭제하면 되돌릴 수 없다.
+  - id: password-vs-key
+    front: IAM 사용자의 콘솔 비밀번호가 만료되면 그 사용자의 액세스 키는?
+    back: 계속 동작한다. 비밀번호 정책은 액세스 키에 적용되지 않는다.
+  - id: credentials-file-plaintext
+    type: cloze
+    front: 공유 자격 증명 파일(~/.aws/credentials)에 저장된 액세스 키는 {{c1::평문}}으로 저장된다.
+  - id: outside-aws
+    front: AWS 밖 서버가 장기 키 없이 AWS를 호출하려면 어떤 기능을 쓰나?
+    back: IAM Roles Anywhere로 임시 자격 증명을 받는다.
+  - id: sigv4-replay
+    type: cloze
+    front: SigV4로 서명한 요청은 대부분 타임스탬프로부터 {{c1::5분}} 안에 AWS에 도착해야 한다.

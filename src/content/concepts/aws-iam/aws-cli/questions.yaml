@@ -1,0 +1,76 @@
+questions:
+  - id: r-config-files
+    type: short
+    stem: aws configure가 값을 기록하는 두 파일의 경로는(리눅스·macOS)?
+    answer: ["~/.aws/credentials와 ~/.aws/config", "~/.aws/config와 ~/.aws/credentials", "~/.aws/credentials, ~/.aws/config", "~/.aws/config, ~/.aws/credentials", "credentials와 config", "config와 credentials"]
+    explanation: 키는 주로 ~/.aws/credentials, 리전·출력 형식은 ~/.aws/config에 들어간다.
+  - id: r-profile-env
+    type: short
+    stem: --profile을 매번 붙이지 않고 기본 프로필을 바꾸는 환경 변수 이름은?
+    answer: [AWS_PROFILE]
+    explanation: AWS_PROFILE을 설정하면 그 프로필이 기본이 되고, --profile 옵션이 있으면 옵션이 이긴다.
+  - id: r-precedence-top
+    type: short
+    stem: CLI 설정·자격 증명 우선순위에서 가장 먼저 보는 곳은?
+    answer: [명령줄 옵션, 커맨드라인 옵션, command line options]
+    explanation: --region, --output, --profile 같은 명령줄 옵션이 다른 모든 위치를 덮어쓴다.
+  - id: r-precedence-bottom
+    type: short
+    stem: CLI 자격 증명 우선순위에서 가장 마지막에 보는 곳은?
+    answer: [EC2 인스턴스 프로파일, 인스턴스 프로파일, instance profile]
+    explanation: 컨테이너 자격 증명 다음, 맨 끝이 EC2 메타데이터 서비스로 받는 인스턴스 프로파일 자격 증명이다.
+  - id: r-signing
+    type: short
+    stem: CLI·SDK가 AWS API 요청에 붙이는 서명 프로토콜 이름은?
+    answer: [SigV4, Signature Version 4, 서명 버전 4]
+    explanation: AWS Signature Version 4. 여러 리전용 서명이 필요할 때는 SigV4a로 자동 전환된다.
+  - id: r-section-name
+    type: short
+    stem: config 파일에서 dev 프로필 섹션은 어떻게 적나?
+    answer: ["[profile dev]"]
+    explanation: config 파일은 [profile dev], credentials 파일은 [dev]로 적는다.
+  - id: q-wrong-account
+    type: mcq
+    stem: 개발자가 --profile 없이 aws s3 mb를 실행했더니 default 프로필이 아닌 다른 계정에 버킷이 생겼다. 가장 가능성 높은 원인은?
+    choices:
+      - 셸에 AWS_ACCESS_KEY_ID 같은 환경 변수가 남아 있어 credentials 파일보다 먼저 쓰였다
+      - config 파일의 리전이 잘못돼 다른 계정으로 갔다
+      - credentials 파일이 config 파일보다 우선순위가 낮아서다
+      - CLI v2는 default 프로필을 무시한다
+    answer: 0
+    explanation: 환경 변수는 우선순위 2위라 credentials 파일(6위)보다 먼저 쓰인다. 리전은 계정을 바꾸지 않고, credentials 파일은 config 파일보다 우선순위가 높다.
+    difficulty: 2
+  - id: q-ec2-cli
+    type: mcq
+    stem: "요구 사항: EC2 인스턴스의 cron 작업이 aws s3 sync로 백업을 올린다. 가장 안전하고 운영이 쉬운 자격 증명 방식은?"
+    choices:
+      - 인스턴스에 S3 권한 역할을 붙이고 CLI 설정은 리전만 둔다
+      - aws configure로 IAM 사용자 키를 인스턴스에 저장한다
+      - 키를 cron 스크립트의 환경 변수로 넣는다
+      - 매번 CloudShell에서 수동으로 실행한다
+    answer: 0
+    explanation: CLI는 다른 자격 증명이 없으면 체인 끝에서 인스턴스 프로파일의 임시 자격 증명을 쓴다. 파일이나 환경 변수에 넣은 키는 장기 키이고, 수동 실행은 자동화 요구를 못 맞춘다.
+    difficulty: 1
+  - id: q-precedence-order
+    type: order
+    stem: AWS CLI v2가 자격 증명을 찾는 우선순위대로 놓으세요(일부만).
+    choices:
+      - 명령줄 옵션
+      - 환경 변수
+      - credentials 파일
+      - config 파일
+      - 컨테이너 자격 증명
+      - EC2 인스턴스 프로파일
+    explanation: 문서 순서는 명령줄 → 환경 변수 → 역할 맡기 → 웹 ID 역할 → IAM Identity Center → credentials 파일 → 사용자 지정 프로세스 → config 파일 → 컨테이너 → EC2 인스턴스 프로파일이다.
+    difficulty: 2
+  - id: q-files-conflict
+    type: mcq
+    stem: dev 프로필의 액세스 키가 ~/.aws/credentials의 [dev]와 ~/.aws/config의 [profile dev]에 서로 다르게 적혀 있다. 환경 변수와 옵션은 없다. aws s3 ls --profile dev는 어느 키를 쓰나?
+    choices:
+      - credentials 파일의 키
+      - config 파일의 키
+      - 두 키를 번갈아 쓴다
+      - 오류가 나고 실행되지 않는다
+    answer: 0
+    explanation: 같은 이름 프로필의 자격 증명이 두 파일에 있으면 credentials 파일이 우선한다. 우선순위 표에서도 credentials 파일(6위)이 config 파일(8위)보다 앞이다.
+    difficulty: 2

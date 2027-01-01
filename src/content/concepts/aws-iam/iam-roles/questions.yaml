@@ -1,0 +1,75 @@
+questions:
+  - id: r-role-credentials
+    type: short
+    stem: IAM 역할을 맡으면 어떤 종류의 자격 증명을 받나?
+    answer: [임시 자격 증명, 임시 보안 자격 증명, temporary credentials]
+    explanation: 역할에는 장기 자격 증명이 없다. 맡을 때 STS가 만료 시각이 있는 임시 자격 증명(액세스 키 ID·비밀 키·세션 토큰)을 준다.
+  - id: r-trust-policy
+    type: short
+    stem: 역할을 "누가" 맡을 수 있는지 정하는 정책 이름은?
+    answer: [신뢰 정책, trust policy]
+    explanation: 신뢰 정책의 Principal 요소에 사용자·역할·계정·서비스를 적는다. "무엇을 할 수 있나"는 권한 정책이 정한다.
+  - id: r-sts-api
+    type: short
+    stem: 역할을 맡을 때 호출하는 STS API 이름은?
+    answer: [AssumeRole, sts:AssumeRole, assume-role]
+    explanation: AssumeRole은 RoleArn과 RoleSessionName이 필수이고, 임시 자격 증명을 돌려준다.
+  - id: r-instance-profile
+    type: short
+    stem: EC2 인스턴스에 IAM 역할을 전달하는 컨테이너의 이름은?
+    answer: [인스턴스 프로파일, instance profile]
+    explanation: 인스턴스 프로파일에는 역할이 하나만 들어간다. 콘솔은 역할과 같은 이름으로 자동 생성하지만 CLI에서는 따로 만든다.
+  - id: r-imds-path
+    type: short
+    stem: EC2 안에서 역할 임시 자격 증명을 꺼내는 메타데이터 경로(카테고리)는?
+    answer: [iam/security-credentials/역할이름, /latest/meta-data/iam/security-credentials/<role-name>, iam/security-credentials]
+    explanation: 인스턴스 메타데이터의 iam/security-credentials/역할이름 카테고리에 임시 자격 증명과 만료 시각이 있다.
+  - id: r-chaining
+    type: short
+    stem: 역할 체이닝을 할 때 세션 최대 시간은?
+    answer: [1시간, 3600초, 한 시간]
+    explanation: 역할의 최대 세션 시간이 12시간이어도 체이닝하면 1시간을 넘길 수 없고, 더 길게 요청하면 실패한다.
+  - id: q-ec2-s3-access
+    type: mcq
+    stem: "요구 사항: EC2에서 도는 웹 앱이 S3 버킷의 객체를 읽어야 한다. 자격 증명 유출 위험과 운영 부담을 가장 줄이는 방법은?"
+    choices:
+      - S3 읽기 권한이 있는 역할을 만들고 인스턴스 프로파일로 인스턴스에 연결한다
+      - IAM 사용자를 만들어 액세스 키를 앱 설정 파일에 넣는다
+      - 루트 사용자의 액세스 키를 환경 변수로 넣는다
+      - 액세스 키를 AMI에 구워 넣고 90일마다 AMI를 다시 만든다
+    answer: 0
+    explanation: 역할은 장기 키 없이 자동 갱신되는 임시 자격 증명을 준다. 설정 파일·AMI에 넣은 키는 장기 자격 증명이라 유출되면 교체 전까지 계속 쓸 수 있고 교체도 수작업이다. 루트 키는 만들지 말라고 AWS가 권고한다.
+    difficulty: 1
+  - id: q-cross-account
+    type: multi
+    stem: 계정 A의 IAM 사용자가 계정 B의 역할을 맡아 B의 리소스를 다루려 한다. 꼭 필요한 설정 두 가지는?
+    choices:
+      - 계정 B 역할의 신뢰 정책이 계정 A(또는 그 사용자)를 주체로 신뢰한다
+      - 계정 A의 사용자에게 계정 B 역할 ARN에 대한 sts:AssumeRole을 허용하는 정책이 있다
+      - 계정 B에 같은 이름의 IAM 사용자를 만든다
+      - 계정 A의 루트 사용자가 MFA를 끈다
+      - 두 계정의 비밀번호 정책을 같게 맞춘다
+    answer: [0, 1]
+    explanation: 교차 계정 위임은 역할 쪽 신뢰 정책(누가 맡나)과 호출 쪽 권한(AssumeRole 호출 허용) 두 절반으로 이뤄진다. B에 사용자를 또 만들면 역할을 쓰는 의미가 없고, MFA·비밀번호 정책은 관계가 없다.
+    difficulty: 2
+  - id: q-passrole
+    type: mcq
+    stem: 개발자가 EC2 실행 권한만 가진 줄 알았는데, 관리자 권한 역할을 인스턴스에 붙여 권한을 올리는 일이 생겼다. 이를 막는 방법으로 가장 알맞은 것은?
+    choices:
+      - 개발자 정책의 iam:PassRole을 허용된 역할 ARN으로만 제한한다
+      - 인스턴스 프로파일에 역할을 두 개 넣어 서로 견제하게 한다
+      - 개발자의 액세스 키를 매일 교체한다
+      - IMDSv1만 쓰도록 바꾼다
+    answer: 0
+    explanation: 인스턴스에 역할을 붙일 때 AWS는 iam:PassRole을 확인한다. 넘길 수 있는 역할을 좁히면 자기보다 센 역할을 붙일 수 없다. 프로파일에는 역할을 하나만 넣을 수 있고, 키 교체나 IMDSv1은 이 문제와 상관없다.
+    difficulty: 3
+  - id: q-imdsv2-order
+    type: order
+    stem: EC2 안의 앱이 IMDSv2로 역할 자격 증명을 받아 S3를 부르는 순서로 놓으세요.
+    choices:
+      - PUT /latest/api/token 으로 세션 토큰을 받는다
+      - 토큰 헤더를 붙여 iam/security-credentials/역할이름 을 GET 한다
+      - 받은 임시 자격 증명으로 S3 요청에 서명해 보낸다
+      - S3가 역할의 권한 정책에 따라 허용 여부를 정한다
+    explanation: IMDSv2는 먼저 PUT으로 토큰을 받아야 GET이 통한다. 그다음 임시 자격 증명으로 서명한 요청을 보내고, 판단은 역할의 권한 정책이 한다.
+    difficulty: 2

@@ -1,0 +1,59 @@
+questions:
+  - id: r-report-format
+    type: short
+    stem: IAM 자격 증명 보고서는 어떤 파일 형식으로 내려받나?
+    answer: [CSV, 쉼표로 구분된 값]
+    explanation: 자격 증명 보고서는 CSV라서 스프레드시트로 열거나 프로그램으로 분석할 수 있다.
+  - id: r-report-interval
+    type: short
+    stem: 자격 증명 보고서는 얼마에 한 번 새로 만들 수 있나?
+    answer: [4시간, 4시간마다, "4"]
+    explanation: 4시간 안에 만든 보고서가 있으면 새로 만들지 않고 그 보고서를 준다.
+  - id: r-last-accessed-name
+    type: short
+    stem: 특정 IAM 역할이 허용된 서비스를 마지막으로 언제 썼는지 보여 주는 IAM 기능의 이름은?
+    answer: ["마지막 액세스 정보(Access Advisor)", Access Advisor, 마지막 액세스 정보, last accessed information, 액세스 어드바이저]
+    explanation: 마지막 액세스 정보(Access Advisor)다. 콘솔에서는 Last Accessed 탭에서 본다.
+  - id: r-truth-source
+    type: short
+    stem: 마지막 액세스 정보에 낯선 서비스가 보일 때, 요청이 실제로 성공했는지 확인하는 정본 로그는?
+    answer: [CloudTrail, AWS CloudTrail]
+    explanation: 마지막 액세스 정보는 거부된 시도도 기록하므로 성공 여부는 CloudTrail로 확인한다.
+  - id: r-analyzer-zone
+    type: short
+    stem: IAM Access Analyzer에서 신뢰하는 범위로 고른 계정이나 조직을 무엇이라 부르나?
+    answer: [신뢰 영역, zone of trust]
+    explanation: 신뢰 영역 밖의 주체에게 열린 접근이 외부 접근 결과(finding)가 된다.
+  - id: q-audit-mfa
+    type: mcq
+    stem: "요구 사항: 감사팀이 계정의 모든 IAM 사용자에 대해 MFA 활성 여부와 액세스 키 마지막 교체 날짜를 한 파일로 받고 싶어 한다. 가장 간단한 방법은?"
+    choices:
+      - IAM 자격 증명 보고서를 생성해 CSV로 전달한다
+      - 사용자마다 Last Accessed 탭을 열어 캡처한다
+      - IAM Access Analyzer 외부 접근 분석기를 만든다
+      - 각 사용자에게 MFA 상태를 메일로 묻는다
+    answer: 0
+    explanation: 자격 증명 보고서가 계정 전체 사용자의 MFA·키 상태를 한 CSV로 준다. Last Accessed는 신원 하나의 서비스 사용 시각이고, Access Analyzer는 외부 공유 리소스를 찾는 도구다.
+    difficulty: 1
+  - id: q-least-privilege
+    type: mcq
+    stem: 한 개발자 역할에 20개 서비스 권한이 붙어 있는데 실제로 쓰는 서비스만 남기고 싶다. 어떤 정보를 먼저 봐야 하나?
+    choices:
+      - 그 역할의 마지막 액세스 정보(Access Advisor)
+      - 계정 자격 증명 보고서
+      - 계정 비밀번호 정책
+      - 루트 사용자 MFA 상태
+    answer: 0
+    explanation: 마지막 액세스 정보는 그 역할에 허용된 서비스별로 마지막 사용 시각을 보여 줘서 안 쓰는 권한을 찾게 해 준다. 자격 증명 보고서는 사용자 자격 증명 상태를 볼 뿐 서비스 사용 내역은 없다.
+    difficulty: 1
+  - id: q-public-bucket
+    type: mcq
+    stem: 다른 AWS 계정이나 익명 사용자에게 공유된 S3 버킷과 IAM 역할을 자동으로 찾아 알려 주는 IAM 기능은?
+    choices:
+      - IAM Access Analyzer
+      - 자격 증명 보고서
+      - 마지막 액세스 정보
+      - 계정 비밀번호 정책
+    answer: 0
+    explanation: Access Analyzer는 리소스 기반 정책을 분석해 신뢰 영역 밖으로 열린 리소스마다 결과를 만든다. 나머지 둘은 사용자 자격 증명 상태와 서비스 사용 시각을 다룬다.
+    difficulty: 2

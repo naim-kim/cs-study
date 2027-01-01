@@ -1,0 +1,46 @@
+cards:
+  - id: role-vs-user-credentials
+    front: IAM 역할과 IAM 사용자의 자격 증명 차이는?
+    back: 사용자는 비밀번호·액세스 키 같은 장기 자격 증명을 갖고, 역할은 장기 자격 증명이 없어 맡을 때마다 임시 자격 증명을 받는다.
+    why: 키를 배포·교체할 필요가 없어지는 것이 역할의 핵심 이점이다.
+  - id: trust-vs-permissions
+    front: 역할의 신뢰 정책과 권한 정책은 각각 무엇을 정하나?
+    back: 신뢰 정책은 누가 역할을 맡을 수 있는지(Principal), 권한 정책은 맡은 뒤 무엇을 할 수 있는지 정한다.
+  - id: trust-policy-type
+    type: cloze
+    front: 역할의 신뢰 정책은 역할에 붙는 필수 {{c1::리소스 기반}} 정책이다.
+  - id: assumerole-output
+    front: STS AssumeRole 응답의 Credentials에 들어 있는 네 가지는?
+    back: 액세스 키 ID, 비밀 액세스 키, 세션 토큰, 만료 시각(Expiration).
+  - id: assumerole-duration
+    type: cloze
+    front: AssumeRole의 DurationSeconds 기본값은 {{c1::3600}}초이고 최소는 {{c2::900}}초다.
+  - id: role-chaining-limit
+    type: cloze
+    front: 역할 체이닝을 하면 세션은 최대 {{c1::1시간}}으로 제한된다.
+  - id: instance-profile-one-role
+    front: 인스턴스 프로파일 하나에 역할은 몇 개 넣을 수 있나?
+    back: 하나. 늘릴 수 없는 제한이다. 한 역할은 여러 프로파일에 들어갈 수 있다.
+  - id: console-vs-cli-profile
+    front: 콘솔과 CLI에서 EC2용 역할을 만들 때 인스턴스 프로파일 처리가 어떻게 다른가?
+    back: 콘솔은 같은 이름의 인스턴스 프로파일을 자동 생성한다. CLI·API는 프로파일을 따로 만들고 역할을 추가해야 한다.
+  - id: service-linked-role
+    front: 서비스 연결 역할(service-linked role)을 관리자가 할 수 없는 일은?
+    back: 권한을 수정할 수 없다(보기만 가능). 서비스가 소유하며, 관련 리소스를 먼저 지워야 역할을 지울 수 있다.
+  - id: passrole
+    front: 사용자가 EC2 인스턴스에 역할을 붙이려면 EC2 실행 권한 말고 어떤 권한이 필요한가?
+    back: iam:PassRole. Resource를 특정 역할 ARN으로 좁혀 권한 상승을 막는다.
+  - id: imds-address
+    type: reverse
+    front: EC2 인스턴스 메타데이터 서비스(IMDS)의 IPv4 주소
+    back: 169.254.169.254
+  - id: imdsv2-token
+    front: IMDSv2에서 토큰은 어떻게 받고 어떻게 쓰나?
+    back: PUT /latest/api/token 요청(TTL 헤더 포함)으로 받고, 이후 모든 GET에 X-aws-ec2-metadata-token 헤더로 붙인다.
+    why: AWS는 이 세션 방식을 열린 방화벽·리버스 프록시·SSRF에 대한 심층 방어로 소개한다.
+  - id: imdsv2-ttl
+    type: cloze
+    front: IMDSv2 세션 토큰 TTL은 최대 {{c1::6시간(21,600초)}}이다.
+  - id: asia-prefix
+    type: cloze
+    front: STS가 만든 임시 액세스 키 ID는 {{c1::ASIA}}로 시작한다.

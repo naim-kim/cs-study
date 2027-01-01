@@ -1,0 +1,104 @@
+---
+id: iam-security-tools
+title: { ko: "IAM 보안 도구(자격 증명 보고서·Access Advisor)", en: "IAM security tools (Credentials Report, Access Advisor)" }
+goals: [saa]
+module: aws-iam
+order: 10
+kind: concept
+summary: 자격 증명 보고서는 계정의 모든 사용자 자격 증명 상태를 CSV로 보여 주고, 마지막 액세스 정보(Access Advisor)는 사용자·그룹·역할·정책 하나가 허용된 서비스를 언제 썼는지 보여 준다. IAM Access Analyzer는 외부 공유·미사용 권한을 찾고 정책을 검증·생성한다.
+prerequisites: [iam-access-keys]
+related: [iam-mfa-root, iam-roles]
+terms:
+  - { ko: 자격 증명 보고서, en: credential report, def: "계정의 모든 사용자(루트 포함)의 비밀번호·액세스 키·MFA 상태를 담은 CSV 보고서. 4시간에 한 번 새로 만들 수 있다." }
+  - { ko: 마지막 액세스 정보, en: last accessed information (Access Advisor), def: "IAM 사용자·그룹·역할·정책이 허용된 서비스와 일부 작업을 마지막으로 시도한 시각. 콘솔의 Last Accessed 탭에서 본다." }
+  - { ko: IAM Access Analyzer, en: IAM Access Analyzer, def: "외부·내부 접근과 미사용 접근을 분석해 결과(finding)를 만들고, 정책 검증과 정책 생성을 돕는 IAM 기능." }
+  - { ko: 신뢰 영역, en: zone of trust, def: "Access Analyzer가 신뢰하는 범위로 고른 계정이나 조직. 이 밖의 주체에게 열린 접근이 외부 접근 결과가 된다." }
+sources:
+  - { title: "IAM User Guide — Generate credential reports for your AWS account", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html", accessed: 2026-12-31 }
+  - { title: "IAM User Guide — Refine permissions in AWS using last accessed information", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed.html", accessed: 2026-12-31 }
+  - { title: "IAM User Guide — View last accessed information for IAM", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_last-accessed-view-data.html", accessed: 2026-12-31 }
+  - { title: "AWS Managed Policy Reference — IAMAccessAdvisorReadOnly", url: "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/IAMAccessAdvisorReadOnly.html", accessed: 2026-12-31 }
+  - { title: "IAM User Guide — Using AWS Identity and Access Management Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html", accessed: 2026-12-31 }
+  - { title: "SAA-C03 exam guide — Domain 1: Design Secure Architectures", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>"계정 전체의 자격 증명 건강검진"은 자격 증명 보고서, "이 신원이 실제로 뭘 쓰나"는 마지막 액세스 정보(Access Advisor), "밖으로 열린 문과 안 쓰는 권한"은 Access Analyzer다.</Summary>
+
+```mermaid
+flowchart LR
+    Q{"무엇이 궁금한가?"}
+    Q -->|계정 전체 사용자의<br/>비밀번호·키·MFA 상태| CR["자격 증명 보고서<br/>계정 단위 · CSV · 새 보고서는 4시간에 한 번"]
+    Q -->|이 사용자·역할이<br/>허용된 서비스를 언제 썼나| LA["마지막 액세스 정보<br/>(Access Advisor)<br/>신원·정책 단위 · Last Accessed 탭"]
+    Q -->|외부에 공유된 리소스,<br/>안 쓰는 권한·키| AA["IAM Access Analyzer<br/>결과(finding) 생성"]
+    LA --> LP["안 쓰는 서비스 권한 제거<br/>최소 권한"]
+    AA --> LP
+    CR --> AU["감사·규정 준수<br/>오래된 키·MFA 없는 사용자 찾기"]
+```
+
+## 한눈에 보기
+
+| | 자격 증명 보고서 | 마지막 액세스 정보 (Access Advisor) |
+|---|---|---|
+| 범위 | 계정의 모든 사용자 (루트 포함) | 사용자·그룹·역할·정책 하나 |
+| 보여 주는 것 | 비밀번호·액세스 키·MFA·인증서 상태와 마지막 사용 | 허용된 서비스(일부는 작업)와 마지막 시도 시각 |
+| 형식 | CSV 다운로드 | 콘솔 Last Accessed 탭, CLI 보고서 작업 |
+| 주 용도 | 감사, 자격 증명 수명 관리 | 안 쓰는 권한 줄이기 (최소 권한) |
+
+- **IAM Access Analyzer**: 외부 공유 리소스, 내부 접근, 미사용 접근을 찾고 정책을 검증·생성한다.
+
+## 설명
+
+### 자격 증명 보고서 (credential report)
+계정의 모든 사용자와 그 자격 증명 상태를 한 장의 CSV로 내려받는다. 열에는 비밀번호 사용 여부와 마지막 사용·변경 시각, MFA 활성 여부, 액세스 키 1·2의 활성 여부와 마지막 교체·사용 시각·리전·서비스가 들어간다. 루트 계정도 한 줄로 나온다. 보고서는 4시간에 한 번만 새로 만들어진다. 요청했을 때 4시간 안에 만든 보고서가 있으면 그걸 준다. 감사나 규정 준수 점검에 그대로 넘기기 좋다. 다만 사용자당 처음 두 개의 액세스 키만 담고, CodeCommit 비밀번호 같은 서비스별 자격 증명은 빠진다.
+
+### 마지막 액세스 정보 (Access Advisor)
+사용자·사용자 그룹·역할·정책 하나를 골라, 그 신원에 허용된 서비스를 마지막으로 언제 시도했는지 본다. S3·EC2·IAM·Lambda를 비롯한 여러 서비스는 관리 작업(action) 단위까지 보여 준다. 콘솔에서는 각 리소스 요약 페이지의 **Last Accessed** 탭이다. AWS 관리형 정책 `IAMAccessAdvisorReadOnly`의 설명은 서비스 마지막 액세스 정보를 주는 기능을 "IAM access advisor"라고 부른다. 그래서 **Access Advisor**라는 이름을 만나면 이 기능으로 읽으면 된다.
+
+알아둘 점이 몇 가지 있다. 서비스 정보의 추적 기간은 최소 400일이다. 최근 활동은 4시간 안에 반영된다. 성공한 요청만이 아니라 거부된 시도도 기록된다. 그래서 낯선 항목이 보여도 침해라는 뜻은 아니고, 성공 여부는 CloudTrail에서 확인한다. 자격 증명 기반 정책이 허용한 서비스만 다루고, 리소스 기반 정책·SCP·권한 경계 등으로 허용된 접근은 포함하지 않는다.
+
+### IAM Access Analyzer
+신뢰 영역(zone of trust)으로 계정이나 조직을 고르면, 그 밖의 주체에게 열린 리소스를 찾아 결과(finding)를 만든다. S3 버킷, IAM 역할, KMS 키, Lambda, SQS, Secrets Manager 등이 대상이다. 외부 접근 분석은 활성화한 리전의 리소스만 본다. 이 밖에도 할 수 있는 일이 있다.
+- **미사용 접근 분석**: 안 쓰는 역할, 안 쓰는 액세스 키·비밀번호, 쓰지 않는 서비스·작업 권한을 찾는다(유료).
+- **내부 접근 분석**: 중요한 리소스에 조직 안의 누가 접근할 수 있는지 본다(유료).
+- **정책 검증**: 정책 문법과 AWS 모범 사례에 맞는지 경고·제안을 준다. 사용자 지정 정책 검사(유료)도 있다.
+- **정책 생성**: CloudTrail 로그의 실제 사용 내역으로 정책 초안을 만든다.
+
+<Box kind="analogy">
+자격 증명 보고서는 사원 전원의 출입증 상태표, 마지막 액세스 정보는 한 사람의 출입 기록, Access Analyzer는 "외부인도 열 수 있는 문" 목록과 "아무도 안 쓰는 출입증" 목록이다.
+이 비유가 틀리는 지점: 마지막 액세스 정보는 들어가려다 거부당한 시도까지 기록한다. 실제로 들어갔는지는 CloudTrail을 봐야 안다.
+</Box>
+
+<Box kind="under">
+**마지막 액세스 정보는 로그를 집계한 결과다.** IAM은 CloudTrail이 기록하는 관리 이벤트를 바탕으로 작업 단위 정보를 만든다. 데이터 플레인 이벤트는 작업 단위 정보에 들어가지 않는다. 그리고 만든 사람만 볼 수 있는 보고서 작업이라, CLI에서는 생성(generate) 뒤 작업 ID로 결과를 조회(get)한다.
+
+**Access Analyzer의 외부 접근 분석은 "추론"이다.** 요청 로그를 보는 대신, 리소스 기반 정책을 논리 기반 추론(logic-based reasoning)으로 분석해 "이 정책이면 외부 주체가 접근할 수 있는가"를 판단한다. 그래서 아직 아무도 접근하지 않은 공개 버킷도 찾는다. 정책을 추가하거나 바꾸면 약 30분 안에 다시 분석하고, 그 밖에도 주기적으로 다시 본다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**"계정 전체 사용자의 MFA·키 상태를 감사"와 "특정 사용자가 안 쓰는 권한 찾기"를 바꿔 놓은 보기에 주의.** 전자는 **자격 증명 보고서**(계정 단위), 후자는 **마지막 액세스 정보**(Access Advisor, 신원 단위)다. 이름이 비슷한 Access Analyzer는 "외부에 공유된 리소스"나 "미사용 접근"을 찾는 도구다(과제 1.1 최소 권한 같은 보안 모범 사례).
+
+**마지막 액세스 정보에 기록이 있다고 요청이 성공했다고 단정하는 보기도 함정이다.** 거부된 시도도 기록되며, 성공 여부의 정본은 CloudTrail이다.
+</Box>
+
+## 직접 해보기
+
+옵션 이름은 `docker run --rm amazon/aws-cli iam <명령> help`와 `accessanalyzer validate-policy help`로 확인했다.
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+aws iam generate-credential-report        # 4시간 안에 만든 보고서가 있으면 그걸 쓴다
+aws iam get-credential-report             # 마지막으로 만든 보고서를 받는다(Content는 Base64로 인코딩된 CSV)
+aws iam generate-service-last-accessed-details \
+    --arn arn:aws:iam::111122223333:user/naim --granularity ACTION_LEVEL
+aws iam get-service-last-accessed-details --job-id <위에서 받은 JobId>
+aws accessanalyzer validate-policy \
+    --policy-document file://policy.json --policy-type IDENTITY_POLICY
+```

@@ -1,0 +1,25 @@
+cards:
+  - id: credential-report-what
+    front: IAM 자격 증명 보고서(credential report)는 무엇을 보여 주나?
+    back: 계정의 모든 사용자(루트 포함)의 비밀번호·액세스 키·MFA·서명 인증서 상태와 마지막 사용·교체 시각을 CSV로 보여 준다.
+  - id: credential-report-interval
+    type: cloze
+    front: 자격 증명 보고서는 {{c1::4시간}}에 한 번 새로 만들 수 있다.
+  - id: last-accessed-what
+    front: 마지막 액세스 정보(Access Advisor)는 무엇을 보여 주나?
+    back: 사용자·그룹·역할·정책 하나에 허용된 서비스(일부는 작업)를 마지막으로 시도한 시각. 안 쓰는 권한을 지워 최소 권한에 다가가는 데 쓴다.
+  - id: last-accessed-tab
+    type: cloze
+    front: IAM 콘솔에서 마지막 액세스 정보는 리소스 요약 페이지의 {{c1::Last Accessed}} 탭에서 본다(Access Advisor라는 이름으로도 만난다).
+  - id: account-vs-identity
+    front: 자격 증명 보고서와 마지막 액세스 정보의 범위 차이는?
+    back: 자격 증명 보고서는 계정 단위(모든 사용자), 마지막 액세스 정보는 신원·정책 하나 단위다.
+  - id: denied-attempts
+    front: 마지막 액세스 정보에 기록된 시도는 성공한 요청만인가?
+    back: 아니다. 거부된 시도도 포함된다. 성공 여부의 정본은 CloudTrail이다.
+  - id: tracking-period
+    type: cloze
+    front: 마지막 액세스 정보의 서비스 추적 기간은 최소 {{c1::400일}}이다.
+  - id: access-analyzer
+    front: IAM Access Analyzer의 외부 접근 분석은 무엇을 찾나?
+    back: 신뢰 영역(계정이나 조직) 밖의 주체에게 공유된 S3 버킷·IAM 역할·KMS 키 같은 리소스를 찾아 결과(finding)를 만든다.

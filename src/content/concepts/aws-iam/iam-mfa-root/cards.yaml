@@ -1,0 +1,39 @@
+cards:
+  - id: root-definition
+    front: AWS 계정 루트 사용자는 무엇으로 로그인하고 어떤 권한을 갖나?
+    back: 계정을 만들 때 쓴 이메일과 비밀번호로 로그인하며, 계정의 모든 서비스·리소스에 완전한 접근 권한을 갖는다.
+  - id: root-mfa-required
+    type: cloze
+    front: 모든 계정 유형의 루트 사용자는 MFA 등록이 필수이며, 첫 로그인 시도 후 {{c1::14일}} 안에 등록해야 한다.
+  - id: mfa-types
+    front: AWS가 현재 지원하는 MFA 유형 세 가지는?
+    back: 패스키·보안 키(FIDO), 가상 인증 앱(TOTP), 하드웨어 TOTP 토큰.
+    why: SMS MFA는 새로 켜는 것을 지원 종료했으므로, 새로 설정할 MFA로 SMS를 고르는 보기는 맞지 않다.
+  - id: mfa-max-devices
+    type: cloze
+    front: 루트 사용자와 IAM 사용자는 각각 MFA 장치를 최대 {{c1::8}}개 등록할 수 있다.
+  - id: phishing-resistant
+    front: AWS가 가장 권하는 MFA 유형과 그 이유는?
+    back: 패스키·보안 키. FIDO 기반 공개 키 암호라 피싱·중간자·재전송 공격에 강하다.
+  - id: no-root-access-keys
+    front: 루트 사용자용 액세스 키에 대한 AWS 권고는?
+    back: 만들지 않는다. 루트는 결제 정보까지 모든 것에 접근하므로 키가 유출되면 피해가 계정 전체에 미친다.
+  - id: password-policy-scope
+    front: IAM 계정 비밀번호 정책이 적용되지 않는 두 가지는?
+    back: 루트 사용자 비밀번호와 IAM 사용자 액세스 키.
+  - id: password-policy-ranges
+    type: cloze
+    front: 사용자 지정 비밀번호 정책의 최소 길이는 {{c1::6~128}}자, 만료는 {{c2::1~1,095}}일, 재사용 금지는 직전 {{c3::1~24}}개까지 정할 수 있다.
+  - id: no-lockout
+    front: IAM 비밀번호 정책으로 로그인 실패 횟수에 따른 계정 잠금을 설정할 수 있나?
+    back: 없다. AWS는 잠금 정책 대신 강한 비밀번호 정책과 MFA를 함께 쓰라고 권한다.
+  - id: root-only-tasks
+    front: 관리자 IAM 사용자로는 안 되고 루트만 할 수 있는 작업 예 세 가지는?
+    back: 독립 계정 해지, S3 버킷 MFA 삭제 설정, 예약 인스턴스 마켓플레이스 판매자 등록(그 밖에 루트 이메일 변경, Billing 콘솔 IAM 접근 활성화 등).
+  - id: totp-step
+    type: cloze
+    front: TOTP(RFC 6238)의 기본 시간 간격은 {{c1::30초}}이다.
+  - id: mfa-distinct-factors
+    front: 다중 인증(MFA)이 되려면 인증 요소가 어떤 조건을 만족해야 하나?
+    back: 지식·소유·생체처럼 서로 다른 종류의 요소 두 개 이상이어야 한다.
+    goals: [jcg]

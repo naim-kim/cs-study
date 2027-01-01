@@ -1,0 +1,75 @@
+questions:
+  - id: r-two-parts
+    type: short
+    stem: 액세스 키를 이루는 두 부분의 이름은?
+    answer: [액세스 키 ID와 비밀 액세스 키, access key ID와 secret access key, 액세스 키 ID + 비밀 액세스 키]
+    explanation: 공개 부분인 액세스 키 ID와 서명에 쓰는 비밀 액세스 키를 함께 써야 인증된다.
+  - id: r-max-keys
+    type: short
+    stem: IAM 사용자 한 명이 가질 수 있는 액세스 키의 최대 개수는?
+    answer: ["2", 2개, 두 개]
+    explanation: 최대 두 개다. 두 번째 슬롯은 무중단 교체에 쓴다.
+  - id: r-temp-prefix
+    type: short
+    stem: STS가 만든 임시 자격 증명의 액세스 키 ID는 어떤 글자로 시작하나?
+    answer: [ASIA]
+    explanation: ASIA는 임시, AKIA는 IAM 사용자·루트의 장기 키다.
+  - id: r-lost-secret
+    type: short
+    stem: 비밀 액세스 키를 잃어버렸다. 콘솔에서 다시 볼 수 있나?
+    answer: [없다, 볼 수 없다, 아니오]
+    explanation: 비밀 키는 생성 시점에만 얻을 수 있다. 잃어버리면 그 키를 지우고 새로 만든다.
+  - id: r-deactivate-step
+    type: short
+    stem: 키 교체 때 옛 키를 삭제하기 전에 먼저 바꾸는 상태는?
+    answer: [비활성, Inactive, 비활성화]
+    explanation: 옛 키를 Inactive로 바꿔 두면 문제가 생겼을 때 다시 Active로 되돌릴 수 있다.
+  - id: r-temp-extra
+    type: short
+    stem: 임시 자격 증명에만 있고 장기 액세스 키에는 없는 두 가지는?
+    answer: [세션 토큰과 만료 시각, 보안 토큰과 만료, 세션 토큰·만료]
+    explanation: 임시 자격 증명은 세션 토큰과 만료 시각을 함께 가지며, 만료되면 더 이상 인정되지 않는다.
+  - id: q-onprem-server
+    type: mcq
+    stem: "요구 사항: 사내 데이터센터 서버의 배치 작업이 매일 S3에 파일을 올린다. 장기 자격 증명을 서버에 두지 않으려면 어떻게 해야 하나?"
+    choices:
+      - IAM Roles Anywhere로 서버가 역할의 임시 자격 증명을 받게 한다
+      - IAM 사용자 액세스 키를 서버의 ~/.aws/credentials에 둔다
+      - 루트 사용자 액세스 키를 환경 변수에 둔다
+      - 액세스 키를 배치 스크립트에 하드코딩하고 저장소를 비공개로 한다
+    answer: 0
+    explanation: AWS 밖에서 도는 서버에는 IAM Roles Anywhere가 임시 자격 증명을 준다. 자격 증명 파일·환경 변수·스크립트에 둔 키는 모두 장기 키이고, 루트 키는 만들지 말아야 한다.
+    difficulty: 2
+  - id: q-rotation-order
+    type: order
+    stem: 서비스 중단 없이 IAM 사용자 액세스 키를 교체하는 순서로 놓으세요.
+    choices:
+      - 옛 키가 살아 있는 동안 새 액세스 키를 만든다
+      - 모든 앱과 도구를 새 키로 바꾼다
+      - 옛 키의 마지막 사용 정보로 아직 쓰이는지 확인한다
+      - 옛 키를 Inactive로 바꾸고 앱이 정상인지 본다
+      - 옛 키를 삭제한다
+    explanation: 새 키를 먼저 만들고 앱을 옮긴 뒤, 비활성화로 안전하게 시험하고 마지막에 삭제한다. 삭제를 먼저 하면 되돌릴 수 없다.
+    difficulty: 1
+  - id: q-leaked-key
+    type: mcq
+    stem: 개발자가 실수로 IAM 사용자 액세스 키를 공개 깃 저장소에 올렸다. 가장 먼저 해야 할 조치는?
+    choices:
+      - 유출된 키를 비활성화하고 새 키로 교체한 뒤 옛 키를 삭제한다
+      - 그 사용자의 콘솔 비밀번호를 바꾼다
+      - 계정 비밀번호 정책의 최소 길이를 늘린다
+      - 커밋을 지우고 저장소를 비공개로 바꾸면 충분하다
+    answer: 0
+    explanation: 장기 키는 만료가 없어, 누군가 이미 복사했다면 비활성화하기 전까지 계속 쓸 수 있다. 비밀번호와 액세스 키는 따로 동작하므로 비밀번호 변경이나 비밀번호 정책은 키를 막지 못한다.
+    difficulty: 2
+  - id: q-key-alternatives
+    type: multi
+    stem: 장기 액세스 키를 만들지 않아도 되는 방법 두 가지를 고르세요.
+    choices:
+      - 내 PC의 CLI에서 aws login으로 콘솔 로그인 정보를 단기 자격 증명으로 쓴다
+      - Lambda 함수가 IAM 역할을 맡게 한다
+      - IAM 사용자를 하나 더 만들어 키를 나눠 쓴다
+      - 루트 사용자의 키를 쓰고 MFA를 켠다
+    answer: [0, 1]
+    explanation: aws login은 단기 자격 증명을, 역할은 임시 자격 증명을 준다. 사용자를 더 만들거나 루트 키를 쓰는 것은 여전히 장기 키다.
+    difficulty: 1

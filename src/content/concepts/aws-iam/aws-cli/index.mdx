@@ -1,0 +1,191 @@
+---
+id: aws-cli
+title: { ko: "AWS CLI", en: "AWS CLI" }
+goals: [saa]
+module: aws-iam
+order: 8
+kind: concept
+summary: AWS CLI는 셸에서 AWS 서비스의 공개 API를 부르는 오픈 소스 도구다. 정해진 우선순위로 자격 증명과 설정을 찾아 요청에 SigV4 서명을 붙인다. aws configure가 config·credentials 파일에 프로필을 쓰고, --profile이나 AWS_PROFILE로 고른다.
+prerequisites: [iam-access-keys]
+related: [iam-roles, iam-security-tools]
+terms:
+  - { ko: AWS CLI, en: AWS Command Line Interface, def: "셸 명령으로 AWS 서비스 공개 API를 부르는 오픈 소스 도구. 현재 주 버전은 v2다." }
+  - { ko: 프로필, en: named profile, def: "config·credentials 파일 안에 이름을 붙여 묶은 자격 증명·리전·출력 형식 설정. 기본은 default다." }
+  - { ko: 자격 증명 우선순위, en: configuration and credential precedence, def: "CLI가 명령줄 옵션 → 환경 변수 → … → EC2 인스턴스 프로파일 순서로 설정을 찾고, 먼저 찾은 값을 쓰는 규칙." }
+  - { ko: 서명 버전 4, en: Signature Version 4 (SigV4), def: "AWS API 요청에 인증 정보를 붙이는 서명 프로토콜. 날짜·리전·서비스로 범위를 좁힌 키로 서명한다." }
+  - { ko: CloudShell, en: AWS CloudShell, def: "콘솔에서 여는 브라우저 셸. 콘솔 자격 증명으로 미리 인증돼 있고 CLI v2가 설치돼 있다." }
+  - { ko: SDK, en: AWS SDK, def: "프로그래밍 언어용 AWS 라이브러리. CLI처럼 자격 증명을 받아 요청을 서명해 보낸다." }
+sources:
+  - { title: "AWS CLI User Guide — What is the AWS Command Line Interface?", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI User Guide — Configuring settings (configuration and credentials precedence)", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html#configure-precedence", accessed: 2026-12-31 }
+  - { title: "AWS CLI User Guide — Configuration and credential file settings", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI User Guide — Configuring environment variables (AWS_PROFILE)", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI User Guide — Using an IAM role in the AWS CLI (credential cache)", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI User Guide — Login for AWS local development using console credentials (aws login)", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI User Guide — Authentication and access credentials", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-authentication.html", accessed: 2026-12-31 }
+  - { title: "IAM User Guide — AWS Signature Version 4 for API requests", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html", accessed: 2026-12-31 }
+  - { title: "AWS CloudShell User Guide — What is AWS CloudShell?", url: "https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html", accessed: 2026-12-31 }
+  - { title: "IAM User Guide — Programmatic access with AWS security credentials", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds-programmatic-access.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Use a supported AWS SDK (IMDSv2; botocore underlies the CLI)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html#use-a-supported-sdk-version-for-imdsv2", accessed: 2026-12-31 }
+  - { title: "SAA-C03 exam guide — In-scope AWS services (AWS CLI)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-in-scope-services.html", accessed: 2026-12-31 }
+  - { title: "SAA-C03 exam guide — Out-of-scope AWS services (CloudShell, Tools and SDKs)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-out-of-scope-services.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>CLI가 하는 일은 셋이다. 자격 증명을 정해진 순서로 찾고, 요청에 서명하고, 서비스 API를 부른다. 문제의 대부분은 "어느 자격 증명이 잡혔나"에서 생긴다.</Summary>
+
+AWS CLI v2가 자격 증명·설정을 찾는 순서 (위에서 먼저 찾으면 그 값을 쓴다):
+
+```mermaid
+flowchart TD
+    S["aws s3 ls 실행"] --> P1["1. 명령줄 옵션<br/>--profile · --region · --output"]
+    P1 --> P2["2. 환경 변수<br/>AWS_ACCESS_KEY_ID · AWS_PROFILE 등"]
+    P2 --> P3["3. 역할 맡기 (assume role)"]
+    P3 --> P4["4. 웹 ID로 역할 맡기"]
+    P4 --> P5["5. IAM Identity Center<br/>aws configure sso / aws sso login"]
+    P5 --> P6["6. credentials 파일<br/>~/.aws/credentials"]
+    P6 --> P7["7. 사용자 지정 프로세스<br/>credential_process"]
+    P7 --> P8["8. config 파일<br/>~/.aws/config"]
+    P8 --> P9["9. 컨테이너 자격 증명<br/>ECS 태스크 역할"]
+    P9 --> P10["10. EC2 인스턴스 프로파일<br/>메타데이터 서비스"]
+    P10 --> E["찾은 자격 증명으로 SigV4 서명<br/>→ 서비스 API 호출"]
+```
+
+## 한눈에 보기
+
+- CLI = 셸에서 AWS 서비스 **공개 API**를 부르는 오픈 소스 도구. 현재 주 버전은 **v2**.
+- 모든 요청은 **암호학적으로 서명**돼야 하고, CLI·SDK가 대신 서명한다(SigV4).
+- `aws configure` → `~/.aws/credentials`(키)와 `~/.aws/config`(리전·출력)에 기록.
+- 프로필 고르기: `--profile 이름` 또는 환경 변수 `AWS_PROFILE`. 지정이 없으면 `default`.
+- 우선순위: **명령줄 → 환경 변수 → … → credentials 파일 → … → config 파일 → 컨테이너 → EC2 인스턴스 프로파일**.
+- **CloudShell**: 콘솔 자격 증명으로 미리 인증된 브라우저 셸. 리전마다 1GB 영구 저장소.
+
+## 설명
+
+### CLI와 SDK는 무엇을 하나
+AWS CLI는 bash·zsh·PowerShell 같은 셸에서 명령으로 AWS를 다루는 오픈 소스 도구다. 서비스의 공개 API를 직접 부르는 저수준 명령에, 일부 서비스는 `aws s3` 같은 고수준 명령을 더 얹었다. AWS는 콘솔의 IaaS 관리 기능이 API와 CLI에서도 제공되며, 새 기능은 출시 때나 출시 후 180일 안에 들어온다고 밝힌다. SDK는 같은 일을 프로그래밍 언어 안에서 한다. CLI 밑에는 Python SDK(Boto3)와 같은 저수준 라이브러리 botocore가 깔려 있다.
+
+### 요청에 서명한다 (SigV4)
+AWS는 들어오는 모든 요청에 암호학적 서명을 요구한다. CLI와 SDK는 사용자가 준 액세스 키로 이 서명을 대신 만든다. 비밀 키를 그대로 보내지 않는다. 요청을 정규화하고, 자격 증명으로 서명을 계산해 `Authorization` 헤더에 넣는다. AWS가 같은 계산을 다시 해서 맞으면 처리한다. 서명에 날짜·시각이 들어가므로 PC 시계가 크게 틀리면 요청이 거부된다.
+
+### aws configure와 두 파일
+`aws configure`는 네 가지를 묻는다. 액세스 키 ID, 비밀 액세스 키, 기본 리전, 기본 출력 형식이다. 결과는 두 파일에 나뉘어 저장된다. 리눅스·macOS는 `~/.aws/`, 윈도우는 `C:\Users\사용자\.aws\` 아래다.
+
+| 파일 | 주로 담는 것 | 프로필 섹션 이름 |
+|---|---|---|
+| `credentials` | 액세스 키 ID·비밀 키 | `[default]`, `[dev]` |
+| `config` | 리전·출력 형식·SSO 설정 | `[default]`, `[profile dev]` |
+
+같은 프로필의 자격 증명이 두 파일에 다 있으면 `credentials` 쪽이 이긴다. 두 파일 모두 **평문**이다. `aws configure list`는 지금 잡힌 값과 그 출처(환경 변수인지 파일인지)를 보여 주고, `aws configure list-profiles`는 프로필 이름을 나열한다.
+
+### 프로필로 계정·권한 바꾸기
+프로필은 자격 증명·리전·출력 형식 묶음에 붙인 이름이다. 명령마다 `--profile dev`를 붙이거나, 셸에서 `AWS_PROFILE=dev`를 설정해 기본값을 바꾼다. 둘 다 있으면 `--profile`이 이긴다. 프로필에 `role_arn`을 적으면 CLI가 STS `AssumeRole`을 불러 임시 자격 증명을 받고, `~/.aws/cli/cache`에 두었다가 만료되면 자동으로 갱신한다.
+
+### 장기 키 없이 쓰는 방법
+AWS는 CLI에도 장기 키보다 임시 자격 증명을 권한다. CLI v2(2.32.0 이상)의 `aws login`은 콘솔 로그인으로 단기 자격 증명을 받고, 최대 12시간 동안 자동으로 갱신한다. 조직에서는 `aws configure sso`와 `aws sso login`으로 IAM Identity Center를 쓴다. EC2 안에서는 아무것도 설정하지 않아도 우선순위 맨 끝의 인스턴스 프로파일이 잡힌다.
+
+### CloudShell
+CloudShell은 콘솔에서 바로 여는 브라우저 셸이다. 콘솔에 로그인한 자격 증명이 새 셸에 그대로 들어와서 따로 설정할 필요가 없다. CLI v2가 미리 깔려 있고 Bash·PowerShell·Z shell을 고를 수 있다. 홈 디렉터리에 리전마다 최대 1GB 영구 저장소가 무료로 붙는다. 서비스 자체는 추가 요금이 없고, 셸에서 만든 리소스와 데이터 전송 요금만 낸다.
+
+<Box kind="analogy">
+CLI는 은행 창구 직원에게 보내는 서명된 전표 대행인이다. 대행인은 지갑(환경 변수), 서랍(credentials 파일), 회사 출입증(인스턴스 프로파일) 순으로 신분증을 찾아, 처음 찾은 것으로 전표에 서명한다.
+이 비유가 틀리는 지점: 실제 CLI는 신분증 원본(비밀 키)을 창구에 내밀지 않는다. 서명만 보내고, 창구(AWS)가 같은 계산을 해서 맞는지 확인한다.
+</Box>
+
+<Box kind="under">
+**자격 증명 체인은 "첫 번째 성공"을 고르는 선형 탐색이다.** 위 다이어그램처럼 정해진 순서로 공급자(provider)를 하나씩 물어보고, 값을 주는 첫 공급자에서 멈춘다. 그래서 오래전에 `export`해 둔 `AWS_ACCESS_KEY_ID` 하나가 `--profile` 없이 실행한 모든 명령의 신원을 조용히 바꿔 버린다. `aws configure list`의 TYPE 열(`env`, `shared-credentials-file`, `config-file`)이 어느 공급자에서 멈췄는지 알려 준다.
+
+**SigV4 서명 키는 범위가 좁다.** 비밀 키에서 여러 단계 계산(각 단계 결과가 다음 단계 입력)을 거쳐 서명 키를 유도한다. 결과 키는 특정 날짜, 한 리전, 한 서비스에만 맞는다. 그래서 서명하려면 목적지 리전을 알아야 한다. 요청 일부의 해시가 서명에 들어가 전송 중 변조가 드러나고, 대부분의 요청은 타임스탬프로부터 5분 안에 도착해야 해서 재전송도 막는다.
+</Box>
+
+<Box kind="misconception">
+"`--profile`을 안 붙이면 무조건 default 프로필이 쓰인다"는 오해. 환경 변수(`AWS_ACCESS_KEY_ID`나 `AWS_PROFILE`)가 있으면 그게 먼저다. 여러 계정을 오가다 엉뚱한 계정에 리소스를 만드는 흔한 원인이다. 실행 전에 `aws sts get-caller-identity`로 지금 신원을 확인하는 습관을 들이자.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**SAA-C03 범위표에서 AWS CLI는 범위 안(Management and Governance)이지만, CloudShell과 "AWS Tools and SDKs"는 범위 밖(둘 다 Developer Tools 분류)이다.** CloudShell 세부 사항을 외우기보다 "CLI가 어떤 자격 증명을 쓰나"를 묻는 시나리오에 대비한다.
+
+**"EC2에서 CLI를 쓰려면 aws configure로 키를 넣어야 한다"는 함정이다.** 인스턴스 프로파일(역할)이 체인 마지막에서 자동으로 잡힌다. 키를 넣으면 오히려 그 키가 역할보다 먼저 쓰인다.
+
+**같은 키가 credentials와 config 양쪽에 있을 때** credentials 파일이 이긴다. 환경 변수는 둘 다보다 먼저다.
+</Box>
+
+## 직접 해보기
+
+계정 없이 Docker로 CLI v2를 돌려 볼 수 있다. 아래 출력은 2026-12-31에 실제로 실행한 결과다(Git Bash에서는 `MSYS_NO_PATHCONV=1`을 앞에 붙였다).
+
+```bash
+docker run --rm amazon/aws-cli --version
+# aws-cli/2.44.11 Python/3.14.11 Linux/6.18.58.1-microsoft-standard-WSL2 docker/x86_64.amzn.2023
+```
+
+아무 설정이 없을 때 `configure list`는 모든 값이 비어 있다.
+
+```bash
+docker run --rm amazon/aws-cli configure list
+# NAME       : VALUE                    : TYPE             : LOCATION
+# profile    : <not set>                : None             : None
+# access_key : <not set>                : None             : None
+# secret_key : <not set>                : None             : None
+# region     : <not set>                : None             : None
+```
+
+환경 변수를 주면 TYPE이 `env`로 바뀐다. 키 값은 AWS 문서의 가짜 예시 키다.
+
+```bash
+docker run --rm -e AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE \
+    -e AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY \
+    -e AWS_REGION=ap-northeast-2 amazon/aws-cli configure list
+# NAME       : VALUE                    : TYPE             : LOCATION
+# profile    : <not set>                : None             : None
+# access_key : ****************MPLE     : env              :
+# secret_key : ****************EKEY     : env              :
+# region     : ap-northeast-2           : env              : ['AWS_REGION', 'AWS_DEFAULT_REGION']
+```
+
+두 파일의 섹션 이름 차이와 `--profile`·`AWS_PROFILE`을 한 컨테이너 안에서 확인한다.
+
+```bash
+docker run --rm --entrypoint sh amazon/aws-cli -c '
+  aws configure set aws_access_key_id AKIAIOSFODNN7EXAMPLE --profile dev
+  aws configure set aws_secret_access_key wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY --profile dev
+  aws configure set region ap-northeast-2 --profile dev
+  cat ~/.aws/credentials; cat ~/.aws/config
+  aws configure list --profile dev
+  AWS_PROFILE=dev aws configure get region'
+# [dev]
+# aws_access_key_id = AKIAIOSFODNN7EXAMPLE
+# aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+# [profile dev]
+# region = ap-northeast-2
+# NAME       : VALUE                    : TYPE             : LOCATION
+# profile    : dev                      : manual           : --profile
+# access_key : ****************MPLE     : shared-credentials-file :
+# secret_key : ****************EKEY     : shared-credentials-file :
+# region     : ap-northeast-2           : config-file      : ~/.aws/config
+# ap-northeast-2
+```
+
+자격 증명이 하나도 없으면 체인 끝까지 찾고 실패한다.
+
+```bash
+docker run --rm amazon/aws-cli sts get-caller-identity
+# aws: [ERROR]: An error occurred (NoCredentials): Unable to locate credentials. You can configure credentials by running "aws login".
+```
+
+계정이 있다면 아래처럼 쓴다. 옵션은 `docker run --rm amazon/aws-cli <명령> help`로 확인했다.
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+aws configure                      # 키 ID, 비밀 키, 리전, 출력 형식을 차례로 묻는다
+aws login                          # 콘솔 로그인으로 단기 자격 증명 받기
+aws sts get-caller-identity --profile dev
+aws s3 ls --profile dev
+```

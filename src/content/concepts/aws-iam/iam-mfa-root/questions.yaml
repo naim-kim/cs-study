@@ -1,0 +1,78 @@
+questions:
+  - id: r-mfa-types
+    type: short
+    stem: AWS가 지원하는 MFA 유형 세 가지를 쓰세요.
+    answer: ["패스키·보안 키, 가상 인증 앱, 하드웨어 TOTP 토큰", "패스키, 보안 키, 가상 인증 앱, 하드웨어 TOTP 토큰", "보안 키, 가상 인증 앱, 하드웨어 TOTP 토큰", "패스키, 가상 인증 앱, 하드웨어 TOTP 토큰"]
+    explanation: 패스키·보안 키(FIDO), 가상 인증 앱(TOTP), 하드웨어 TOTP 토큰이다. SMS MFA는 새로 켤 수 없다.
+  - id: r-max-mfa
+    type: short
+    stem: 루트 사용자 한 명이 등록할 수 있는 MFA 장치는 최대 몇 개인가?
+    answer: ["8", 8개, 여덟 개]
+    explanation: 루트와 IAM 사용자 모두 종류를 섞어 최대 8개까지 등록할 수 있고, 로그인에는 하나만 있으면 된다.
+  - id: r-policy-scope
+    type: short
+    stem: 계정 비밀번호 정책은 어떤 신원의 비밀번호에 적용되나?
+    answer: [IAM 사용자, IAM users]
+    explanation: IAM 사용자 비밀번호에만 적용된다. 루트 비밀번호와 액세스 키에는 적용되지 않는다.
+  - id: r-root-keys
+    type: short
+    stem: 루트 사용자에 대해 "만들지 말라"고 AWS가 권하는 자격 증명은?
+    answer: [액세스 키, 루트 액세스 키, access keys]
+    explanation: 루트는 결제를 포함한 모든 권한을 가지므로 루트 액세스 키는 만들지 않는다. 프로그래밍 접근은 aws login 같은 임시 자격 증명 방식을 쓴다.
+  - id: r-grace-period
+    type: short
+    stem: 루트에 MFA가 없을 때 첫 로그인 시도 후 등록 유예 기간은?
+    answer: [14일, "14"]
+    explanation: 모든 계정 유형의 루트에 MFA가 필수이며 14일 유예 뒤에는 등록해야 콘솔에 들어갈 수 있다.
+  - id: r-totp-basis
+    type: short
+    stem: TOTP는 HOTP의 이벤트 카운터 대신 무엇을 움직이는 값으로 쓰나?
+    answer: [시간, 현재 시각, time]
+    explanation: TOTP는 기준 시각부터 흐른 시간을 30초(기본) 간격으로 나눈 값을 카운터로 쓴다.
+    goals: [jcg]
+  - id: q-root-protect
+    type: multi
+    stem: 새 AWS 계정을 만든 직후 루트 사용자를 보호하는 조치로 알맞은 것 두 가지는?
+    choices:
+      - 루트 사용자에 패스키나 보안 키 같은 MFA를 등록한다
+      - 일상 작업용 관리자 신원을 만들고 루트는 루트 전용 작업에만 쓴다
+      - 루트 액세스 키를 만들어 팀 위키에 암호화해 보관한다
+      - 계정 비밀번호 정책을 엄격하게 바꿔 루트 비밀번호 만료를 강제한다
+      - 팀원 모두가 루트 비밀번호를 공유해 비상시에 대비한다
+    answer: [0, 1]
+    explanation: MFA 등록과 관리자 신원 분리가 AWS 권고다. 루트 액세스 키는 만들지 않아야 하고, 비밀번호 정책은 루트에 적용되지 않는다. 루트 자격 증명은 꼭 필요한 사람에게만 둔다.
+    difficulty: 1
+  - id: q-root-only
+    type: mcq
+    stem: 모든 작업을 허용하는 정책이 붙은 IAM 사용자로는 할 수 없고, 루트 사용자로 로그인해야만 할 수 있는 작업은?
+    choices:
+      - S3 버킷에 MFA 삭제(MFA delete)를 설정한다
+      - 새 IAM 그룹을 만든다
+      - EC2 인스턴스를 종료한다
+      - CloudTrail 추적을 만든다
+    answer: 0
+    explanation: S3 MFA 삭제 설정은 루트 전용 작업이다. 그룹 생성·인스턴스 종료·추적 생성은 권한만 있으면 IAM 신원으로 할 수 있다.
+    difficulty: 2
+  - id: q-phishing
+    type: mcq
+    stem: "요구 사항: 관리자가 가짜 로그인 페이지에 속아도 두 번째 인증 요소가 털리지 않게 하고 싶다. 어떤 MFA를 골라야 하나?"
+    choices:
+      - FIDO 보안 키 또는 패스키
+      - 가상 인증 앱(TOTP)
+      - 하드웨어 TOTP 토큰
+      - SMS 문자 코드
+    answer: 0
+    explanation: FIDO 인증기는 공개 키 암호라 피싱에 강하다. TOTP 코드는 사람이 가짜 페이지에 입력하면 공격자가 바로 쓸 수 있어 피싱 저항이 아니다. SMS MFA는 AWS가 새로 켜는 것을 지원하지 않는다.
+    difficulty: 2
+  - id: q-mfa-factor
+    type: mcq
+    stem: 다음 중 다중 요소 인증(MFA)에 해당하는 조합은?
+    choices:
+      - 비밀번호 + 휴대폰 인증 앱의 일회용 코드
+      - 비밀번호 + 긴 패스프레이즈(passphrase)
+      - 비밀번호 + 두 번째 비밀번호
+      - PIN + 비밀번호
+    answer: 0
+    explanation: 비밀번호(지식)와 인증 앱 코드(소유)는 서로 다른 종류의 요소다. NIST SP 800-63B는 비밀번호·패스프레이즈·PIN을 모두 "아는 것"으로 분류하므로, 나머지는 지식 요소만 두 번 쓴 것이라 요소 종류가 하나뿐이다.
+    goals: [jcg]
+    difficulty: 1
