@@ -1,0 +1,32 @@
+cards:
+  - id: of-vs-in
+    front: 공동 책임 모델에서 security OF the cloud와 IN the cloud는 각각 누구 책임인가?
+    back: OF(클라우드 자체)는 AWS, IN(클라우드 안에 올린 것)은 고객.
+  - id: aws-scope
+    front: AWS가 관리하는 계층은 어디부터 어디까지인가?
+    back: 호스트 OS와 가상화 계층부터 아래로, 하드웨어·네트워크·시설과 데이터 센터 물리 보안까지.
+  - id: ec2-customer
+    front: EC2에서 고객이 책임지는 네 가지는?
+    back: VPC·보안 그룹으로 네트워크 접근 통제, 인스턴스 접속 자격 증명, 게스트 OS와 소프트웨어 업데이트·패치, 인스턴스에 붙인 IAM 역할과 권한.
+  - id: guest-os
+    type: cloze
+    front: EC2 인스턴스의 {{c1::게스트 OS}} 패치는 고객 책임이고, 호스트 OS와 가상화 계층은 AWS 책임이다.
+  - id: abstracted
+    front: S3·DynamoDB 같은 추상화 서비스에서 AWS가 운영하는 것과 고객이 맡는 것은?
+    back: AWS는 인프라 계층·OS·플랫폼을 운영한다. 고객은 데이터, 암호화 옵션, 자산 분류, IAM 권한을 맡는다.
+  - id: always-customer
+    front: 어떤 AWS 서비스를 쓰든 고객 책임으로 남는 두 가지는?
+    back: 데이터(암호화 포함)와 IAM 권한.
+    why: 관리형 서비스로 갈수록 OS·플랫폼은 AWS로 넘어가지만, 데이터와 접근 권한은 고객만 결정할 수 있다.
+  - id: rds-customer
+    front: RDS에서도 고객이 설정해야 하는 보안 항목 예시는?
+    back: IAM으로 관리 권한 부여, 보안 그룹으로 접속 허용 대상 지정, SSL/TLS 연결, 저장 암호화, DB 엔진 사용자 관리.
+  - id: inherited
+    front: 상속 통제(inherited control)의 예는?
+    back: 물리·환경 통제. 고객이 AWS로부터 그대로 물려받는다.
+  - id: shared-control
+    front: 공유 통제(shared control)의 예 세 가지는?
+    back: 패치 관리, 구성 관리, 인식·교육. AWS와 고객이 각자의 층에서 수행한다.
+  - id: customer-specific
+    front: 고객 전용 통제(customer-specific control)의 예는?
+    back: 특정 보안 환경 안으로 데이터를 라우팅하는 영역 보안(zone security).

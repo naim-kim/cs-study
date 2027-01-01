@@ -1,0 +1,138 @@
+---
+id: aws-global-infrastructure
+title: { ko: "AWS 글로벌 인프라(리전·AZ·엣지 로케이션)", en: "AWS global infrastructure (Regions, AZs, edge locations)" }
+goals: [saa]
+module: aws-foundations
+order: 1
+kind: concept
+summary: AWS는 리전(Region) 안에 서로 떨어진 가용 영역(AZ)을 3개 이상 두고, 엣지 로케이션(POP)으로 사용자 가까이에서 콘텐츠를 낸다. 리전은 규정 준수, 지연 시간, 서비스 제공 여부, 가격을 보고 고른다.
+prerequisites: []
+related: [shared-responsibility-model]
+terms:
+  - { ko: 리전, en: Region, def: "AWS가 여러 가용 영역을 묶어 운영하는 세계의 물리적 위치. us-east-1, ap-northeast-2처럼 코드로 부른다." }
+  - { ko: 가용 영역, en: Availability Zone (AZ), def: "전원·네트워크·연결이 이중화된 데이터 센터 하나 이상으로 이루어진, 리전 안의 격리된 위치." }
+  - { ko: AZ ID, en: AZ ID, def: "모든 AWS 계정에서 같은 물리 위치를 가리키는 AZ 식별자. 예: euw1-az1. 계정마다 다를 수 있는 AZ 이름(us-east-1a)과 구분한다." }
+  - { ko: 엣지 로케이션, en: edge location (POP), def: "CloudFront 같은 서비스가 사용자 가까이에서 캐시된 콘텐츠를 내주는 접속 지점(point of presence)." }
+  - { ko: 리전 옵트인, en: Region opt-in, def: "2019-03-20 이후 생긴 리전은 계정에서 먼저 활성화해야 쓸 수 있는 설정." }
+  - { ko: 로컬 영역, en: Local Zone, def: "리전을 확장해 컴퓨팅·스토리지 등 일부 서비스를 최종 사용자 가까이에 두는 위치. 부모 리전과 같은 API를 쓴다." }
+sources:
+  - { title: "AWS Regions and Availability Zones — AWS Regions", url: "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html", accessed: 2026-12-31 }
+  - { title: "AWS Regions and Availability Zones — AWS Availability Zones", url: "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-availability-zones.html", accessed: 2026-12-31 }
+  - { title: "AWS Global Infrastructure — Regions and Availability Zones", url: "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/", accessed: 2026-12-31 }
+  - { title: "Overview of Amazon Web Services — Global infrastructure", url: "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html", accessed: 2026-12-31 }
+  - { title: "Amazon CloudFront Developer Guide — How CloudFront delivers content", url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — COST07-BP02 Choose Regions based on cost", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp02.html", accessed: 2026-12-31 }
+  - { title: "AWS Cloud Financial Management Blog — Cost Considerations for Global Deployments", url: "https://aws.amazon.com/blogs/aws-cloud-financial-management/cost-considerations-for-global-deployments/", accessed: 2026-12-31 }
+  - { title: "AWS Regions and Availability Zones — AZ IDs", url: "https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html", accessed: 2026-12-31 }
+  - { title: "AWS Architecture Blog — What to Consider when Selecting a Region for your Workloads", url: "https://aws.amazon.com/blogs/architecture/what-to-consider-when-selecting-a-region-for-your-workloads/", accessed: 2026-12-31 }
+  - { title: "AWS Services by Region — AWS Services in Region Launch", url: "https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/", accessed: 2026-12-31 }
+  - { title: "AWS CLI Command Reference — ec2 describe-availability-zones", url: "https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-availability-zones.html", accessed: 2026-12-31 }
+  - { title: "SAA-C03 exam guide — Domain 1 (Task 1.1)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+  - { title: "SAA-C03 exam guide — Domain 2 (Task 2.2)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>리전은 "어느 나라·도시에 둘까", AZ는 "그 리전 안에서 몇 군데로 나눠 둘까", 엣지 로케이션은 "사용자 바로 앞에서 무엇을 캐시할까"를 정하는 단위다.</Summary>
+
+```mermaid
+flowchart TB
+  user["사용자(viewer)"] -->|"DNS가 지연 시간 기준으로 가까운 곳 선택"| pop["엣지 로케이션(POP)<br/>CloudFront 캐시"]
+  pop -->|"캐시에 없으면"| rec["리전 엣지 캐시<br/>(regional edge cache)"]
+  rec -->|"그래도 없으면"| region
+  subgraph region["리전(Region) 예: ap-northeast-2"]
+    direction LR
+    az1["AZ a<br/>데이터 센터 1개 이상"]
+    az2["AZ b<br/>데이터 센터 1개 이상"]
+    az3["AZ c<br/>데이터 센터 1개 이상"]
+    az4["AZ d<br/>데이터 센터 1개 이상"]
+    az1 <-->|"저지연 전용 광케이블<br/>AZ 간 트래픽 암호화"| az2
+    az2 <--> az3
+    az3 <--> az4
+  end
+```
+
+## 한눈에 보기
+
+| 단위 | 무엇인가 | 설계에서 쓰는 이유 |
+|---|---|---|
+| 리전(Region) | 여러 AZ를 가진 세계의 물리적 위치 | 데이터 위치·법규, 사용자와의 거리, 가격 |
+| 가용 영역(AZ) | 리전 안의 격리된 데이터 센터 묶음. 리전마다 최소 3개 | 한 곳이 멈춰도 서비스가 계속 돌게 하는 고가용성 |
+| 엣지 로케이션(POP) | 사용자 가까이 있는 CloudFront 접속 지점 | 정적·인기 콘텐츠를 짧은 지연으로 전달 |
+| 로컬 영역(Local Zone) | 리전을 확장해 사용자 가까이 둔 위치 | 한 자릿수 밀리초 지연이 필요한 작업 |
+
+## 설명
+
+### 리전(Region)
+
+리전은 AWS가 데이터 센터를 모아 운영하는 지리적 위치다. `us-east-1`, `ap-northeast-2`(서울)처럼 코드로 부른다. 리소스는 고른 리전에 만들어지므로, 리전 선택은 "데이터가 실제로 어느 나라에 있는가"를 정하는 결정이기도 하다. 문서는 리전의 지리 정보를 규제·규정 준수 요구를 맞추는 데 쓰라고 안내한다.
+
+### 옵트인 리전
+
+2019년 3월 20일 이전에 생긴 리전은 기본으로 켜져 있어 바로 쓸 수 있다. 그 뒤에 생긴 리전은 계정에서 먼저 활성화(opt-in)해야 접근된다. 또 일반 AWS 계정으로는 GovCloud(US)나 중국 리전에 들어갈 수 없다. 각각 별도 계정 유형이 필요하다.
+
+### 가용 영역(AZ)
+
+AZ는 전원·네트워크·연결이 이중화된 데이터 센터 하나 이상으로 이루어진다. AZ마다 전원·냉각·물리 보안이 따로 있고, 서로 수 킬로미터 이상 떨어져 있으면서도 모두 100 km 안에 있다. AZ끼리는 저지연 전용 광케이블로 이어져 있어 동기 복제가 가능할 만큼 빠르고, AZ 간 트래픽은 모두 암호화된다. 그래서 여러 AZ에 나눠 배포하는 것이 고가용성 설계의 기본이 된다.
+
+리전마다 AZ는 3개 이상이고, 서울(`ap-northeast-2`)처럼 4개인 리전도 있다. 다만 계정에 보이는 AZ 수는 다를 수 있다. AWS는 더 넓히기 어려워진 AZ를 새 계정의 목록에서 뺄 수 있고, 실제로 `us-west-1`은 새 계정에 AZ가 2개만 보인다.
+
+### AZ 이름과 AZ ID
+
+`us-east-2a` 같은 AZ 이름은 리전 코드 뒤에 글자를 붙인 것이다. 2025년 11월 전에 만든 계정은 `us-east-1` 같은 가장 오래된 리전 몇 곳에서 AZ 이름이 계정마다 다른 물리 위치에 매핑될 수 있다. 그 밖의 리전(서울 포함)과 2025년 11월부터 만든 계정은 모든 계정이 같은 매핑을 쓴다. 계정 사이에서 같은 물리 AZ를 가리키려면 모든 계정에서 같은 `use1-az1` 형식의 AZ ID를 쓴다.
+
+### 엣지 로케이션(POP)과 리전 엣지 캐시
+
+CloudFront 요청은 DNS가 지연 시간 기준으로 가장 잘 응답할 POP로 보낸다. POP에 객체가 없으면 보통 더 큰 캐시를 가진 리전 엣지 캐시를 거쳐 오리진(예: S3 버킷)까지 간다. 엣지는 리전과 별개인 "사용자 쪽" 계층이라고 생각하면 된다.
+
+### 리전을 고르는 네 가지 기준
+
+1. **규정 준수(compliance)**: 데이터가 특정 국가에 있어야 한다는 법이 있으면 그 나라의 리전만 후보가 된다. 다른 기준보다 먼저 본다.
+2. **지연 시간(latency)**: 사용자 대부분과 가까운 리전을 고르면 네트워크 지연이 줄어든다.
+3. **서비스·기능 제공 여부**: 필요한 서비스가 그 리전에 있어야 한다. 핵심 서비스는 모든 리전 출시에 포함되지만, 그 밖의 여러 서비스는 보통 출시 후 12개월 안에 들어온다. 새 서비스·기능은 큰 리전에 먼저 나오는 경우가 많다.
+4. **가격(pricing)**: 땅값·전기료·세금이 달라 리전마다 가격이 다르다. 리전 간 데이터 전송 비용도 함께 따진다.
+
+<Box kind="analogy">
+리전은 "도시", AZ는 그 도시 안에서 서로 다른 동네에 있는 "물류 창고들", 엣지 로케이션은 사람들 집 근처의 "편의점"이다. 창고 하나에 불이 나도 같은 도시의 다른 창고가 물건을 보낸다. 자주 찾는 물건은 편의점에 미리 갖다 둔다.
+
+이 비유가 틀리는 지점: 편의점은 재고를 미리 채워 두지만, CloudFront POP는 첫 요청이 왔을 때 오리진에서 가져와 캐시한다. 처음 요청한 사용자는 오리진까지 다녀오는 시간을 그대로 겪는다.
+</Box>
+
+<Box kind="under">
+**왜 AZ는 "가깝지만 너무 가깝지 않게" 있을까?** 동기 복제(synchronous replication)는 쓰기 한 번마다 다른 복사본의 응답을 기다린다. 그래서 복사본 사이의 왕복 시간이 모든 쓰기 지연에 그대로 더해진다. AWS는 AZ를 100 km 안에 두고 전용 광케이블로 이어 이 왕복을 동기 복제가 가능한 수준으로 짧게 유지한다. 동시에 수 킬로미터 이상 떨어뜨리고 전원·냉각을 분리해, 한 사건이 두 AZ를 함께 멈추는 일(상관 장애)을 줄인다. 이것이 분산 시스템의 장애 도메인(fault domain) 분리다.
+
+**엣지는 DNS 단계에서 고른다.** CloudFront 요청은 DNS가 지연 시간 기준으로 가장 잘 응답할 POP로 보낸다. 즉 "어느 POP로 갈까"는 연결을 맺기 전, 이름 풀이(name resolution) 단계에서 정해진다.
+</Box>
+
+<Box kind="misconception">
+"AZ 이름 `us-east-1a`는 모든 계정에서 같은 건물이다" — 아니다. `us-east-1`처럼 가장 오래된 리전에서 2025년 11월 전에 만든 계정은 계정별로 매핑이 다를 수 있다. 여러 계정이 같은 물리 AZ를 맞춰야 하면 AZ ID를 비교한다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**"여러 리전"처럼 보이지만 답은 "여러 AZ"인 경우가 많다.** Task 1.1과 2.2가 글로벌 인프라(AZ, 리전)를 직접 언급한다. 문제에 "데이터 센터 하나가 멈춰도 계속 동작"이라고만 나오면 같은 리전 안에서 여러 AZ에 나눠 두는 설계가 먼저 떠올라야 한다. 다중 리전은 "리전 전체 장애", "다른 대륙 사용자", "데이터를 다른 나라에 복사" 같은 단서가 있을 때 고른다.
+
+**규정 준수가 다른 조건을 이긴다.** "데이터가 국내를 벗어나면 안 된다"는 조건이 있으면, 더 싸거나 더 빠른 해외 리전은 정답이 될 수 없다. 규정 준수로 후보 리전을 먼저 거르고, 남은 리전끼리 서비스 제공 여부·지연 시간·가격을 비교한다.
+
+**엣지 로케이션은 리전이 아니다.** "전 세계 사용자에게 정적 파일을 빠르게"는 리전을 늘리는 것이 아니라 CloudFront(엣지)로 푼다.
+</Box>
+
+## 직접 해보기
+
+리전의 AZ 이름과 AZ ID를 함께 보는 명령이다. 플래그는 AWS 문서의 예시와 CLI 레퍼런스(`describe-availability-zones`)를 기준으로 했다.
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+aws ec2 describe-availability-zones \
+  --filters Name=zone-type,Values=availability-zone \
+  --region ap-northeast-2 \
+  --query "AvailabilityZones[].{ZoneName:ZoneName,ZoneId:ZoneId}"
+```
+
+기대 결과: `ZoneName`(예: `ap-northeast-2a`)과 `ZoneId`(예: `apne2-az1`) 쌍이 AZ 개수만큼(서울은 4개) 나온다. 서울 리전은 균일 매핑이라 이름과 ID의 짝이 모든 계정에서 같다. `us-east-1` 같은 가장 오래된 리전에서는 2025년 11월 전에 만든 계정끼리 짝이 다를 수 있다.

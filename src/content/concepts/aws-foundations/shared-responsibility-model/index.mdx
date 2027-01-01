@@ -1,0 +1,114 @@
+---
+id: shared-responsibility-model
+title: { ko: 공동 책임 모델, en: Shared responsibility model }
+goals: [saa]
+module: aws-foundations
+order: 2
+kind: concept
+summary: 보안 책임을 AWS와 고객이 나눈다. AWS는 클라우드 자체의 보안(security OF the cloud), 고객은 클라우드 안에 올린 것의 보안(security IN the cloud)을 맡는다. 경계선은 쓰는 서비스에 따라 움직인다.
+prerequisites: [aws-global-infrastructure]
+related: [iam-users-groups, iam-policy]
+terms:
+  - { ko: 클라우드의 보안, en: security OF the cloud, def: "AWS가 책임지는 영역. 모든 AWS 서비스를 돌리는 하드웨어·소프트웨어·네트워크·시설, 호스트 OS와 가상화 계층까지." }
+  - { ko: 클라우드 안의 보안, en: security IN the cloud, def: "고객이 책임지는 영역. 게스트 OS 패치, 애플리케이션, 방화벽(보안 그룹) 설정, 데이터와 암호화, IAM 권한 등. 범위는 쓰는 서비스에 따라 다르다." }
+  - { ko: 게스트 OS, en: guest operating system, def: "EC2 인스턴스 안에서 고객이 돌리는 운영 체제. 업데이트와 보안 패치는 고객 책임이다." }
+  - { ko: 상속 통제, en: inherited controls, def: "고객이 AWS로부터 그대로 물려받는 통제. 예: 물리·환경 통제." }
+  - { ko: 공유 통제, en: shared controls, def: "AWS와 고객이 각자의 층에서 함께 수행하는 통제. 예: 패치 관리, 구성 관리, 인식 교육." }
+  - { ko: 고객 전용 통제, en: customer-specific controls, def: "배포한 애플리케이션에 따라 오직 고객만 책임지는 통제. 예: 특정 보안 환경 안으로 데이터를 라우팅하는 영역 보안." }
+sources:
+  - { title: "AWS — Shared Responsibility Model", url: "https://aws.amazon.com/compliance/shared-responsibility-model/", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Security in Amazon EC2", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security.html", accessed: 2026-12-31 }
+  - { title: "Amazon RDS User Guide — Security in Amazon RDS", url: "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.html", accessed: 2026-12-31 }
+  - { title: "AWS Lambda Developer Guide — Security in AWS Lambda", url: "https://docs.aws.amazon.com/lambda/latest/dg/lambda-security.html", accessed: 2026-12-31 }
+  - { title: "SAA-C03 exam guide — Domain 1 (Task 1.1)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>AWS는 데이터 센터부터 가상화 계층까지를 지키고, 고객은 그 위에 올린 OS·앱·데이터·권한을 지킨다. 관리형 서비스일수록 AWS 쪽 몫이 커진다.</Summary>
+
+```mermaid
+flowchart TB
+  subgraph cust["고객: 클라우드 안의 보안 (IN)"]
+    direction TB
+    c1["데이터 · 암호화 설정 · 자산 분류"]
+    c2["IAM 권한 (누가 무엇을)"]
+    c3["애플리케이션 · 설치한 소프트웨어"]
+    c4["네트워크 접근 통제 (보안 그룹)"]
+    c5["게스트 OS 패치<br/>(EC2처럼 인프라형 서비스일 때)"]
+  end
+  subgraph aws["AWS: 클라우드의 보안 (OF)"]
+    direction TB
+    a1["호스트 OS · 가상화 계층"]
+    a2["하드웨어 · 네트워크 · 시설"]
+    a3["데이터 센터 물리 보안"]
+  end
+  cust --- aws
+```
+
+## 한눈에 보기
+
+- **AWS 책임(OF)**: 모든 서비스를 돌리는 인프라. 하드웨어·소프트웨어·네트워크·시설, 호스트 OS와 가상화 계층, 데이터 센터 물리 보안.
+- **고객 책임(IN)**: 쓰는 서비스, IT 환경과의 연동 방식, 적용 법규에 따라 달라진다.
+- **EC2**: 고객 몫이 가장 크다. 게스트 OS 패치, 설치한 소프트웨어, 보안 그룹, 인스턴스에 붙인 IAM 역할까지.
+- **S3·DynamoDB 같은 추상화 서비스**: AWS가 인프라·OS·플랫폼을 운영한다. 고객은 데이터, 암호화 옵션, 자산 분류, IAM 권한을 맡는다.
+- **어떤 서비스든 고객 몫으로 남는 것**: 데이터와 IAM 권한.
+
+## 설명
+
+### 경계선은 "가상화 계층"
+
+AWS는 호스트 운영 체제와 가상화 계층부터 아래로 데이터 센터의 물리 보안까지를 관리한다. 고객이 띄운 가상 머신 안쪽, 즉 게스트 OS부터는 고객의 영역이다. 같은 서버 위에 있더라도 하이퍼바이저 아래는 AWS, 위는 고객이라고 보면 된다.
+
+### EC2: 인프라형(IaaS) 서비스
+
+EC2 문서는 고객의 책임을 네 가지로 든다. VPC와 보안 그룹으로 인스턴스의 네트워크 접근을 통제하는 일, 인스턴스 접속 자격 증명을 관리하는 일, 게스트 OS와 그 위 소프트웨어의 업데이트·보안 패치, 인스턴스에 붙인 IAM 역할과 그 권한 설정이다. 서버를 통째로 빌린 만큼 그 안의 관리도 고객이 한다.
+
+### RDS: 관리형 데이터베이스
+
+RDS에서도 고객은 할 일이 있다. 누가 DB 인스턴스를 만들고 바꿀지 IAM으로 정하고, 보안 그룹으로 어떤 IP·인스턴스가 접속할지 정한다. SSL/TLS 연결과 저장 데이터 암호화를 켜는 것, DB 엔진의 사용자 계정을 관리하는 것도 고객 몫이다. 반면 백업 생성이나 읽기 전용 복제본으로의 복제처럼 RDS가 관리하는 프로세스에는 고객이 보안 접근을 따로 설정하지 않는다.
+
+### S3·DynamoDB: 추상화 서비스
+
+S3나 DynamoDB에서는 AWS가 인프라 계층·운영 체제·플랫폼을 운영한다. 고객은 엔드포인트를 호출해 데이터를 넣고 꺼낼 뿐, OS를 패치할 일이 없다. 대신 데이터 관리, 암호화 옵션 선택, 자산 분류, IAM 권한은 여전히 고객 책임이다.
+
+### 고객 몫의 크기를 정하는 것
+
+RDS와 Lambda의 보안 문서는 고객 몫을 같은 문장으로 설명한다. 클라우드 안의 보안 범위는 쓰는 서비스가 정하고, 여기에 데이터의 민감도, 회사의 요구 사항, 적용되는 법과 규정이 더해진다는 것이다. EC2 문서는 같은 자리에 위의 네 가지 책임을 구체적으로 적는다. 공동 책임 모델 페이지도 고객 책임이 선택한 서비스, IT 환경과의 연동 방식, 법규에 따라 달라진다고 설명한다. 그래서 "이 일은 누구 책임인가"를 물을 때는 먼저 "어떤 서비스를 쓰는가"를 확인해야 한다.
+
+### 세 종류의 통제
+
+- **상속 통제**: 물리·환경 통제처럼 고객이 AWS로부터 그대로 물려받는다.
+- **공유 통제**: 같은 이름의 일을 각자의 층에서 한다. AWS는 자기 인프라를 패치하고 고객은 게스트 OS와 앱을 패치한다. 구성 관리, 직원 교육도 마찬가지다.
+- **고객 전용 통제**: 특정 보안 환경 안으로 데이터를 보내는 영역 보안처럼, 배포한 애플리케이션에 따라 고객만 책임진다.
+
+<Box kind="analogy">
+아파트 임대와 비슷하다. 건물주(AWS)는 건물 골조, 공용 전기·수도, 출입 경비를 책임진다. 세입자(고객)는 자기 집 현관 잠금, 집 안 물건, 누구에게 열쇠를 줄지를 책임진다. 가구까지 다 갖춘 서비스드 레지던스(S3 같은 관리형 서비스)라면 건물주가 더 많이 챙겨 주지만, 열쇠를 누구에게 줄지는 여전히 세입자가 정한다.
+
+이 비유가 틀리는 지점: 아파트는 건물주와 세입자가 한 건물을 나누지만, AWS에서는 경계선이 서비스마다 다르다. 같은 회사라도 EC2를 쓰는 팀과 S3만 쓰는 팀이 지는 책임 범위가 다르다.
+</Box>
+
+<Box kind="under">
+**하이퍼바이저가 경계선이 되는 이유.** 가상화에서는 물리 서버 위에 호스트 OS와 하이퍼바이저(가상화 계층)가 돌고, 그 위에 가상 머신(EC2 인스턴스)이 올라간다. AWS는 호스트 OS와 가상화 계층까지를 운영한다. 가상 머신 안의 게스트 OS에 접속하는 자격 증명(키 페어 등)은 고객이 관리하고, 그 안에 무엇을 설치할지도 고객이 정한다. 관리 수단을 쥔 쪽이 패치와 설정도 맡는 구조다.
+
+관리형 서비스로 가면 고객은 OS가 아니라 서비스 엔드포인트(API)를 호출해 데이터를 넣고 꺼낸다. 그래서 OS·플랫폼 운영이 AWS 쪽으로 넘어가고, 고객 쪽에는 데이터·암호화 옵션·IAM 권한이 남는다. 책임 경계는 결국 "어느 계층의 API를 고객에게 보여 주는가"로 정해진다.
+</Box>
+
+<Box kind="misconception">
+"AWS를 쓰면 보안은 AWS가 다 해 준다" — 아니다. 어떤 서비스를 쓰든 데이터를 어떻게 다룰지, 암호화를 켤지, 누구에게 IAM 권한을 줄지는 고객이 정한다. 공개로 열어 둔 버킷이나 너무 넓은 IAM 권한은 AWS가 아니라 고객의 책임이다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**"관리형이니 AWS 책임"처럼 보이지만 데이터·권한은 고객 책임.** Task 1.1이 공동 책임 모델을 지식 항목으로 직접 든다. S3나 RDS 문제에서도 "암호화를 켠다", "IAM 정책을 좁힌다", "보안 그룹을 설정한다"는 고객이 할 일이다.
+
+**EC2 게스트 OS 패치는 고객, 호스트·하이퍼바이저 패치는 AWS.** 보기에 "AWS가 EC2 인스턴스의 OS를 패치한다"가 있으면 틀린 보기다. 반대로 "고객이 데이터 센터의 물리 접근을 통제한다"도 틀린 보기다.
+
+**패치 관리는 공유 통제.** "패치는 누구 책임?"에는 한쪽만 고르는 답보다 "각자의 층에서"가 맞는 경우가 많다.
+</Box>
