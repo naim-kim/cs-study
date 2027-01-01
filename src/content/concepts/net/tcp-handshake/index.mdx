@@ -1,0 +1,198 @@
+---
+id: tcp-handshake
+title: { ko: TCP 3-way·4-way 핸드셰이크, en: TCP three-way and four-way handshakes }
+goals: [jcg, interview, saa]
+module: net
+order: 50
+kind: concept
+summary: TCP는 SYN → SYN+ACK → ACK 세 번으로 양쪽의 초기 순서 번호를 맞춰 연결을 열고, 방향마다 FIN과 ACK를 주고받아(보통 4번) 닫는다. 먼저 닫은 쪽은 TIME-WAIT에서 2×MSL 동안 기다린다.
+prerequisites: []
+related: [request-journey, well-known-ports, dns, security-groups]
+terms:
+  - { ko: 순서 번호, en: sequence number, def: "TCP가 보내는 바이트마다 붙이는 32비트 번호. SYN과 FIN도 번호를 하나씩 차지한다." }
+  - { ko: 초기 순서 번호, en: initial sequence number (ISN), def: "연결을 열 때 각 쪽이 고르는 첫 순서 번호. 예측하기 어렵게 생성해야 한다." }
+  - { ko: 확인 응답 번호, en: acknowledgment number, def: "다음에 받기를 기대하는 순서 번호. 그 앞의 바이트를 모두 받았다는 뜻이 된다." }
+  - { ko: 3-way 핸드셰이크, en: three-way handshake (3WHS), def: "SYN, SYN+ACK, ACK 세 세그먼트로 양쪽의 ISN을 교환하고 확인하는 연결 수립 절차." }
+  - { ko: TIME-WAIT, en: TIME-WAIT, def: "연결을 먼저 닫은 쪽이 마지막 ACK를 보낸 뒤 2×MSL 동안 머무르는 상태." }
+  - { ko: 최대 세그먼트 수명, en: Maximum Segment Lifetime (MSL), def: "세그먼트가 네트워크에 살아 있을 수 있는 최대 시간. RFC 9293은 2분으로 잡는다." }
+  - { ko: 전송 제어 블록, en: Transmission Control Block (TCB), def: "연결 하나의 상태를 담는 기록. 양 끝 IP·포트, 송수신 버퍼와 재전송 큐를 가리키는 포인터, 순서 번호 변수가 들어 있다." }
+  - { ko: 반쪽 닫힘, en: half-closed connection, def: "한 방향만 닫히고 반대 방향으로는 계속 데이터를 보낼 수 있는 연결 상태." }
+sources:
+  - { title: "RFC 9293 — Transmission Control Protocol, Section 3.5 (Establishing a Connection)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5", accessed: 2026-12-31 }
+  - { title: "RFC 9293 — Transmission Control Protocol, Section 3.4.1 (Initial Sequence Number Selection)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4.1", accessed: 2026-12-31 }
+  - { title: "RFC 9293 — Transmission Control Protocol, Section 3.6 (Closing a Connection) and 3.6.1 (Half-Closed, TIME-WAIT)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6", accessed: 2026-12-31 }
+  - { title: "RFC 9293 — Transmission Control Protocol, Section 3.3 (TCB and State Machine Overview)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.3.2", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 5.2.3 Connection Establishment and Termination", url: "https://book.systemsapproach.org/e2e/tcp.html#connection-establishment-and-termination", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 1.4 Software (socket API: bind, listen, accept, connect)", url: "https://book.systemsapproach.org/foundation/software.html", accessed: 2026-12-31 }
+  - { title: "High Performance Browser Networking — Ch. 2 Building Blocks of TCP (three-way handshake)", url: "https://hpbn.co/building-blocks-of-tcp/#three-way-handshake", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Control subnet traffic with network ACLs (stateless vs stateful)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Custom network ACLs (ephemeral ports)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html#nacl-ephemeral-ports", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Security group basics (stateful)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html#security-group-basics", accessed: 2026-12-31 }
+  - { title: "tcpdump(1) manual page — TCP flags in output", url: "https://www.tcpdump.org/manpages/tcpdump.1.html", accessed: 2026-12-31 }
+  - { title: "AWS Certified Solutions Architect – Associate (SAA-C03) exam guide — Domain 1", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+import Stepper from '@/islands/Stepper.tsx'
+
+<Summary>연결을 열 때는 "내 번호는 x" / "x 받았고 내 번호는 y" / "y 받았어" 세 번, 닫을 때는 방향마다 "보낼 거 끝" / "알았어"를 주고받는다.</Summary>
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트
+    participant S as 서버
+    Note over S: LISTEN (passive open)
+    C->>S: SYN seq=100
+    Note over C: SYN-SENT
+    Note over S: SYN-RECEIVED
+    S-->>C: SYN+ACK seq=300 ack=101
+    Note over C: ESTABLISHED
+    C->>S: ACK seq=101 ack=301
+    Note over S: ESTABLISHED
+    C->>S: 데이터 ... 
+    C->>S: FIN (클라이언트가 먼저 close)
+    Note over C: FIN-WAIT-1
+    S-->>C: ACK
+    Note over C: FIN-WAIT-2
+    Note over S: CLOSE-WAIT
+    S-->>C: FIN (서버 앱도 close)
+    Note over S: LAST-ACK
+    C->>S: ACK
+    Note over C: TIME-WAIT 2×MSL 후 CLOSED
+    Note over S: CLOSED
+```
+
+<Stepper client:visible label="3-way 열기와 4-way 닫기"
+  nodes={[{ id: 'c', label: '클라이언트' }, { id: 's', label: '서버' }]}
+  steps={[
+    { active: ['s'], title: '0. 서버가 기다린다', msg: 'socket → bind → listen → accept', text: '서버 앱이 수동 열기(passive open)를 하면 서버 쪽 TCP는 LISTEN 상태가 된다. 아직 아무 패킷도 오가지 않았다.' },
+    { active: ['c'], title: '1. SYN', msg: 'SYN seq=100', text: '클라이언트 앱이 connect()를 부르면(능동 열기) TCP가 초기 순서 번호 100을 담은 SYN을 보내고 SYN-SENT가 된다.' },
+    { active: ['s'], title: '2. SYN+ACK', msg: 'SYN+ACK seq=300 ack=101', text: '서버는 SYN-RECEIVED가 되며, "100번 받았으니 다음엔 101을 기대한다"(ack=101)와 자기 번호 300을 한 세그먼트로 보낸다. SYN이 번호 하나를 차지해서 101이다.' },
+    { active: ['c'], title: '3. ACK', msg: 'ACK seq=101 ack=301', text: '클라이언트는 ESTABLISHED가 되고 서버 번호를 확인한다. 서버도 이 ACK를 받으면 ESTABLISHED. ACK만 있는 세그먼트는 번호를 차지하지 않아서 다음 데이터도 seq=101로 시작한다.' },
+    { active: ['c'], title: '4. FIN', msg: 'FIN seq=101', text: '클라이언트 앱이 close()하면 "더 보낼 데이터가 없다"는 FIN을 보내고 FIN-WAIT-1이 된다. TCP 규격의 CLOSE는 보내는 방향만 닫으므로 받는 방향은 아직 열려 있다.' },
+    { active: ['s'], title: '5. ACK', msg: 'ACK ack=102', text: '서버는 FIN을 확인하고 CLOSE-WAIT로 간다. 서버 앱이 아직 close하지 않았으므로 자기 FIN은 보내지 않는다. 클라이언트는 FIN-WAIT-2가 된다.' },
+    { active: ['s'], title: '6. FIN', msg: 'FIN seq=301', text: '서버 앱이 close()하면 서버도 FIN을 보내고 LAST-ACK에서 마지막 확인을 기다린다.' },
+    { active: ['c'], title: '7. ACK → TIME-WAIT', msg: 'ACK ack=302', text: '클라이언트가 확인을 보내면 서버는 CLOSED. 먼저 닫은 클라이언트는 TIME-WAIT에서 2×MSL 동안 기다렸다가 CLOSED가 된다.' },
+  ]} />
+
+## 한눈에 보기
+
+| 단계 | 세그먼트 | 보내는 쪽 상태 변화 |
+| --- | --- | --- |
+| 열기 1 | SYN seq=x | 클라이언트 CLOSED → SYN-SENT |
+| 열기 2 | SYN+ACK seq=y, ack=x+1 | 서버 LISTEN → SYN-RECEIVED |
+| 열기 3 | ACK ack=y+1 | 클라이언트 → ESTABLISHED |
+| 닫기 1–2 | FIN → ACK | 먼저 닫는 쪽 FIN-WAIT-1 → FIN-WAIT-2 |
+| 닫기 3–4 | FIN → ACK | 상대 CLOSE-WAIT → LAST-ACK → CLOSED |
+| 끝 | (대기) | 먼저 닫은 쪽 TIME-WAIT 2×MSL → CLOSED |
+
+- 연결 수립은 비대칭(한쪽은 수동, 한쪽은 능동 열기)이고, 해제는 대칭(양쪽이 각자 닫음)이다.
+- SYN과 FIN은 순서 번호를 1씩 차지하고, 순수 ACK는 차지하지 않는다.
+
+## 설명
+
+### 무엇을 맞추는가: 초기 순서 번호
+
+TCP는 보내는 바이트마다 순서 번호를 붙인다. 연결을 열려면 양쪽이 서로의 **초기 순서 번호**(ISN)를 알아야 한다. RFC 9293은 이를 네 단계로 쓴다. A가 자기 번호를 보내고, B가 그것을 확인하고, B가 자기 번호를 보내고, A가 그것을 확인한다. 가운데 두 단계를 한 세그먼트(SYN+ACK)로 합치기 때문에 "세 번"이 된다.
+
+### 확인 번호가 +1인 이유
+
+ACK 필드는 "다음에 받기를 기대하는 번호"다. 그래서 그 앞의 모든 바이트를 받았다는 뜻이 된다. SYN은 실제 데이터는 아니지만 번호 하나를 차지한다. 그래서 seq=100인 SYN에 대한 답은 ack=101이다. FIN도 똑같이 번호 하나를 차지한다.
+
+### 왜 2번이 아니라 3번인가
+
+순서 번호는 네트워크 전체가 공유하는 시계에 묶여 있지 않다. 그래서 첫 SYN을 받은 쪽은 그것이 지금 보낸 것인지, 예전 연결에서 늦게 도착한 중복 SYN인지 알 수 없다. 받은 쪽은 보낸 쪽에게 "이 SYN 맞아?"를 확인받아야 한다. RFC 9293은 3-way 핸드셰이크의 주된 이유를 **오래된 중복 연결 요청이 혼란을 일으키지 않게 하는 것**이라고 적는다. 두 번으로 끝내면 서버의 ISN을 클라이언트가 받았다는 확인이 없다. 각 쪽이 자기 번호를 보내고 확인받아야 한다는 조건을 채우지 못한다.
+
+### ISN은 왜 0이 아닌가
+
+모든 연결이 0에서 시작하면, 같은 포트 쌍을 다시 쓰는 새 연결에 예전 연결의 늦은 세그먼트가 섞일 수 있다. RFC 9293은 ISN을 시계 기반 값에 양 끝 주소·포트와 비밀 키를 넣은 해시를 더해 만들라고 권한다(SHOULD). 공격자가 ISN을 맞히지 못하게 하려는 보안상의 이유도 있다.
+
+### 세 번째 ACK가 사라지면
+
+클라이언트는 SYN+ACK를 받는 순간 이미 ESTABLISHED라서 데이터를 보내기 시작한다. 이후 데이터 세그먼트에도 올바른 ACK 번호가 실려 있어서, 서버는 첫 데이터 세그먼트를 받을 때 ESTABLISHED로 넘어간다. 그래서 클라이언트는 ACK 직후 바로 데이터를 보낼 수 있다. 다만 서버는 ACK를 받은 뒤에야 데이터를 보낼 수 있고, 새 연결은 데이터 전에 왕복 한 번(1 RTT)을 쓴다. 연결 재사용이 중요한 이유다. SYN에 데이터를 실어 이 지연을 없애려는 TCP Fast Open 같은 확장도 있다.
+
+### 닫기는 왜 보통 4번인가
+
+TCP에서 CLOSE는 "나는 더 보낼 게 없다"는 뜻이고, 한 방향만 닫는다. FIN을 받은 쪽 TCP는 바로 ACK하지만, **자기 앱이 close할 때까지는 자기 FIN을 보내지 않는다**. 그래서 ACK와 FIN이 따로 나가 보통 네 세그먼트가 된다. 그 사이 FIN을 받은 쪽은 남은 데이터를 계속 보낼 수 있다(반쪽 닫힘, half-closed). 양쪽이 동시에 close하면 FIN끼리 엇갈리고 둘 다 CLOSING을 거쳐 TIME-WAIT로 간다.
+
+### TIME-WAIT과 2×MSL
+
+먼저 닫은 쪽은 마지막 ACK를 보낸 뒤 TIME-WAIT에서 **2×MSL** 동안 머물러야 한다(MUST). RFC 9293은 MSL을 2분으로 잡으며, 이는 공학적 선택이라 바뀔 수 있다고 적는다. 기다리는 이유는 둘이다. 첫째, 마지막 ACK가 사라졌다면 상대가 FIN을 다시 보낼 것이고 그때 다시 답해야 한다. 둘째, 같은 포트 쌍으로 곧바로 새 연결이 열리면 예전 연결의 늦은 세그먼트가 새 연결을 방해할 수 있다.
+
+<Box kind="analogy">
+무전기 교신. "여기는 A, 내 채널 번호 100" → "B다, 100 확인, 내 번호 300" → "300 확인". 끊을 때는 "A는 할 말 끝" → "확인" → (B가 남은 말을 마친 뒤) "B도 끝" → "확인". A는 그 뒤에도 잠깐 채널을 듣고 있다가 끈다(TIME-WAIT).
+
+이 비유가 틀리는 지점: 무전은 사람이 듣고 판단하지만, TCP는 커널이 상태 기계와 타이머로 처리한다. 그리고 ISN은 "채널 번호"처럼 고정된 값이 아니라 연결마다 새로 예측하기 어렵게 뽑는다.
+</Box>
+
+<Box kind="under">
+**커널 안의 상태 기계와 소켓.** RFC 9293은 연결마다 **TCB**(Transmission Control Block)라는 기록을 둔다고 설명한다. 그 안에 양 끝 IP·포트, 송수신 버퍼와 재전송 큐를 가리키는 포인터, 순서 번호 변수가 들어 있다. CLOSED는 TCB가 없는 "가상의" 상태다. 상태 전이는 세 종류의 사건으로 일어난다. 앱 호출(OPEN, SEND, CLOSE 등), 도착한 세그먼트의 플래그(SYN, ACK, RST, FIN), 그리고 타이머 만료다.
+
+```mermaid
+stateDiagram-v2
+    [*] --> LISTEN: 서버 listen()
+    [*] --> SYN_SENT: 클라이언트 connect(), SYN 보냄
+    LISTEN --> SYN_RECEIVED: SYN 받음, SYN+ACK 보냄
+    SYN_SENT --> ESTABLISHED: SYN+ACK 받음, ACK 보냄
+    SYN_RECEIVED --> ESTABLISHED: ACK 받음
+    ESTABLISHED --> FIN_WAIT_1: close(), FIN 보냄
+    FIN_WAIT_1 --> FIN_WAIT_2: ACK 받음
+    FIN_WAIT_2 --> TIME_WAIT: FIN 받음, ACK 보냄
+    TIME_WAIT --> [*]: 2×MSL 타이머
+    ESTABLISHED --> CLOSE_WAIT: FIN 받음, ACK 보냄
+    CLOSE_WAIT --> LAST_ACK: close(), FIN 보냄
+    LAST_ACK --> [*]: ACK 받음
+```
+
+거의 모든 시스템은 프로토콜을 운영체제 안에 구현하고, 앱은 소켓 API로 이를 쓴다. 서버는 `bind()`로 IP·포트를 묶고, `listen()`으로 대기 중인 연결을 몇 개까지 둘지 정하고, `accept()`로 수동 열기를 한다. `accept()`는 연결이 성립할 때까지 막혀 있다가 그 연결 전용 **새 소켓**을 돌려준다. 원래 소켓은 다음 `accept()`를 위해 남는다. 클라이언트의 `connect()`도 TCP 연결이 성립해야 돌아온다. 클라이언트 쪽 포트는 보통 OS가 비어 있는 번호를 골라 준다. 핸드셰이크 세그먼트를 만들고 상태를 바꾸는 일은 앱 코드가 아니라 이 OS의 TCP 구현이 한다.
+</Box>
+
+<Box kind="misconception">
+"TIME-WAIT은 서버에만 생긴다" — 틀리다. TIME-WAIT은 **먼저 닫은 쪽**에 생긴다. 아래 실습처럼 클라이언트가 먼저 FIN을 보내면 클라이언트가 TIME-WAIT에 남는다. 서버가 먼저 닫으면 서버에 쌓인다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="jcg">
+**순서와 이름을 정확히.** 연결 수립은 SYN → SYN+ACK → ACK, 해제는 FIN → ACK → FIN → ACK다. 해제 쪽 상태 이름도 짝지어 나온다. 먼저 닫는 쪽은 FIN-WAIT-1 → FIN-WAIT-2 → TIME-WAIT, 나중 닫는 쪽은 CLOSE-WAIT → LAST-ACK다. CLOSE-WAIT과 TIME-WAIT의 주인을 바꿔 내는 보기에 주의한다.
+</Box>
+
+<Box kind="trap" goal="interview">
+**"왜 3-way인가?"에 "신뢰성 때문"이라고만 답하면 부족하다.** 핵심은 두 가지다. (1) 양쪽 모두 자기 ISN을 보내고 확인받아야 해서 최소 세 세그먼트가 필요하다. (2) 오래된 중복 SYN을 걸러내야 한다. 꼬리 질문 대비: "닫기는 왜 4번?" → FIN을 받은 쪽은 앱이 close할 때까지 자기 FIN을 미루기 때문. "TIME-WAIT은 왜?" → 마지막 ACK 유실 대비와 늦은 세그먼트 차단, 2×MSL.
+</Box>
+
+<Box kind="trap" goal="saa">
+**핸드셰이크와 방화벽의 상태성.** 보안 그룹은 stateful이라 인바운드 443을 허용하면 SYN+ACK와 이후 응답은 아웃바운드 규칙과 상관없이 나간다. 네트워크 ACL은 stateless라서 응답이 돌아가는 방향을 따로 허용해야 한다. 클라이언트 쪽 포트는 OS가 고르는 임시 포트이므로 NACL 아웃바운드에서 그 범위를 열어야 핸드셰이크가 완성된다(Task 1.2: 포트·프로토콜·네트워크 트래픽 통제).
+</Box>
+
+## 직접 해보기
+
+도커 컨테이너에서 `tcpdump`로 HTTP(80) 요청 한 번의 패킷을 잡고, 끝난 뒤 `ss`로 TIME-WAIT을 확인했다.
+
+```bash
+docker run --rm --cap-add NET_ADMIN --cap-add NET_RAW alpine sh -c "apk add -q tcpdump curl iproute2 && (tcpdump -l -n -S -i eth0 'tcp port 80' > /tmp/d.txt 2>/dev/null &) ; sleep 2; curl -s -o /dev/null http://example.com/; sleep 1; ss -tan state time-wait; sleep 1; pkill tcpdump; sleep 1; cat /tmp/d.txt"
+```
+
+실제 출력(시각, win, 옵션 필드와 데이터 세그먼트의 ack 값은 줄였다. `-S`는 순서 번호를 절대값으로 보여 준다):
+
+```text
+Recv-Q Send-Q Local Address:Port   Peer Address:Port
+0      0         172.17.0.2:56010 104.20.23.154:80        ← 클라이언트가 TIME-WAIT
+C > S  Flags [S],  seq 2485412349                         ← SYN
+S > C  Flags [S.], seq 1332268017, ack 2485412350         ← SYN+ACK (ack = seq+1)
+C > S  Flags [.],  ack 1332268018                         ← ACK
+C > S  Flags [P.], seq 2485412350:2485412425, length 75: HTTP: GET / HTTP/1.1
+S > C  Flags [.],  ack 2485412425                         ← 요청 75바이트 확인
+S > C  Flags [P.], seq 1332268018:1332268951, length 933: HTTP: HTTP/1.1 200 OK
+C > S  Flags [.],  ack 1332268951                         ← 응답 933바이트 확인
+C > S  Flags [F.], seq 2485412425                         ← FIN (클라이언트가 먼저)
+S > C  Flags [.],  ack 2485412426                         ← ACK (FIN도 번호 1 차지)
+S > C  Flags [F.], seq 1332268951                         ← FIN
+C > S  Flags [.],  ack 1332268952                         ← ACK
+```
+
+`C`는 클라이언트(172.17.0.2), `S`는 서버(104.20.23.154:80)를 줄여 쓴 것이고, 화살표 주석은 설명용이다. tcpdump 매뉴얼 기준으로 `S`는 SYN, `.`은 ACK, `F`는 FIN, `P`는 PSH 플래그다. SYN에 대한 ack가 seq+1이고, 데이터 75바이트 뒤 FIN의 seq(2485412425)에 대한 ack가 또 +1(2485412426)인 것을 보면 SYN과 FIN이 번호를 하나씩 차지한다는 것을 확인할 수 있다. FIN 줄의 `F.`처럼 연결이 성립한 뒤의 세그먼트에는 ACK 플래그가 함께 켜져 있다. 닫기는 FIN·ACK·FIN·ACK 네 세그먼트였고, 먼저 FIN을 보낸 클라이언트 쪽 연결이 `ss`에서 TIME-WAIT으로 보인다.

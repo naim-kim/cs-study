@@ -1,0 +1,36 @@
+cards:
+  - id: four-steps-order
+    front: https://example.com 을 열 때 일어나는 네 단계를 순서대로 말하면?
+    back: DNS(이름 → IP) → TCP 3-way 핸드셰이크 → TLS 핸드셰이크 → HTTP 요청·응답
+    why: RFC 9110은 https 접근을 "호스트를 IP로 풀고, TCP 연결을 맺고, TLS로 보호한 뒤, HTTP 요청을 보낸다"로 설명한다.
+  - id: https-default-port
+    type: cloze
+    front: URL에 포트가 없으면 https는 TCP {{c1::443}}, http는 TCP {{c2::80}}을 쓴다.
+  - id: why-dns-first
+    front: TCP 연결보다 DNS가 먼저 와야 하는 이유는?
+    back: TCP 연결은 IP 주소와 포트로 맺는데, URL에는 이름만 있으므로 먼저 이름을 IP로 바꿔야 한다.
+  - id: tcp-rtt-cost
+    front: 새 TCP 연결이 애플리케이션 데이터 전에 치르는 비용은?
+    back: 3-way 핸드셰이크 때문에 왕복 한 번(1 RTT)의 지연.
+    why: 그래서 연결 재사용이 TCP 위 애플리케이션의 핵심 최적화다(HPBN).
+  - id: tls-cert-encrypted
+    front: TLS 1.3에서 서버 인증서(Certificate)는 평문으로 가나?
+    back: 아니다. ServerHello 다음 메시지들은 핸드셰이크 키로 암호화돼 간다.
+  - id: host-header
+    front: HTTP 요청에 Host 헤더(또는 :authority)가 꼭 필요한 이유는?
+    back: 한 서버가 여러 호스트 이름을 맡을 수 있어서, 어느 사이트의 자원인지 구분해야 하기 때문.
+  - id: route53-role
+    front: 도메인이 Route 53을 DNS 서비스로 쓰면 Route 53 네임서버의 역할은?
+    back: 그 도메인의 권한 네임서버(authoritative name server). 리졸버가 마지막에 물어 실제 값을 받는 곳.
+    goals: [saa]
+  - id: alb-tls-termination
+    front: ALB HTTPS 리스너에서 브라우저의 TLS 상대는 누구인가?
+    back: ALB. ALB가 서버 인증서로 프런트엔드 연결을 종료하고 복호화한 뒤 대상으로 보낸다.
+    goals: [saa]
+  - id: sg-new-inbound
+    front: 새로 만든 보안 그룹의 기본 인바운드 상태는?
+    back: 인바운드 규칙이 없다. 그래서 443 등 필요한 포트를 허용하기 전에는 인바운드 트래픽이 들어오지 못한다.
+    goals: [saa]
+  - id: connect-blocks
+    front: 소켓 API에서 클라이언트의 connect()는 언제 돌아오나?
+    back: TCP 연결이 성립(핸드셰이크 완료)한 뒤에. 핸드셰이크는 OS의 TCP 구현이 처리한다.

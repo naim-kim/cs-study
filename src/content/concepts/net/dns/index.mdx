@@ -1,0 +1,198 @@
+---
+id: dns
+title: { ko: DNS 동작 원리, en: How DNS works }
+goals: [saa, jcg, interview]
+module: net
+order: 49
+kind: concept
+summary: 도메인 이름을 IP 주소로 바꾸는 분산 조회 시스템. 재귀 리졸버가 루트 → TLD → 권한 네임서버 순으로 위임을 따라가 답을 얻고, 그 답을 TTL 동안 캐시한다. UDP와 TCP 53번 포트를 모두 쓴다.
+prerequisites: []
+related: [request-journey, well-known-ports, tcp-handshake]
+terms:
+  - { ko: 스텁 리졸버, en: stub resolver, def: "혼자서는 이름 해석을 끝까지 하지 못하고 재귀 리졸버에게 맡기는 클라이언트 쪽 리졸버." }
+  - { ko: 재귀 리졸버, en: recursive resolver, def: "재귀 모드로 동작하는 리졸버. 클라이언트 대신 여러 네임서버에 물어 최종 답이나 오류만 돌려주고, 보통 답을 캐시한다. AWS 문서는 DNS resolver 또는 recursive name server라고 부른다." }
+  - { ko: 권한 네임서버, en: authoritative name server, def: "어떤 영역(zone)의 내용을 직접 알고 있어 다른 서버에 묻지 않고 답하는 서버. 응답 헤더에 AA 비트를 켠다." }
+  - { ko: 위임 응답, en: referral, def: "답을 모르는 서버가 '다음엔 이 서버에 물어라'라며 더 가까운 네임서버(NS 레코드)를 알려 주는 응답." }
+  - { ko: 최상위 도메인, en: top-level domain (TLD), def: "루트 바로 아래 영역. com, jp 같은 것." }
+  - { ko: 유효 시간, en: TTL (time to live), def: "레코드를 캐시에 둘 수 있는 시간(초). 32비트 정수이고 영역 관리자가 정한다. 0이면 캐시 금지." }
+  - { ko: 호스팅 영역, en: hosted zone, def: "Route 53에서 한 도메인과 그 하위 도메인의 레코드를 담는 컨테이너. 도메인과 같은 이름을 가진다." }
+sources:
+  - { title: "RFC 1034 — Domain Names: Concepts and Facilities, Section 4.3.1 (recursive vs non-recursive)", url: "https://www.rfc-editor.org/rfc/rfc1034.html#section-4.3.1", accessed: 2026-12-31 }
+  - { title: "RFC 1034 — Domain Names: Concepts and Facilities, Section 3.6 (resource records, TTL)", url: "https://www.rfc-editor.org/rfc/rfc1034.html#section-3.6", accessed: 2026-12-31 }
+  - { title: "RFC 1035 — Domain Names: Implementation and Specification, Section 4 (message format, UDP/TCP port 53)", url: "https://www.rfc-editor.org/rfc/rfc1035.html#section-4", accessed: 2026-12-31 }
+  - { title: "RFC 7766 — DNS Transport over TCP: Implementation Requirements, Sections 1, 4 and 5 (TC retry over TCP, EDNS0, TCP support required)", url: "https://www.rfc-editor.org/rfc/rfc7766.html#section-1", accessed: 2026-12-31 }
+  - { title: "RFC 6891 — Extension Mechanisms for DNS (EDNS(0)), Sections 6.2.3 and 6.2.4 (UDP payload size)", url: "https://www.rfc-editor.org/rfc/rfc6891.html#section-6.2.3", accessed: 2026-12-31 }
+  - { title: "RFC 9499 — DNS Terminology, Sections 2 (TLD), 4 (referrals) and 6 (resolvers, authoritative server)", url: "https://www.rfc-editor.org/rfc/rfc9499.html#section-6", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 9.3.1 Name Service (DNS)", url: "https://book.systemsapproach.org/applications/infrastructure.html#name-service-dns", accessed: 2026-12-31 }
+  - { title: "Amazon Route 53 Developer Guide — What is Amazon Route 53?", url: "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html", accessed: 2026-12-31 }
+  - { title: "Amazon Route 53 Developer Guide — How internet traffic is routed to your website or web application", url: "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html", accessed: 2026-12-31 }
+  - { title: "Amazon Route 53 Developer Guide — Concepts (DNS concepts, TTL)", url: "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/route-53-concepts.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Understanding Amazon DNS (Route 53 Resolver)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Security group basics (traffic not filtered)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html#security-group-basics", accessed: 2026-12-31 }
+  - { title: "AWS Certified Solutions Architect – Associate (SAA-C03) exam guide — Domain 2", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>재귀 리졸버가 루트부터 위임(referral)을 따라 내려가 권한 서버의 답을 받아 오고, 그 답을 TTL 동안 캐시해 다음 사람에게 바로 준다.</Summary>
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as 스텁 리졸버(내 PC)
+    participant R as 재귀 리졸버
+    participant Root as 루트 서버
+    participant TLD as com. 네임서버
+    participant A as example.com 권한 서버
+    S->>R: www.example.com A? (RD=1)
+    Note over R: 캐시에 있고 TTL이 남았으면 여기서 바로 답
+    R->>Root: www.example.com A?
+    Root-->>R: 위임 - com. 의 NS 목록
+    R->>TLD: www.example.com A?
+    TLD-->>R: 위임 - example.com 의 NS 목록
+    R->>A: www.example.com A?
+    A-->>R: 답 A 레코드 (AA=1, TTL 300)
+    Note over R: TTL 동안 캐시
+    R-->>S: 답 (RA=1)
+```
+
+## 한눈에 보기
+
+- **역할 셋:** 스텁 리졸버(묻는 쪽) → 재귀 리졸버(대신 찾아 주는 쪽) → 권한 네임서버(답을 가진 쪽).
+- **재귀(recursive) 응답**은 답이나 오류만 준다. **반복(iterative, 비재귀) 응답**은 답, 오류, 또는 위임을 준다.
+- **계층:** 루트 → TLD(com.) → 도메인의 권한 서버. 위쪽 서버는 답 대신 "다음에 물을 곳"을 알려 준다.
+- **캐시와 TTL:** 리졸버는 받은 레코드를 TTL 초 동안 기억한다. TTL 0은 캐시 금지.
+- **전송:** UDP 53과 TCP 53 둘 다. 큰 응답과 영역 전송에는 TCP를 쓴다.
+
+## 설명
+
+### 왜 분산 조회인가
+
+DNS 이름은 루트를 꼭대기로 한 트리다. 이 트리는 영역(zone)으로 나뉘고, 각 영역은 그 영역을 책임지는 네임서버에 저장된다. 한 영역은 장애에 대비해 둘 이상의 네임서버에 둔다. 그래서 DNS는 "도메인의 계층"이라기보다 "네임서버의 계층"으로 보는 편이 정확하다.
+
+### 세 가지 역할
+
+스텁 리졸버(stub resolver)는 혼자서 해석을 끝내지 못하고 재귀 리졸버에게 맡긴다. 재귀 리졸버(recursive resolver)는 클라이언트 대신 여러 서버에 묻고 최종 답을 돌려준다. AWS 문서는 이것을 DNS resolver라고 부르며, 보통 ISP나 회사 네트워크가 운영한다고 설명한다. 권한 네임서버(authoritative name server)는 자기 영역의 데이터를 직접 알기 때문에 다른 서버에 묻지 않고 답한다.
+
+### 재귀와 반복(iterative)
+
+RFC 1034는 서버의 응답 방식을 둘로 나눈다. **비재귀 모드**에서는 자기가 아는 것만으로 답한다. 그 결과는 답, 오류, 또는 더 가까운 서버로 가는 위임(referral) 중 하나다. 모든 네임서버는 이 모드를 지원해야 한다. **재귀 모드**에서는 서버가 리졸버처럼 대신 찾아 다니고, 답이나 오류만 돌려주며 위임은 절대 주지 않는다. 재귀 서비스는 선택 사항이다.
+
+이 합의에는 헤더 비트 두 개를 쓴다. 질의의 **RD**(recursion desired)는 "재귀로 해 달라"는 요청이고, 응답의 **RA**(recursion available)는 "재귀를 해 줄 수 있다"는 표시다. 응답에 RD와 RA가 모두 켜져 있으면 재귀로 처리된 것이다.
+
+### 루트 → TLD → 권한 서버
+
+캐시가 비어 있으면 재귀 리졸버는 루트 서버에 묻는다. 루트는 `com.`을 맡은 네임서버 목록(NS)을 위임으로 준다. com. 네임서버는 다시 `example.com`의 네임서버 목록을 준다. 마지막으로 권한 서버가 실제 A 레코드를 주고, 응답에 AA(authoritative answer) 비트를 켠다. 루트 서버의 주소는 DNS 바깥에서 미리 알려진 값으로 리졸버에 설정해 둔다(부트스트랩).
+
+### 캐시와 TTL
+
+모든 레코드에는 TTL이 붙어 있다. TTL은 초 단위 32비트 정수이고, 그 데이터가 나온 영역의 관리자가 정한다. 리졸버는 TTL이 끝날 때까지 레코드를 캐시에서 돌려줄 수 있다. TTL 0은 캐시하지 말라는 뜻이다. 레코드를 바꿀 계획이 있으면 미리 TTL을 줄여 두었다가 변경 뒤 다시 늘리는 방법을 RFC 1034가 직접 적어 둔다. 캐시는 리졸버 하나에서 끝나지 않는다. 위쪽 단계의 답(NS 목록)도 캐시돼 루트와 TLD 서버의 부하를 줄인다.
+
+### UDP와 TCP, 둘 다 53번
+
+RFC 1035는 TCP 53과 UDP 53 둘 다로 네임서버에 접근할 수 있다고 정한다. UDP 메시지는 원래 512바이트로 제한되고, 넘치면 잘린 채 TC(truncation) 비트가 켜진다. TC 비트를 받은 클라이언트는 TCP로 다시 묻는다. EDNS0를 서로 지원하면 클라이언트가 알린 버퍼 크기까지는 UDP로 잘림 없이 보낼 수 있다(아래 루트 서버 dig 출력의 `udp: 4096`은 그 서버가 EDNS0로 알린 UDP 크기다). 보통의 질의와 응답은 UDP로 오가지만, 영역 전체 전송(AXFR)은 언제나 TCP이고 512바이트를 넘는 메시지에도 TCP가 자주 쓰인다. RFC 7766은 TCP 지원을 DNS 구현의 **필수** 요소로 못 박았다.
+
+### Route 53은 어디에 해당하나
+
+Amazon Route 53은 고가용성 DNS 웹 서비스로, 도메인 등록·DNS 라우팅·상태 확인 세 기능을 한다. 도메인이 Route 53을 쓰면 Route 53 네임서버가 그 도메인의 **권한 네임서버**가 되고, 레코드는 도메인과 같은 이름의 **호스팅 영역**(hosted zone)에 담긴다. com. 네임서버는 위임 응답으로 Route 53 네임서버 네 개의 이름을 준다. 한편 VPC 안에는 재귀 리졸버인 **Route 53 Resolver**(문서에 따라 VPC Resolver, Amazon DNS server, AmazonProvidedDNS라고도 부른다)가 들어 있다. 주소는 VPC 기본 IPv4 CIDR에 2를 더한 값(예: 10.0.0.2)과 169.254.169.253이다. 레코드 유형(A, CNAME, 별칭 등)은 다음 페이지 `dns-record-types`에서 다룬다.
+
+<Box kind="analogy">
+도서관 안내 데스크. 이용자(스텁)는 사서(재귀 리졸버)에게 책 위치를 묻는다. 사서는 "그 분야는 3층에 물어보세요"(루트), "3층 북쪽 서가 담당에게"(TLD) 같은 안내를 따라가 마지막 담당자(권한 서버)에게 정확한 자리를 듣고 이용자에게 알려 준다. 자주 묻는 책은 메모(캐시)해 둔다.
+
+이 비유가 틀리는 지점: 사서의 메모에는 유효기간이 없지만, DNS 캐시는 TTL이 끝나면 버려야 한다.
+</Box>
+
+<Box kind="under">
+**DNS 메시지의 생김새(RFC 1035 Section 4.1).** 질의와 응답은 같은 형식을 쓴다. 맨 앞 헤더 12바이트 뒤에 네 구역이 온다.
+
+| 구역 | 들어 있는 것 |
+| --- | --- |
+| Header | ID(16비트), QR·Opcode·AA·TC·RD·RA·Z·RCODE 플래그, 각 구역의 개수 |
+| Question | 묻는 이름(QNAME), 유형(QTYPE), 클래스(QCLASS) |
+| Answer | 질문에 답하는 레코드 |
+| Authority | 권한 서버 쪽을 가리키는 레코드 (위임이면 여기에 NS) |
+| Additional | 답은 아니지만 관련된 레코드 (예: NS 서버의 주소) |
+
+ID는 질의를 만든 쪽이 정하고 응답에 그대로 복사된다. 그래서 UDP처럼 연결이 없는 전송에서도 리졸버가 어떤 응답이 어떤 질의의 것인지 짝지을 수 있다. 아래 `dig` 출력에서 위임 응답은 ANSWER가 0이고 AUTHORITY에 NS가, ADDITIONAL에 그 서버들의 주소가 들어 있다. 이 구조가 그대로 보인다.
+</Box>
+
+<Box kind="misconception">
+"루트 서버는 모든 도메인의 IP를 안다" — 틀리다. 루트 서버는 각 TLD를 맡은 네임서버가 어디인지를 알고, 위임으로 "다음에 물을 곳"을 알려 준다. www.example.com 의 실제 A 레코드는 example.com 의 권한 서버가 갖고 있다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**Route 53 = 권한 DNS, Route 53 Resolver = VPC의 재귀 리졸버.** 이름이 비슷해서 섞어 낸다. 공개 도메인의 레코드를 관리하는 것은 호스팅 영역(Route 53 네임서버)이고, VPC 안 인스턴스의 질의를 받는 것은 VPC CIDR+2의 Resolver다. 또 TTL은 비용과 변경 반영의 저울질이다. TTL이 길면 질의 수가 줄어 Route 53 요금이 줄지만, 레코드를 바꾼 뒤 옛 값이 더 오래 쓰인다. 보안 그룹은 Amazon DNS로 가는 트래픽을 걸러내지 않는다는 점도 기억할 것(Domain 2, Task 2.2: Route 53은 AWS 글로벌 인프라 지식 항목).
+</Box>
+
+<Box kind="trap" goal="jcg">
+**DNS는 UDP만 쓰지 않는다.** UDP 53과 TCP 53 모두 쓴다. 영역 전송(zone transfer)은 TCP로만 하고, UDP 응답이 크기 제한(EDNS0 없이 512바이트)을 넘어 잘리면 TCP로 다시 묻는다. "DNS = UDP 53"만 외우면 "TCP도 사용한다" 보기에서 틀린다. 재귀 질의와 반복 질의 구분도 자주 나온다. 반복 질의 응답에는 위임이 올 수 있고, 재귀 질의 응답에는 오지 않는다.
+</Box>
+
+<Box kind="trap" goal="interview">
+**"재귀와 반복의 차이는?"에 반대로 답하는 실수.** 재귀 리졸버가 루트·TLD·권한 서버에 보내는 질의는 **반복(비재귀)** 방식이다. 그래서 그 서버들이 위임을 돌려준다. 재귀는 스텁 → 재귀 리졸버 구간이다. 꼬리 질문도 대비할 것: "TTL 0이면?" → 캐시 금지. "응답이 커서 UDP로 안 맞으면?" → TC 비트가 켜지고 TCP로 다시 묻는다.
+</Box>
+
+## 직접 해보기
+
+도커 컨테이너에서 `dig`로 확인했다. 먼저 보통 질의다. 컨테이너에 설정된 재귀 리졸버에게 묻는다. 아래 출력들은 핵심 줄만 옮겼다.
+
+```bash
+docker run --rm alpine sh -c "apk add -q bind-tools && dig example.com A"
+```
+
+```text
+;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0
+;; ANSWER SECTION:
+example.com.		188	IN	A	104.20.23.154
+example.com.		188	IN	A	172.66.147.243
+;; SERVER: 192.168.65.7#53(192.168.65.7) (UDP)
+```
+
+`rd ra`가 둘 다 켜져 있으니 재귀로 처리됐다. 같은 질의를 몇 초 뒤 다시 하면 TTL 값(188)이 줄어든 채로 온다. 리졸버 캐시에서 나온 답이기 때문이다.
+
+루트 서버(a.root-servers.net, 198.41.0.4)에 재귀 없이 직접 물으면 위임이 온다.
+
+```bash
+docker run --rm alpine sh -c "apk add -q bind-tools && dig +norecurse @198.41.0.4 www.example.com A"
+```
+
+```text
+;; flags: qr; QUERY: 1, ANSWER: 0, AUTHORITY: 13, ADDITIONAL: 27
+; EDNS: version: 0, flags:; udp: 4096
+;; AUTHORITY SECTION:
+com.			172800	IN	NS	l.gtld-servers.net.
+com.			172800	IN	NS	j.gtld-servers.net.
+...
+;; ADDITIONAL SECTION:
+l.gtld-servers.net.	172800	IN	A	192.41.162.30
+...
+;; SERVER: 198.41.0.4#53(198.41.0.4) (UDP)
+```
+
+`ANSWER: 0`, `aa`도 `ra`도 없다. 루트는 답 대신 com. 네임서버 목록만 줬다. 전체 경로는 `+trace`로 따라갈 수 있다. 이 실행 환경의 기본 리졸버가 루트 목록을 주지 않아서 시작 서버를 루트로 지정했다.
+
+```bash
+docker run --rm alpine sh -c "apk add -q bind-tools && dig +trace +nodnssec @198.41.0.4 www.example.com A"
+```
+
+```text
+.			518400	IN	NS	a.root-servers.net.
+...
+com.			172800	IN	NS	a.gtld-servers.net.
+...
+;; Received 840 bytes from 170.247.170.2#53(b.root-servers.net) in 123 ms
+example.com.		172800	IN	NS	hera.ns.cloudflare.com.
+example.com.		172800	IN	NS	elliott.ns.cloudflare.com.
+;; Received 363 bytes from 192.42.93.30#53(g.gtld-servers.net) in 91 ms
+www.example.com.	300	IN	A	172.66.147.243
+www.example.com.	300	IN	A	104.20.23.154
+;; Received 76 bytes from 108.162.192.162#53(hera.ns.cloudflare.com) in 7 ms
+```
+
+루트 → com.(gtld-servers) → example.com 권한 서버 순서가 그대로 보인다. 같은 질의를 TCP로 보내면(`dig +tcp`) 출력 끝이 `(TCP)`로 바뀌고, 권한 서버의 응답에는 `flags: qr aa`가 찍힌다.

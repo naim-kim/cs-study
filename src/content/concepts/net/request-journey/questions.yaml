@@ -1,0 +1,78 @@
+questions:
+  - id: r-four-steps
+    type: short
+    stem: 주소창에 https://example.com 을 입력한 뒤 HTML을 받기까지 거치는 네 단계를 순서대로 쓰세요.
+    answer: [DNS → TCP → TLS → HTTP, DNS TCP TLS HTTP, DNS-TCP-TLS-HTTP]
+    explanation: 이름을 IP로 바꿔야(DNS) 연결을 열 수 있고(TCP), 연결이 있어야 그 위에 암호화 통로를 만들고(TLS), 통로가 생겨야 요청을 보낸다(HTTP). RFC 9110 Section 4.3.3이 이 순서를 적어 둔다.
+  - id: r-https-port
+    type: short
+    stem: https URL에 포트를 적지 않으면 어느 전송 프로토콜의 몇 번 포트로 연결하나?
+    answer: [TCP 443, TCP 443번, 443/TCP]
+    explanation: RFC 9110 Section 4.2.2 기준 https의 기본 포트는 TCP 443이다. http는 TCP 80이다.
+  - id: r-tcp-messages
+    type: short
+    stem: TCP 연결을 여는 세 메시지를 순서대로 쓰세요.
+    answer: [SYN → SYN+ACK → ACK, SYN SYN-ACK ACK, SYN SYN/ACK ACK]
+    explanation: 클라이언트가 SYN으로 자기 초기 순서 번호를 알리고, 서버가 SYN+ACK로 확인과 자기 번호를 보내고, 클라이언트가 ACK로 서버 번호를 확인한다.
+  - id: r-tls-first
+    type: short
+    stem: TLS 1.3 핸드셰이크에서 클라이언트가 가장 먼저 보내는 메시지 이름은?
+    answer: [ClientHello, Client Hello]
+    explanation: ClientHello에는 난수, 지원 버전, 암호 스위트, 키 교환 값(key_share) 등이 들어 있다. 서버는 ServerHello로 답한다.
+  - id: r-host-header
+    type: short
+    stem: HTTP/1.1 요청에서 어느 사이트를 원하는지 서버에 알리는 헤더는?
+    answer: [Host, Host 헤더]
+    explanation: RFC 9110 Section 7.2. 한 서버가 여러 이름을 서비스할 수 있어 Host가 필요하다. HTTP/2·3에서는 :authority 의사 헤더가 대신하기도 한다.
+  - id: r-alb-cert
+    type: short
+    stem: ALB에 HTTPS 리스너를 만들 때 반드시 배포해야 하는 것은?
+    answer: [서버 인증서, SSL 서버 인증서, 인증서, certificate]
+    explanation: ALB는 그 인증서로 프런트엔드 TLS 연결을 종료하고 요청을 복호화한 뒤 대상으로 보낸다. 보안 정책도 함께 지정한다.
+    goals: [saa]
+  - id: q-order-journey
+    type: order
+    stem: 처음 방문하는 https 사이트에서 일어나는 일을 순서대로 놓으세요.
+    choices:
+      - 리졸버에 DNS 질의를 보낸다
+      - TCP SYN을 서버의 443번 포트로 보낸다
+      - TCP ACK를 보내 연결이 성립한다
+      - TLS ClientHello를 보낸다
+      - 클라이언트가 TLS Finished를 보낸다
+      - HTTP GET 요청을 보낸다
+    explanation: IP가 있어야 TCP를 열고, TCP가 성립해야 TLS를 시작하고, 클라이언트 Finished 뒤에야 애플리케이션 데이터(HTTP)를 보낸다. TLS는 TCP 연결이 성립한 뒤에야 시작할 수 있다.
+  - id: q-sg-https
+    type: mcq
+    stem: "상황: 인터넷용 ALB 뒤에 웹 서버를 두었다. Route 53 레코드는 ALB를 가리키고 이름도 잘 풀리지만, 브라우저가 https 연결을 아예 맺지 못한다. ALB 보안 그룹은 새로 만든 그대로다. 가장 먼저 할 일은?"
+    choices:
+      - ALB 보안 그룹에 TCP 443 인바운드(0.0.0.0/0)를 추가한다
+      - ALB 보안 그룹에 응답용 아웃바운드 임시 포트(1024–65535)를 추가한다
+      - Route 53 레코드의 TTL을 0으로 바꾼다
+      - 웹 서버에 인증서를 설치한다
+    answer: 0
+    explanation: 새 보안 그룹에는 인바운드 규칙이 없어 443 연결이 들어오지 못한다. AWS는 인터넷용 ALB에 리스너 포트 인바운드를 0.0.0.0/0으로 허용하라고 권장한다. 보안 그룹은 stateful이라 응답용 아웃바운드는 필요 없고, 이름이 이미 풀리므로 DNS TTL은 원인이 아니다. HTTPS 리스너라면 인증서는 ALB에 둔다.
+    goals: [saa]
+    difficulty: 2
+  - id: q-tls-pass-through
+    type: mcq
+    stem: "요구 사항: 클라이언트와 EC2 대상 사이의 트래픽을 로드 밸런서가 복호화하지 않고 그대로 넘겨야 한다. 알맞은 구성은?"
+    choices:
+      - Network Load Balancer에 TCP 443 리스너
+      - Application Load Balancer에 HTTPS 443 리스너
+      - Application Load Balancer에 HTTP 80 리스너
+      - Route 53 별칭 레코드만 사용
+    answer: 0
+    explanation: ELB 문서는 대상까지 암호화된 채 보내려면 NLB(또는 Classic LB)의 TCP 443 리스너를 쓰라고 한다. ALB HTTPS 리스너는 인증서로 TLS를 종료하고 복호화한다. HTTP 80은 처음부터 암호화가 없다.
+    goals: [saa]
+    difficulty: 2
+  - id: q-multi-encrypted
+    type: multi
+    stem: "https://example.com 에 처음 접속할 때, 이 연결의 TLS로 암호화돼 전달되는 것을 모두 고르세요."
+    choices:
+      - HTTP 요청 줄과 Host 헤더
+      - TLS 1.3 서버 Certificate 메시지
+      - 연결 전에 UDP 53으로 리졸버에 보내는 DNS 질의
+      - TCP SYN 세그먼트
+    answer: [0, 1]
+    explanation: HTTP 메시지는 TLS 통로 안으로 가고, TLS 1.3에서 ServerHello 다음 메시지(인증서 포함)는 핸드셰이크 키로 보호된다. DNS 질의와 TCP 핸드셰이크는 TLS가 시작되기 전에 일어나므로 이 TLS 연결의 보호를 받지 않는다.
+    difficulty: 3

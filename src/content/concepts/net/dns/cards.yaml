@@ -1,0 +1,48 @@
+cards:
+  - id: what-recursive-resolver
+    front: 재귀 리졸버(recursive resolver)는 무엇을 하나?
+    back: 클라이언트 대신 루트·TLD·권한 네임서버에 차례로 물어 최종 답(또는 오류)만 돌려주고, 보통 그 답을 캐시한다.
+    why: 브라우저가 매번 루트까지 가지 않아도 되는 이유가 리졸버 캐시다.
+  - id: recursive-vs-iterative
+    front: 재귀 응답과 비재귀(반복) 응답의 차이는?
+    back: 재귀 응답은 답이나 오류만 주고 위임은 주지 않는다. 비재귀 응답은 답, 오류, 또는 더 가까운 서버로의 위임(referral)을 준다.
+  - id: rd-ra-bits
+    front: 응답이 재귀로 처리됐는지 헤더에서 어떻게 확인하나?
+    back: RD(recursion desired)와 RA(recursion available)가 둘 다 켜져 있으면 재귀로 처리된 것이다.
+  - id: resolution-order
+    type: cloze
+    front: 캐시가 비었을 때 재귀 리졸버는 {{c1::루트}} → {{c2::TLD}} → {{c3::권한}} 네임서버 순으로 묻는다.
+  - id: root-gives-referral
+    front: 루트 서버는 www.example.com 질의에 무엇을 돌려주나?
+    back: IP가 아니라 위임(referral). com. 을 맡은 네임서버 목록(NS)과 그 주소.
+  - id: aa-bit
+    front: 응답이 권한 서버에서 직접 온 것임을 나타내는 헤더 비트는?
+    back: AA(authoritative answer) 비트.
+  - id: ttl-meaning
+    type: cloze
+    front: TTL은 초 단위 {{c1::32}}비트 정수이고, 그 데이터가 나온 {{c2::영역 관리자}}가 정한다. TTL {{c3::0}}은 캐시 금지다.
+  - id: ttl-before-change
+    front: 레코드 IP를 곧 바꿀 예정이면 TTL을 어떻게 다루나?
+    back: 변경 전에 TTL을 미리 줄여 두고, 변경 후 다시 늘린다. 옛 값이 캐시에 오래 남는 것을 막기 위해서다.
+  - id: port-53
+    type: reverse
+    front: DNS 기본 포트와 전송 프로토콜
+    back: 53번, UDP와 TCP 둘 다
+  - id: udp-512-tc
+    front: UDP DNS 응답이 512바이트(EDNS0 없이)를 넘으면?
+    back: 잘린 채 TC 비트가 켜지고, 클라이언트는 TCP로 다시 묻는다.
+  - id: axfr-tcp
+    front: 영역 전송(AXFR)은 어떤 전송을 쓰나?
+    back: 언제나 TCP. UDP는 영역 전송에 쓸 수 없다.
+  - id: route53-three-functions
+    front: Route 53의 세 가지 주요 기능은?
+    back: 도메인 등록, DNS 라우팅, 상태 확인(health checking).
+    goals: [saa]
+  - id: route53-ttl-cost
+    front: Route 53 레코드 TTL을 길게 하면 생기는 장점과 단점은?
+    back: 장점은 질의 수가 줄어 Route 53 요금이 준다는 것. 단점은 값을 바꾼 뒤 리졸버가 옛 값을 더 오래 쓴다는 것.
+    goals: [saa]
+  - id: vpc-resolver-address
+    front: VPC 안에서 Route 53 Resolver(AmazonProvidedDNS)의 주소는?
+    back: "VPC 기본 IPv4 CIDR + 2 (예: 10.0.0.2), 그리고 169.254.169.253."
+    goals: [saa]

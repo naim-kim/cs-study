@@ -1,0 +1,182 @@
+---
+id: request-journey
+title: { ko: "요청의 여행: 주소창에서 화면까지", en: "A request's journey: DNS → TCP → TLS → HTTP" }
+goals: [saa, jcg, interview]
+module: net
+order: 0
+kind: primer
+summary: https://example.com 을 입력하면 브라우저는 DNS로 IP를 찾고, 그 IP의 443번 포트로 TCP 연결을 맺고, 그 위에 TLS로 암호화 통로를 만든 뒤, 그 통로로 HTTP 요청을 보낸다. 네 단계 모두 순서가 정해져 있다.
+prerequisites: []
+related: [dns, tcp-handshake, tls-handshake, http-basics, well-known-ports, security-groups]
+terms:
+  - { ko: 오리진 서버, en: origin server, def: "URI의 호스트(authority)가 가리키는, 그 자원에 대해 권한 있게 응답할 수 있는 서버." }
+  - { ko: 기본 포트, en: default port, def: "URI에 포트가 없을 때 쓰는 번호. https는 TCP 443, http는 TCP 80이다." }
+  - { ko: 왕복 시간, en: round-trip time (RTT), def: "패킷이 상대에게 갔다가 응답이 돌아오기까지 걸리는 시간. 새 TCP 연결은 3-way 핸드셰이크 때문에 데이터 전에 왕복 한 번(1 RTT)을 쓴다." }
+  - { ko: TLS 종료, en: TLS termination, def: "로드 밸런서가 서버 인증서로 클라이언트와의 TLS 연결을 끝내고 요청을 복호화한 뒤 대상으로 넘기는 방식." }
+  - { ko: 리스너, en: listener, def: "로드 밸런서에서 특정 프로토콜과 포트로 들어오는 연결 요청을 확인하는 설정." }
+sources:
+  - { title: "RFC 9110 — HTTP Semantics, Section 4.3.3 (https origins: resolve → TCP → TLS → request)", url: "https://www.rfc-editor.org/rfc/rfc9110.html#section-4.3.3", accessed: 2026-12-31 }
+  - { title: "RFC 9110 — HTTP Semantics, Section 4.2.2 (https URI, default TCP port 443)", url: "https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.2", accessed: 2026-12-31 }
+  - { title: "RFC 9110 — HTTP Semantics, Section 7.2 (Host and :authority)", url: "https://www.rfc-editor.org/rfc/rfc9110.html#section-7.2", accessed: 2026-12-31 }
+  - { title: "RFC 1034 — Domain Names: Concepts and Facilities, Section 4.3.1 (recursive and non-recursive queries)", url: "https://www.rfc-editor.org/rfc/rfc1034.html#section-4.3.1", accessed: 2026-12-31 }
+  - { title: "RFC 9293 — Transmission Control Protocol, Section 3.5 (three-way handshake)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5", accessed: 2026-12-31 }
+  - { title: "RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3, Section 2 (protocol overview)", url: "https://www.rfc-editor.org/rfc/rfc9846.html#section-2", accessed: 2026-12-31 }
+  - { title: "RFC 9114 — HTTP/3, Section 3.1 (https over QUIC instead of TCP and TLS)", url: "https://www.rfc-editor.org/rfc/rfc9114.html#section-3.1", accessed: 2026-12-31 }
+  - { title: "Amazon Route 53 Developer Guide — How internet traffic is routed to your website or web application", url: "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html", accessed: 2026-12-31 }
+  - { title: "Amazon Route 53 Developer Guide — Concepts (authoritative name server, TTL)", url: "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/route-53-concepts.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Create an HTTPS listener for your Application Load Balancer", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Security groups for your Application Load Balancer", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-update-security-groups.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Security group rules (rule basics)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Control traffic to your AWS resources using security groups", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html#security-group-basics", accessed: 2026-12-31 }
+  - { title: "High Performance Browser Networking — Ch. 2 Building Blocks of TCP (three-way handshake)", url: "https://hpbn.co/building-blocks-of-tcp/#three-way-handshake", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 1.4 Software (socket API)", url: "https://book.systemsapproach.org/foundation/software.html", accessed: 2026-12-31 }
+  - { title: "AWS Certified Solutions Architect – Associate (SAA-C03) exam guide — Domain 1", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+import Stepper from '@/islands/Stepper.tsx'
+
+<Summary>주소창의 URL 하나가 화면이 되기까지: 이름을 IP로 바꾸고(DNS), 길을 열고(TCP), 길을 잠그고(TLS), 그 길로 요청을 보낸다(HTTP).</Summary>
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as 브라우저
+    participant R as DNS 리졸버
+    participant N as 네임서버(루트·TLD·권한)
+    participant S as 웹 서버(443)
+    B->>R: example.com 의 A 레코드? (RD=1)
+    R->>N: 루트 → com. → 권한 서버 순서로 질의
+    N-->>R: A 192.0.2.44, TTL
+    R-->>B: 192.0.2.44 (리졸버는 TTL 동안 캐시)
+    B->>S: TCP SYN
+    S-->>B: TCP SYN+ACK
+    B->>S: TCP ACK
+    B->>S: TLS ClientHello
+    S-->>B: ServerHello(평문) + 암호화된 인증서·CertificateVerify·Finished
+    B->>S: TLS Finished
+    B->>S: HTTP GET / (Host 헤더 = example.com)
+    S-->>B: HTTP 200 OK + HTML
+```
+
+<Stepper client:visible label="패킷의 여행"
+  nodes={[{ id: 'b', label: '브라우저' }, { id: 'r', label: 'DNS 리졸버' }, { id: 'n', label: '네임서버들' }, { id: 's', label: '웹 서버' }]}
+  steps={[
+    { active: ['b', 'r'], title: '1. DNS 질의', msg: 'Q: example.com A? (RD=1, UDP 53)', text: '브라우저 쪽의 스텁 리졸버(stub resolver)는 혼자 이름을 끝까지 풀지 못한다. 그래서 설정된 재귀 리졸버에게 "끝까지 찾아 달라"는 뜻으로 RD 비트를 켜서 묻는다.' },
+    { active: ['r', 'n'], title: '2. 리졸버의 반복 조회', msg: '루트 → com. → example.com 권한 서버', text: '캐시에 답이 없으면 리졸버가 루트 서버부터 묻는다. 루트와 TLD는 답 대신 "다음엔 저 서버에 물어라"라는 위임(referral)을 준다. 마지막에 권한 서버가 실제 답을 준다.' },
+    { active: ['r', 'b'], title: '3. DNS 응답', msg: 'A: example.com A 192.0.2.44, TTL 300', text: '리졸버는 답을 TTL 초 동안 캐시하고 브라우저에 돌려준다. 같은 이름을 다시 물으면 TTL이 남아 있는 동안은 캐시에서 바로 답한다.' },
+    { active: ['b', 's'], title: '4. TCP SYN', msg: 'SYN seq=x → 192.0.2.44:443', text: 'https URL에 포트가 없으므로 기본 포트 443으로 연결한다. 클라이언트가 자기 초기 순서 번호(ISN) x를 담아 SYN을 보낸다.' },
+    { active: ['s', 'b'], title: '5. TCP SYN+ACK', msg: 'SYN+ACK seq=y ack=x+1', text: '서버는 x를 받았다는 확인(ack=x+1)과 자기 초기 순서 번호 y를 한 세그먼트에 담아 보낸다.' },
+    { active: ['b', 's'], title: '6. TCP ACK', msg: 'ACK ack=y+1', text: '클라이언트가 y를 확인하면 연결이 성립(ESTABLISHED)한다. 여기까지 데이터 없이 1 RTT가 쓰였다.' },
+    { active: ['b', 's'], title: '7. TLS ClientHello', msg: 'ClientHello: 지원 버전, 암호 스위트, key_share', text: 'TCP 연결 위에서 TLS가 시작된다. 클라이언트는 난수, 지원하는 버전과 암호 조합, 키 교환용 공개 값을 보낸다.' },
+    { active: ['s', 'b'], title: '8. ServerHello … 서버 Finished', msg: 'ServerHello, {EncryptedExtensions, Certificate, CertificateVerify, Finished}', text: '서버가 고른 매개변수와 자기 키 교환 값을 보낸다. 이 시점부터 양쪽은 공유 키를 계산할 수 있고, 그 뒤 메시지(인증서 포함)는 암호화돼 간다.' },
+    { active: ['b', 's'], title: '9. 클라이언트 Finished', msg: '{Finished}', text: '클라이언트가 인증서와 서명을 검증한 뒤 자기 Finished를 보낸다. 이제 애플리케이션 데이터를 보호된 채로 보낼 수 있다.' },
+    { active: ['b', 's'], title: '10. HTTP GET', msg: 'GET / HTTP/1.1  Host: example.com', text: '암호화된 통로 안으로 HTTP 요청이 나간다. Host 헤더(HTTP/2·3에서는 :authority)로 어느 사이트를 원하는지 알린다.' },
+    { active: ['s', 'b'], title: '11. HTTP 200 OK', msg: 'HTTP/1.1 200 OK  Content-Type: text/html', text: '서버가 상태 코드 200과 HTML을 돌려준다. 브라우저는 이를 그리고, 필요한 다른 자원도 같은 연결을 재사용해 요청할 수 있다.' },
+  ]} />
+
+## 한눈에 보기
+
+| 단계 | 무엇을 하나 | 주로 쓰는 포트·전송 | 더 보기 |
+| --- | --- | --- | --- |
+| DNS | 이름 → IP 주소 | UDP 53 (TCP 53도 사용) | `dns` |
+| TCP | 신뢰성 있는 연결 열기 | 목적지 TCP 443 | `tcp-handshake` |
+| TLS | 서버 인증 + 암호화 키 합의 | TCP 연결 위 | `tls-handshake` |
+| HTTP | 요청·응답 주고받기 | TLS 통로 안 | `http-basics` |
+
+- TCP 위의 HTTPS에서 이 순서는 바뀌지 않는다. IP를 알아야 TCP를 열고, TCP가 있어야 그 위에 TLS를 올리고, TLS가 끝나야 HTTP 요청을 보낸다.
+- 각 단계마다 왕복이 든다. 그래서 DNS 캐시와 연결 재사용이 속도에 크게 듣는다.
+
+## 설명
+
+### RFC가 적어 둔 순서
+
+HTTP 명세(RFC 9110)는 https URI에 접근하는 방법 하나를 직접 적어 둔다. 호스트 이름을 IP 주소로 풀고, 그 주소의 지정 포트로 TCP 연결을 맺고, 그 연결을 TLS로 보호한 뒤, 그 위로 HTTP 요청을 보낸다. URL에 포트가 없으면 https는 TCP 443, http는 TCP 80을 쓴다. 이 페이지는 그 문장을 패킷 단위로 풀어 본 것이다. HTTP/3는 TCP와 TLS 자리에 UDP 위의 QUIC 연결을 쓰지만(RFC 9114), 여기서는 TCP 경로만 다룬다.
+
+### 1단계: DNS — 이름을 주소로
+
+컴퓨터는 이름이 아니라 IP 주소로 통신한다. 브라우저 요청은 먼저 DNS 리졸버(resolver)로 간다. 보통 ISP나 회사 네트워크가 운영하는 리졸버다. 리졸버는 캐시에 없으면 루트 → TLD(.com) → 권한 네임서버 순서로 묻고, 받은 답을 TTL 동안 캐시한다. 자세한 과정은 `dns` 페이지에서 본다.
+
+### 2단계: TCP — 길 열기
+
+IP를 알았으면 그 주소의 443번 포트로 TCP 3-way 핸드셰이크를 한다. SYN, SYN+ACK, ACK 세 번이다. 양쪽이 서로의 초기 순서 번호(sequence number)를 맞추는 과정이다. 이 왕복이 끝나야 데이터를 보낼 수 있으므로, 새 연결마다 데이터 전에 왕복 한 번(1 RTT)이 든다. 자세한 내용은 `tcp-handshake`에서 다룬다.
+
+### 3단계: TLS — 길 잠그기
+
+TCP는 데이터를 순서대로 전해 줄 뿐 암호화하지 않는다. 그래서 TCP 위에 TLS 1.3 핸드셰이크를 한다. 클라이언트가 ClientHello, 서버가 ServerHello를 보내면 키 교환이 끝나고, 그 뒤 메시지는 모두 암호화된다. 서버는 인증서(Certificate)와 그 키로 만든 서명(CertificateVerify)으로 "내가 진짜 example.com"임을 증명하고, 양쪽이 Finished를 보내면 끝난다. 자세한 내용은 `tls-handshake`에 있다.
+
+### 4단계: HTTP — 요청과 응답
+
+이제 보호된 통로로 `GET /` 요청을 보낸다. 한 서버가 여러 사이트를 맡을 수 있어서 요청에 Host 헤더(HTTP/2·3은 `:authority`)를 꼭 넣는다. 서버는 `200 OK`와 본문을 돌려준다. 메서드·상태 코드·버전은 `http-basics`에서 다룬다.
+
+### AWS에서는 어디에 나타나나
+
+- **DNS:** 도메인이 Route 53을 DNS 서비스로 쓰면, Route 53 네임서버가 그 도메인의 **권한 네임서버**가 된다. 리졸버가 마지막에 묻는 곳이 Route 53이다.
+- **TLS:** Application Load Balancer(ALB)에 HTTPS 리스너를 만들면, ALB가 서버 인증서로 클라이언트와의 연결을 **종료**(terminate)하고 요청을 복호화한 뒤 대상(EC2 등)으로 보낸다. 즉 브라우저의 TLS 상대는 EC2가 아니라 ALB다.
+- **TCP:** ALB의 보안 그룹은 리스너 포트(예: 443) 인바운드를 허용해야 한다. 새 보안 그룹에는 인바운드 규칙이 없어서, 규칙을 넣기 전에는 어떤 인바운드 트래픽도 들어오지 못한다.
+
+<Box kind="analogy">
+처음 가는 식당에 전화 주문하는 과정과 같다. 전화번호부에서 번호를 찾고(DNS), 전화를 걸어 "여보세요?"를 주고받고(TCP), "주문 내용은 비밀로 해 주세요" 하고 암호를 정하고(TLS), 그다음에 메뉴를 주문한다(HTTP).
+
+이 비유가 틀리는 지점: 전화는 한 번 연결되면 통화 내용이 저절로 도청에서 보호되지 않지만, TLS는 인증서로 상대가 진짜인지까지 확인한다. 또 실제로는 DNS 답이 캐시돼 있으면 "전화번호부 찾기"를 아예 건너뛴다.
+</Box>
+
+<Box kind="under">
+**한 요청이 지나가는 네 겹의 코드.** 애플리케이션(브라우저, curl)은 대부분 운영체제가 제공하는 소켓(socket) API로 네트워크를 쓴다. 클라이언트가 `connect()`를 부르면 이 호출은 TCP 연결이 성립할 때까지 돌아오지 않는다. 즉 SYN·SYN+ACK·ACK 교환은 앱이 아니라 OS의 TCP 구현이 처리한다. 출발지 포트도 OS가 비어 있는 번호를 골라 준다. 그 위의 TLS는 TCP 바이트 흐름 위에서 동작하는 별도 계층이다. 아래 curl 출력을 보면 인증서 검증을 OpenSSL 라이브러리가 했다고 찍힌다. 즉 curl에서는 TLS를 커널의 TCP가 아니라 앱 쪽 라이브러리가 처리했다. HTTP 메시지는 그 TLS 레코드 안에 실려 간다. 결국 화면에 보이는 한 번의 클릭은 "HTTP in TLS in TCP in IP"라는 상자 안의 상자다.
+</Box>
+
+<Box kind="misconception">
+"HTTPS는 DNS 질의까지 암호화한다" — 아니다. 위 순서에서 보듯 DNS 조회는 TLS 연결을 만들기 **전에** 끝난다. 흔한 DNS 질의는 UDP 53으로 따로 나가며, 이 페이지에서 다룬 TLS 통로와는 별개다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**"HTTPS가 안 된다" 문제는 단계별로 끊어 본다.** 이름이 안 풀리면 DNS(Route 53 레코드)부터, 이름은 풀리는데 연결이 아예 안 되면 보안 그룹부터 본다. 새 보안 그룹은 인바운드 규칙이 비어 있어 443을 직접 허용해야 한다. 보안 그룹은 stateful이라 응답용 아웃바운드 규칙은 따로 필요 없다. 또 ALB HTTPS 리스너는 TLS를 ALB에서 **종료**하므로 인증서를 ALB에 둔다. 대상까지 복호화 없이 암호화된 채 보내야 하면 NLB의 TCP 443 리스너를 쓴다(Task 1.2 네트워크 트래픽 통제, Task 1.3 ACM·TLS 전송 중 암호화).
+</Box>
+
+<Box kind="trap" goal="jcg">
+**포트와 순서 짝짓기.** https 기본 포트는 TCP 443, http는 TCP 80, DNS는 53(UDP와 TCP 둘 다)이다. "DNS는 TCP만", "DNS는 UDP만" 같은 보기는 틀렸다. HTTP/3는 QUIC으로 UDP를 쓰지만, RFC 9110이 정한 https 기본 포트는 TCP 443이므로 시험의 기본 답은 TCP 443이다. 연결 순서도 DNS → TCP 3-way → TLS → HTTP이며, TLS는 TCP 연결이 성립한 뒤에 시작한다.
+</Box>
+
+<Box kind="trap" goal="interview">
+**"주소창에 URL을 치면 무슨 일이?"에서 빠뜨리기 쉬운 것.** (1) 리졸버가 TTL 동안 답을 기억하므로, 캐시에 답이 있으면 DNS는 거기서 끝난다. (2) TCP는 데이터 전에 1 RTT, TLS 1.3 전체 핸드셰이크도 그 위에서 1 RTT를 더 쓴다(RFC 9846은 이를 1-RTT 핸드셰이크라고 부른다). 그래서 연결 재사용이 성능에 중요하다. (3) TLS 1.3에서 서버 인증서는 ServerHello 다음에 **암호화돼서** 간다. "인증서는 평문으로 온다"고 말하면 틀린다.
+</Box>
+
+## 직접 해보기
+
+curl의 `-v`는 위 단계를 그대로 찍어 준다. 도커로 실행했다.
+
+```bash
+docker run --rm alpine sh -c "apk add -q curl && curl -sv -o /dev/null https://example.com/ 2>&1"
+```
+
+실제 출력(일부, IP와 날짜는 실행할 때마다 다를 수 있다):
+
+```text
+* Host example.com:443 was resolved.                       ← DNS
+* IPv4: 104.20.23.154, 172.66.147.243
+*   Trying 104.20.23.154:443...                            ← TCP 연결 시도
+* ALPN: curl offers h2,http/1.1
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):          ← TLS 시작
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey
+* ALPN: server accepted h2
+* SSL certificate verified via OpenSSL.
+* Established connection to example.com (104.20.23.154 port 443) from 172.17.0.2 port 50242
+> GET / HTTP/2                                             ← HTTP 요청
+> Host: example.com
+< HTTP/2 200                                               ← HTTP 응답
+< content-type: text/html; charset=utf-8
+```
+
+화살표 주석은 설명을 위해 붙였다. `Client hello`부터 클라이언트 `Finished`까지가 TLS 핸드셰이크이고, 그 뒤에야 `GET`이 나간다. ALPN 줄은 TLS 핸드셰이크 안에서 HTTP/2(h2)를 쓰기로 합의했다는 뜻이다. 그래서 요청이 HTTP/1.1이 아니라 HTTP/2로 나갔다.
