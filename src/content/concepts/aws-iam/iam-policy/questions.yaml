@@ -1,0 +1,91 @@
+questions:
+  - id: r-eval-priority
+    type: short
+    stem: IAM 정책 평가에서 명시적 거부, 허용, 암묵적 거부의 우선순위는?
+    answer: ["명시적 거부 > 허용 > 암묵적 거부", "explicit deny > allow > implicit deny", "명시적 거부, 허용, 암묵적 거부"]
+    explanation: 먼저 모든 정책에서 Deny를 찾아 하나라도 있으면 거부한다. 없으면 Allow를 찾고, Allow도 없으면 기본값인 암묵적 거부다.
+  - id: r-version
+    type: short
+    stem: 새 IAM 정책의 Version 요소에 넣어야 하는 값은?
+    answer: ["2012-10-17", "\"2012-10-17\""]
+    explanation: 2012-10-17이 현재 정책 언어 버전이다. 옛 버전 2008-10-17에서는 정책 변수 같은 기능이 동작하지 않는다.
+  - id: r-principal
+    type: short
+    stem: Principal 요소를 쓸 수 없는 정책 종류는?
+    answer: ["신원 기반 정책", "identity-based policy", "IAM 사용자·그룹·역할에 붙이는 정책"]
+    explanation: 신원 기반 정책은 붙은 사용자·역할이 곧 주체이므로 Principal을 쓰지 않는다. 리소스 기반 정책에서는 Principal이 필수다.
+  - id: r-required-elements
+    type: short
+    stem: "IAM 사용자·역할에 붙이는 권한 정책(신원 기반)의 문(statement)에 반드시 있어야 하는 요소 세 가지는? (NotAction·NotResource 형태 포함)"
+    answer: ["Effect, Action, Resource", "Effect·Action·Resource", "Effect와 Action과 Resource", "Effect Action Resource"]
+    explanation: Effect는 필수이고, 문에는 Action이나 NotAction 중 하나가 있어야 하며, IAM 권한 정책에서는 Resource(또는 NotResource)도 반드시 적는다. Sid와 Condition은 선택이다. Principal은 리소스 기반 정책에서만 쓰므로 신원 기반 정책의 필수 요소가 아니라 금지 요소다.
+  - id: r-cross-account
+    type: short
+    stem: 다른 계정의 IAM 사용자가 내 S3 버킷을 읽으려면 어떤 정책 두 개가 모두 허용해야 하나?
+    answer: ["내 버킷의 리소스 기반 정책과 상대 계정의 신원 기반 정책", "버킷 정책과 상대방 IAM 정책", "리소스 기반 정책 + 신원 기반 정책"]
+    explanation: 같은 계정이면 대부분 둘 중 하나로 충분하지만, 교차 계정 요청은 양쪽 계정의 정책이 모두 허용해야 한다.
+  - id: r-least-privilege
+    type: short
+    stem: 작업에 필요한 권한만, 특정 리소스에, 특정 조건에서 주는 원칙을 무엇이라 하나?
+    answer: ["최소 권한 원칙", "least privilege", "principle of least privilege"]
+    explanation: IAM 모범 사례의 핵심 항목이다. Access Analyzer와 마지막 접근 정보로 권한을 줄여 간다.
+  - id: r-condition-values
+    type: short
+    stem: Condition에서 하나의 키에 값이 여러 개 있으면 값들은 AND와 OR 중 무엇으로 결합되나?
+    answer: ["OR", "논리 OR"]
+    explanation: 한 키의 여러 값은 OR, 여러 연산자나 여러 키는 AND로 결합된다. 부정 연산자의 여러 값은 NOR다.
+  - id: q-deny-wins
+    type: mcq
+    stem: "IAM 사용자 Ana는 그룹 정책으로 s3:*를 허용받았다. 또 다른 고객 관리형 정책에는 리포트 버킷에 대한 s3:DeleteObject를 Deny하는 문이 있고 Ana에게 붙어 있다. Ana가 리포트 버킷의 객체를 지우면?"
+    choices:
+      - 거부된다. 명시적 거부가 허용보다 우선한다
+      - 허용된다. s3:*가 더 넓은 범위이기 때문이다
+      - 정책이 붙은 순서에 따라 달라진다
+      - 그룹 정책이 사용자 정책보다 우선하므로 허용된다
+    answer: 0
+    explanation: 평가는 먼저 적용되는 모든 정책에서 Deny를 찾고, 하나라도 맞으면 다른 Allow와 상관없이 거부한다. 범위가 넓다고 이기지 않으며, 정책 순서나 그룹·사용자 구분도 결과를 바꾸지 않는다.
+    difficulty: 1
+  - id: q-cross-account-fix
+    type: mcq
+    stem: "계정 A의 S3 버킷 정책이 계정 B를 Principal로 허용한다. 그런데 계정 B의 IAM 역할로 객체를 읽으면 AccessDenied가 난다. 버킷 정책에는 Deny 문이 없다. 가장 알맞은 해결책은?"
+    choices:
+      - 계정 B에서 그 역할에 s3:GetObject를 허용하는 신원 기반 정책을 붙인다
+      - 버킷 정책의 Principal을 "*"로 바꾼다
+      - 계정 A에 SCP를 만들어 s3:GetObject를 허용한다
+      - 계정 B의 루트 사용자 액세스 키로 요청한다
+    answer: 0
+    explanation: 교차 계정 요청은 리소스 쪽 정책과 요청자 쪽 신원 기반 정책이 둘 다 허용해야 한다. Principal을 "*"로 바꾸면 모든 사람에게 공개될 수 있어 위험하다. SCP는 권한을 주지 않고 상한만 정한다. 루트 키 사용은 모범 사례에 어긋난다.
+    difficulty: 2
+  - id: q-principal-syntax
+    type: mcq
+    stem: "개발자가 IAM 역할에 붙일 권한 정책(신원 기반)을 작성하면서 Principal 요소를 넣었더니 저장이 안 된다. 이유는?"
+    choices:
+      - 신원 기반 정책에는 Principal을 쓸 수 없고, 정책이 붙은 역할이 곧 주체이기 때문이다
+      - Principal은 Statement 바깥에 써야 하기 때문이다
+      - Version이 2008-10-17이어야 Principal을 쓸 수 있기 때문이다
+      - Principal에는 그룹 ARN만 쓸 수 있기 때문이다
+    answer: 0
+    explanation: Principal은 리소스 기반 정책에서 쓰는 요소다. 신원 기반 정책은 붙은 사용자·역할이 암묵적으로 주체가 된다. Version과는 무관하고, 그룹은 오히려 Principal로 지정할 수 없다.
+    difficulty: 2
+  - id: q-least-privilege-tool
+    type: mcq
+    stem: "한 팀이 AWS 관리형 정책으로 시작했는데 권한이 너무 넓다는 감사 지적을 받았다. 실제로 쓴 작업만 남긴 정책을 만들고 싶다. 가장 알맞은 방법은?"
+    choices:
+      - IAM Access Analyzer로 CloudTrail 활동 기반 정책을 생성해 고객 관리형 정책으로 바꾼다
+      - 관리형 정책에 Deny 문을 덧붙여 그대로 쓴다
+      - 모든 권한을 지우고 문제가 생길 때마다 AdministratorAccess를 잠깐 준다
+      - SCP로 같은 권한을 허용해 IAM 정책을 대체한다
+    answer: 0
+    explanation: Access Analyzer는 CloudTrail에 기록된 활동을 바탕으로 세분화된 정책을 만들어 주고, 이를 고객 관리형 정책으로 쓰는 것이 문서가 권하는 최소 권한 경로다. 관리형 정책에 Deny를 덧붙이는 방식은 실제 사용을 근거로 좁히는 방법이 아니고, 관리자 권한을 수시로 주는 것은 최소 권한에 어긋나며, SCP는 권한을 주지 않는다.
+    difficulty: 2
+  - id: q-eval-order
+    type: order
+    stem: 같은 계정의 IAM 사용자가 요청할 때 AWS가 확인하는 순서대로 놓으세요.
+    choices:
+      - 모든 적용 정책에서 명시적 Deny 찾기
+      - Organizations RCP·SCP 확인
+      - 리소스 기반 정책 확인
+      - 신원 기반 정책 확인
+      - 권한 경계·세션 정책 확인
+    explanation: 문서의 평가 흐름은 명시적 거부 → RCP → SCP → 리소스 기반 → 신원 기반 → 권한 경계 → 세션 정책 순이다. 첫 단계에서 Deny가 하나라도 나오면 바로 끝난다.
+    difficulty: 3
