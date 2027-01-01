@@ -1,0 +1,137 @@
+---
+id: ec2-instance-types
+title: { ko: "EC2 인스턴스 유형·패밀리·크기", en: "EC2 instance types, families, sizes" }
+goals: [saa]
+module: aws-ec2
+order: 14
+kind: concept
+summary: 인스턴스 유형 이름은 시리즈·세대·옵션·크기로 읽는다(m7g.xlarge = 범용·7세대·Graviton·xlarge). 범용·컴퓨팅·메모리·스토리지 최적화·가속 컴퓨팅으로 나뉘고, T 계열은 CPU 크레딧으로 버스트한다.
+prerequisites: [ec2-basics]
+related: [ec2-user-data]
+terms:
+  - { ko: 인스턴스 유형, en: instance type, def: 인스턴스 패밀리와 크기를 합친 이름(예 c7gn.2xlarge). 호스트 하드웨어를 정한다. }
+  - { ko: 인스턴스 패밀리, en: instance family, def: 시리즈·세대·옵션을 합친 부분(예 c7gn). 같은 능력 묶음을 뜻한다. }
+  - { ko: 인스턴스 크기, en: instance size, def: "점 뒤의 부분(예 small, 4xlarge, metal). 같은 패밀리 안에서 자원 양을 정한다." }
+  - { ko: 버스트 가능 성능 인스턴스, en: burstable performance instance, def: 기준 CPU 사용률을 주고 그 위로는 CPU 크레딧을 써서 버스트하는 T 계열 인스턴스. }
+  - { ko: CPU 크레딧, en: CPU credit, def: vCPU 시간 단위. 1 크레딧 = vCPU 1개를 100%로 1분 쓴 양. }
+  - { ko: 기준 사용률, en: baseline utilization, def: 버는 크레딧과 쓰는 크레딧이 같아 잔액이 변하지 않는 CPU 사용률. }
+  - { ko: 무제한 모드, en: unlimited mode, def: 적립 크레딧이 바닥나도 잉여 크레딧으로 계속 버스트하는 T 인스턴스 설정. 24시간 평균이 기준을 넘으면 추가 요금이 붙는다. }
+  - { ko: Graviton, en: AWS Graviton, def: AWS가 설계한 Arm 기반 프로세서. 인스턴스 이름의 옵션 g가 이것을 뜻한다. }
+sources:
+  - { title: "Amazon EC2 Instance Types Guide — Instance type naming conventions", url: "https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Instance Types Guide — Amazon EC2 instance types (current generation, instance performance)", url: "https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-types.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Instance Types Guide — Compute optimized", url: "https://docs.aws.amazon.com/ec2/latest/instancetypes/co.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Instance Types Guide — Storage optimized", url: "https://docs.aws.amazon.com/ec2/latest/instancetypes/so.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Instance Types Guide — Accelerated computing", url: "https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Instance Types (product page, category descriptions)", url: "https://aws.amazon.com/ec2/instance-types/", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Burstable performance instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Key concepts for burstable performance instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Amazon EC2 instance types", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Unlimited mode concepts for burstable instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Instance Types Guide — Instances built on the AWS Nitro System (Graviton requirements)", url: "https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html", accessed: 2026-12-31 }
+  - { title: "The Security Design of the AWS Nitro System — The components of the Nitro System", url: "https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-components-of-the-nitro-system.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 4 (Task 4.2)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain4.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>인스턴스 유형 이름은 "시리즈 + 세대 + 옵션 . 크기"로 읽고, 워크로드가 어떤 자원(CPU·메모리·로컬 디스크·가속기)에 묶이는지로 패밀리를 고른다.</Summary>
+
+```mermaid
+flowchart LR
+    T["m7g.xlarge<br/>인스턴스 유형(instance type)"] --> F["m7g<br/>인스턴스 패밀리(family)"]
+    T --> S["xlarge<br/>크기(size)"]
+    F --> A["m<br/>시리즈(series): 범용"]
+    F --> B["7<br/>세대(generation)"]
+    F --> C["g<br/>옵션(options): Graviton"]
+```
+
+## 한눈에 보기
+
+| 범주 | 시리즈 예 | 고르는 상황 |
+|---|---|---|
+| 범용(general purpose) | M, T | 자원을 고르게 쓰는 웹 서버, 코드 저장소 |
+| 컴퓨팅 최적화(compute optimized) | C | 배치 처리, 미디어 트랜스코딩, 게임 서버, HPC |
+| 메모리 최적화(memory optimized) | R, X, z1d | 큰 데이터를 메모리에서 처리, 인메모리 DB |
+| 스토리지 최적화(storage optimized) | I, D, H | 로컬 스토리지의 대량 순차 읽기·쓰기, 높은 랜덤 IOPS |
+| 가속 컴퓨팅(accelerated computing) | P, G, Inf, Trn, F | GPU·전용 칩으로 부동소수점 연산, 그래픽, 패턴 매칭 |
+
+- T 계열은 **버스트 가능 성능(burstable)** 인스턴스로, CPU 크레딧으로 기준 위로 순간 성능을 낸다.
+
+## 설명
+
+### 이름 읽는 법
+
+AWS 공식 명명 규칙은 이렇다. 첫 자리가 **시리즈**(예 `c`), 둘째가 **세대**(예 `7`), 셋째가 **옵션**(예 `gn`)이다. 셋을 합친 것이 **인스턴스 패밀리**다. 점 뒤는 **크기**로, `small`, `4xlarge`, 베어 메탈이면 `metal`이다.
+
+`m7g.xlarge`를 읽어 보자. `m`은 범용, `7`은 7세대, `g`는 AWS Graviton 프로세서, `xlarge`는 크기다. AWS는 새 인스턴스를 띄울 때 현행 세대(current generation)를 권장한다.
+
+### 옵션 글자
+
+자주 나오는 옵션 글자는 다음과 같다.
+
+| 글자 | 뜻 |
+|---|---|
+| `g` | AWS Graviton 프로세서 |
+| `a` | AMD 프로세서 |
+| `i` | Intel 프로세서 |
+| `d` | 인스턴스 스토어 볼륨 포함 |
+| `n` | 네트워크·EBS 최적화 |
+| `e` | 추가 스토리지·메모리·GPU 메모리(범주에 따라) |
+| `z` | 높은 CPU 주파수 |
+| `flex` | Flex 인스턴스 |
+
+시리즈 자리의 `A`(Graviton 기반 A1)와 옵션 자리의 `a`(AMD)는 다른 뜻이다. 자리를 보고 읽는다.
+
+### 다섯 범주
+
+**범용**은 컴퓨팅·메모리·네트워크를 고르게 준다. 자원을 비슷한 비율로 쓰는 웹 서버나 코드 저장소에 맞는다. **컴퓨팅 최적화**는 고성능 프로세서가 필요한 CPU 집약 작업용이다. 배치 처리, 미디어 트랜스코딩, 고성능 웹 서버, HPC, 전용 게임 서버, ML 추론이 예다.
+
+**메모리 최적화**는 큰 데이터 세트를 메모리에서 빠르게 처리하는 워크로드용이다. **스토리지 최적화**는 아주 큰 데이터를 로컬 스토리지에서 순차로 많이 읽고 쓰는 작업용이다. 수만 단위의 낮은 지연 랜덤 IOPS를 낸다. **가속 컴퓨팅**은 GPU 같은 보조 프로세서(co-processor)로 부동소수점 계산, 그래픽 처리, 데이터 패턴 매칭을 CPU 소프트웨어보다 효율적으로 한다.
+
+AWS 문서의 현행 세대 목록에는 이 다섯 외에 **고성능 컴퓨팅(HPC)** 범주(Hpc 시리즈)도 따로 있다.
+
+### 고정 성능 vs 버스트 가능 성능
+
+대부분의 유형은 **고정 성능**(fixed performance)이다. 원하는 만큼 오래 CPU를 100%로 쓸 수 있다. 영상 인코딩처럼 꾸준히 높은 CPU가 필요하면 이쪽이다.
+
+**T 계열**은 **기준 사용률**(baseline)을 주고, 그 위로는 **CPU 크레딧**을 써서 버스트한다. 1 크레딧은 vCPU 1개를 100%로 1분 쓴 양이다(vCPU 1개 50%로 2분도 같다). 인스턴스는 기준 아래로 쓸 때 크레딧을 쌓고, 기준 위로 쓸 때 쌓인 크레딧을 쓴다. 예를 들어 `t3.micro`는 시간당 12 크레딧을 벌고, vCPU당 기준 사용률은 10%다. 쌓을 수 있는 최대치는 대략 24시간 동안 버는 양이다.
+
+### 표준 모드 vs 무제한 모드
+
+**표준(standard) 모드**에서 적립 크레딧이 바닥나면 CPU가 서서히 기준 수준까지 내려간다. 다시 크레딧을 쌓아야 버스트할 수 있다.
+
+**무제한(unlimited) 모드**는 적립 크레딧이 떨어져도 **잉여 크레딧**(surplus credit)으로 계속 버스트한다. 24시간 평균 CPU 사용률이 기준 이하이면 추가 요금이 없다. 기준을 넘으면 vCPU-시간당 정해진 추가 요금이 붙는다.
+
+기본값은 세대마다 다르다. T3·T3a·T4g(그리고 T8i·T9g)는 **무제한이 기본**, 이전 세대 T2는 **표준이 기본**이다. 적립 크레딧은 T3 계열이 중지 후 7일 동안 남지만, T2는 중지하면 모두 잃는다.
+
+<Box kind="analogy">
+CPU 크레딧은 **휴대폰 데이터 이월**과 비슷하다. 기본 제공량(기준)보다 덜 쓰면 남은 양이 쌓이고, 바쁠 때 쌓인 양을 꺼내 쓴다. 표준 모드는 다 쓰면 속도가 제한되는 요금제고, 무제한 모드는 계속 쓰되 초과분을 나중에 청구하는 요금제다.
+
+이 비유가 틀리는 지점: 무제한 모드의 추가 요금은 "쓴 순간"마다 붙는 것이 아니라 **24시간 평균**이 기준을 넘을 때 붙는다. 바쁜 뒤 한가해지면 버는 크레딧으로 잉여분을 갚는다. 다만 갚지 못한 잉여 크레딧이 남은 채로 인스턴스를 중지·종료하면 그만큼 청구된다.
+</Box>
+
+<Box kind="under">
+**자원은 전용과 공유로 나뉜다.** EC2는 호스트 컴퓨터의 CPU, 메모리, 인스턴스 스토리지 일부를 한 인스턴스에 **전용으로** 떼어 준다. 반면 네트워크와 디스크 서브시스템은 같은 호스트의 인스턴스들이 **공유**한다. 모두가 한꺼번에 쓰면 똑같이 나눠 갖고, 남는 때에는 더 가져갈 수 있다. I/O 성능이 높은 유형은 이 공유 자원을 더 크게 배정받아 성능 편차도 줄어든다.
+
+인스턴스 유형을 고른다는 것은 하이퍼바이저가 이 VM에 CPU·메모리를 얼마나 떼어 줄지, 공유 I/O를 얼마나 배정할지를 고르는 일이다. 하이퍼바이저는 하드웨어 가상화 기능으로 CPU와 메모리를 VM마다 나눈다.
+
+**T 인스턴스의 vCPU는 대개 코어가 아니라 스레드다.** AWS 문서 기준으로 T2·T4g를 뺀 T 인스턴스에서 vCPU 1개는 Intel Xeon 또는 AMD EPYC 코어의 **스레드 1개**다. 그래서 크레딧과 기준 사용률도 코어가 아니라 vCPU 단위로 계산한다. 기준 사용률은 (시간당 버는 크레딧 ÷ vCPU 수) ÷ 60으로 구한다. `t3.large`라면 (36 ÷ 2) ÷ 60 = 30%다.
+</Box>
+
+<Box kind="misconception">
+"T 인스턴스는 항상 싸고 느리다"는 반만 맞다. 평균 CPU가 기준 아래인 워크로드에서는 M 계열보다 싸게 같은 일을 한다. 하지만 CPU를 오래 높게 쓰면 표준 모드에서는 기준으로 떨어지고, 무제한 모드에서는 추가 요금이 붙는다. 그런 워크로드에는 고정 성능 유형이 맞다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **범주 고르기**: "대용량 인메모리 처리"는 메모리 최적화(R·X), "CPU 집약 배치·트랜스코딩"은 컴퓨팅 최적화(C), "로컬 디스크의 높은 랜덤 IOPS·대량 순차 I/O"는 스토리지 최적화(I·D), "GPU 학습·그래픽"은 가속 컴퓨팅(P·G)이다. 범용(M)은 뚜렷한 병목이 없을 때 고른다.
+- **T 계열 함정**: "평소엔 한가하고 가끔 튀는" 워크로드에는 T가 비용 효율적이다. 반대로 "CPU가 꾸준히 높은데 T3를 쓰니 비용이 늘었다"는 시나리오는 무제한 모드 추가 요금 때문이다. 답은 고정 성능 유형으로 바꾸는 것이다.
+- **이름 해석**: `d`는 인스턴스 스토어 포함, `g`는 Graviton(Arm)이다. Graviton 인스턴스는 Linux만 지원하고 Arm용 AMI가 필요하다.
+- 관련 출제 범위: Task 4.2 "인스턴스 유형·패밀리·크기(메모리 최적화, 컴퓨팅 최적화, 가상화)", Task 3.2 "EC2 인스턴스 유형 선택".
+</Box>

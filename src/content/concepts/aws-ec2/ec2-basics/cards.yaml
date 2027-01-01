@@ -1,0 +1,46 @@
+cards:
+  - id: instance-parts
+    front: EC2 인스턴스를 띄울 때 정하는 핵심 구성 요소 5가지는?
+    back: AMI, 인스턴스 유형, 스토리지(EBS 루트 볼륨 등), 보안 그룹(네트워크), 키 페어.
+  - id: ami-role
+    front: AMI(Amazon Machine Image)는 무엇인가?
+    back: OS와 추가 소프트웨어를 담은 인스턴스용 템플릿. 인스턴스는 AMI로 부팅한다.
+  - id: key-pair-split
+    front: EC2 키 페어에서 AWS가 보관하는 키와 사용자가 보관하는 키는?
+    back: AWS는 공개 키(public key), 사용자는 개인 키(private key)를 보관한다.
+  - id: six-states
+    front: EC2 인스턴스 상태 6가지는?
+    back: pending, running, stopping, stopped, shutting-down, terminated.
+  - id: billed-state
+    type: cloze
+    front: 인스턴스 사용 요금은 {{c1::running}} 상태에서만 붙는다. 예외로 최대 절전은 {{c2::stopping}} 동안에도 과금된다.
+  - id: per-second-min
+    type: cloze
+    front: running이 되면 초 단위로 과금되며, 시작할 때마다 최소 {{c1::1분}}이 붙는다.
+  - id: reboot-billing
+    front: 재부팅하면 새 과금 주기가 시작되나?
+    back: 아니다. 재부팅은 새 과금 주기를 시작하지 않고, 추가 최소 1분 요금도 없다.
+    why: 재부팅은 같은 호스트에서 OS만 다시 시작하는 것과 같기 때문이다.
+  - id: stop-start-public-ip
+    front: 중지 후 시작하면 공인 IPv4 주소는?
+    back: 새 공인 IPv4 주소로 바뀐다. 사설 IPv4와 탄력적 IP는 유지된다.
+    why: 중지/시작 때 인스턴스는 보통 새 호스트로 옮겨진다.
+  - id: stop-instance-store
+    front: 중지/시작하면 인스턴스 스토어 데이터는?
+    back: 지워진다. 재부팅에서는 유지된다.
+  - id: stopped-ebs-cost
+    front: stopped 상태에서도 계속 나가는 요금은?
+    back: EBS 볼륨 저장 요금(그리고 탄력적 IP 같은 일부 리소스 요금).
+  - id: delete-on-termination
+    type: cloze
+    front: 시작할 때 붙은 EBS 루트 볼륨은 {{c1::DeleteOnTermination}} 기본값 때문에 종료 시 삭제된다.
+  - id: os-shutdown-default
+    front: EBS 루트 볼륨 인스턴스 안에서 shutdown 명령을 치면 기본 동작은?
+    back: 중지(stop). InstanceInitiatedShutdownBehavior 속성으로 종료로 바꿀 수 있다.
+  - id: nitro-parts
+    front: AWS Nitro 시스템의 세 구성 요소는?
+    back: Nitro 카드(I/O 담당), Nitro 보안 칩, Nitro 하이퍼바이저(CPU·메모리 분할).
+  - id: ec2-hypervisors
+    type: reverse
+    front: EC2가 지원하는 하이퍼바이저 두 가지
+    back: Xen, Nitro

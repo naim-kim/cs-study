@@ -1,0 +1,41 @@
+cards:
+  - id: what-user-data
+    front: EC2 사용자 데이터(user data)는 무엇인가?
+    back: 인스턴스를 시작할 때 넘기는 데이터. 자동 설정용 셸 스크립트나 cloud-init 지시문을 담는다.
+  - id: runs-once
+    front: Linux 인스턴스에서 사용자 데이터 스크립트는 기본값으로 언제 실행되나?
+    back: 처음 시작할 때의 부팅 한 번만. 재부팅·재시작 때는 기본값으로 다시 돌지 않는다.
+  - id: runs-as-root
+    front: 사용자 데이터 스크립트는 어떤 사용자로 실행되나?
+    back: root. 그래서 sudo를 쓰지 않고, 만든 파일도 root 소유가 된다.
+  - id: size-limit
+    type: cloze
+    front: 사용자 데이터 크기 제한은 base64 인코딩 {{c1::전}} 원본 {{c2::16 KB}}다.
+  - id: shebang
+    front: 사용자 데이터 셸 스크립트의 첫 줄 조건은?
+    back: "#! 와 인터프리터 경로(보통 /bin/bash)로 시작해야 한다."
+  - id: cloud-config-header
+    type: cloze
+    front: cloud-init 지시문으로 인식되려면 첫 줄이 {{c1::#cloud-config}} 여야 한다.
+  - id: imds-url
+    type: cloze
+    front: 인스턴스 안에서 사용자 데이터를 읽는 주소는 http://{{c1::169.254.169.254}}/latest/{{c2::user-data}} 다.
+  - id: log-file
+    front: 사용자 데이터 스크립트가 실패했을 때 볼 로그 파일은?
+    back: /var/log/cloud-init-output.log
+  - id: modify-stopped
+    front: 사용자 데이터를 수정하려면 인스턴스가 어떤 상태여야 하나?
+    back: 중지(stopped). EBS 루트 볼륨이어야 하고, 실행 중에는 보기만 된다.
+  - id: modified-not-run
+    front: 중지 후 사용자 데이터를 고치고 시작하면 새 스크립트가 실행되나?
+    back: Linux에서는 자동으로 실행되지 않는다. 새 내용이 보이기만 한다.
+  - id: aws-api-needs-profile
+    front: 사용자 데이터 스크립트에서 AWS CLI를 부르려면 무엇이 필요한가?
+    back: 인스턴스 프로파일(IAM 역할)을 붙여 시작해야 한다. 자격 증명을 거기서 얻는다.
+  - id: not-in-ami
+    front: 인스턴스로 AMI를 만들면 사용자 데이터도 AMI에 들어가나?
+    back: 아니다. 사용자 데이터는 인스턴스 속성이다. 단 /var/lib/cloud/instances/<ID>/ 에 복사된 스크립트 파일은 지우지 않으면 남는다.
+  - id: first-boot-detect
+    front: cloud-init은 첫 부팅인지 어떻게 판단하나?
+    back: 디스크 상태 캐시에 저장된 인스턴스 ID와 지금의 인스턴스 ID를 비교한다. 캐시가 없거나 ID가 다르면 첫 부팅이다.
+    why: 그래서 재부팅에는 다시 돌지 않고, AMI로 새로 띄운 인스턴스에서는 다시 돈다.

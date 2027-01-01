@@ -1,0 +1,44 @@
+cards:
+  - id: name-parts
+    front: 인스턴스 유형 이름 c7gn.2xlarge의 네 부분은?
+    back: 시리즈 c(컴퓨팅 최적화), 세대 7, 옵션 gn(Graviton + 네트워크·EBS 최적화), 크기 2xlarge.
+  - id: family-vs-type
+    front: 인스턴스 패밀리와 인스턴스 유형의 차이는?
+    back: 패밀리는 점 앞부분(시리즈+세대+옵션, 예 m7g), 유형은 패밀리+크기 전체(예 m7g.xlarge).
+  - id: option-g
+    type: cloze
+    front: 옵션 글자 g는 {{c1::AWS Graviton}} 프로세서, a는 {{c2::AMD}}, i는 {{c3::Intel}} 프로세서를 뜻한다.
+  - id: option-d
+    front: 인스턴스 이름의 옵션 d(예 m5d)는 무엇을 뜻하나?
+    back: 인스턴스 스토어 볼륨이 포함된다.
+  - id: series-letters
+    front: 시리즈 C, R, I, P, T는 각각?
+    back: C 컴퓨팅 최적화, R 메모리 최적화, I 스토리지 최적화, P GPU 가속, T 버스트 가능 성능.
+  - id: compute-use
+    front: 미디어 트랜스코딩·배치 처리·전용 게임 서버에 맞는 범주는?
+    back: 컴퓨팅 최적화(C 계열).
+    why: 고성능 프로세서에 묶이는 CPU 집약 작업이기 때문이다.
+  - id: storage-use
+    front: 로컬 스토리지에서 아주 큰 데이터를 순차로 많이 읽고 쓰는 워크로드에 맞는 범주는?
+    back: 스토리지 최적화(I·D 계열).
+  - id: memory-use
+    front: 큰 데이터 세트를 메모리에서 빠르게 처리하는 워크로드에 맞는 범주는?
+    back: 메모리 최적화(R·X 계열).
+  - id: cpu-credit
+    type: cloze
+    front: CPU 크레딧 1개 = vCPU {{c1::1}}개 × {{c2::100}}% 사용률 × {{c3::1분}}.
+  - id: standard-depleted
+    front: 표준 모드 T 인스턴스의 적립 크레딧이 바닥나면?
+    back: CPU 사용률이 서서히 기준(baseline) 수준으로 내려가고, 크레딧을 다시 쌓기 전에는 버스트하지 못한다.
+  - id: unlimited-charge
+    front: 무제한 모드 T 인스턴스에 추가 요금이 붙는 조건은?
+    back: 24시간(또는 수명 중 짧은 쪽) 평균 CPU 사용률이 기준을 넘을 때. vCPU-시간당 정해진 요금이 붙는다.
+  - id: default-mode
+    front: T2와 T3의 기본 크레딧 모드는?
+    back: T2는 표준(standard), T3·T3a·T4g는 무제한(unlimited)이 기본.
+  - id: t2-stop-credits
+    front: T2 인스턴스를 중지하면 적립 크레딧은?
+    back: 모두 잃는다. T3·T3a·T4g는 중지 후 7일 동안 유지된다.
+  - id: baseline-calc
+    front: t3.large(vCPU 2개, 시간당 36 크레딧)의 기준 사용률은?
+    back: (36 ÷ 2) ÷ 60 = 30%.

@@ -1,0 +1,65 @@
+questions:
+  - id: r-run-user
+    type: short
+    stem: Linux 인스턴스의 사용자 데이터 스크립트는 어떤 사용자 권한으로 실행되나?
+    answer: [root, 루트]
+    explanation: root로 실행되므로 sudo가 필요 없다. 만든 파일 소유자도 root다.
+  - id: r-size
+    type: short
+    stem: 사용자 데이터의 최대 크기는? (base64 인코딩 전 기준)
+    answer: [16 KB, 16KB, 16 킬로바이트]
+    explanation: 제한은 인코딩 전 원본 16 KB다. 길이 n은 인코딩 후 ceil(n/3)×4가 된다.
+  - id: r-when
+    type: short
+    stem: 기본값으로 사용자 데이터 스크립트가 실행되는 시점은?
+    answer: [첫 부팅, 처음 시작할 때 한 번, 첫 부팅 한 번, first boot]
+    explanation: 처음 시작할 때의 부팅 한 번만 실행된다. 재부팅마다 돌리려면 설정을 따로 바꿔야 한다.
+  - id: r-log
+    type: short
+    stem: 사용자 데이터 스크립트의 출력이 기록되는 로그 파일 경로는?
+    answer: [/var/log/cloud-init-output.log, cloud-init-output.log]
+    explanation: cloud-init이 콘솔 출력을 이 파일에 남긴다. 스크립트 디버깅의 출발점이다.
+  - id: r-imds
+    type: short
+    stem: 인스턴스 안에서 사용자 데이터를 조회할 때 쓰는 IMDS의 IPv4 주소는?
+    answer: [169.254.169.254]
+    explanation: 링크 로컬 주소라 인스턴스 안에서만 유효하다. 경로는 /latest/user-data다.
+  - id: r-header
+    type: short
+    stem: 사용자 데이터를 셸 스크립트가 아니라 cloud-init 지시문으로 넘길 때 첫 줄에 쓰는 표시는?
+    answer: ["#cloud-config"]
+    explanation: "셸 스크립트는 #! 로, cloud-init 지시문은 #cloud-config 로 시작한다."
+  - id: q-bootstrap
+    type: mcq
+    stem: "요구 사항: Auto Scaling으로 새로 뜨는 모든 EC2 인스턴스가 시작될 때 웹 서버를 설치하고 설정 파일을 받아야 한다. 사람이 접속하지 않아야 한다. 가장 알맞은 방법은?"
+    choices:
+      - 설치 명령을 담은 사용자 데이터 스크립트를 시작 템플릿(launch template)에 넣는다
+      - 인스턴스가 뜰 때마다 SSH로 접속해 설치 스크립트를 실행한다
+      - 보안 그룹 규칙에 설치 명령을 넣는다
+      - 인스턴스 유형을 컴퓨팅 최적화로 바꾼다
+    answer: 0
+    explanation: 사용자 데이터는 첫 부팅 때 자동으로 root로 실행되어 사람 없이 부트스트랩을 끝낸다. SSH 접속은 수작업이라 요구 사항에 어긋난다. 보안 그룹과 인스턴스 유형은 설치와 무관하다.
+    difficulty: 1
+  - id: q-s3-access
+    type: mcq
+    stem: "요구 사항: 사용자 데이터 스크립트가 부팅 때 S3 버킷에서 설정 파일을 aws s3 cp 로 내려받아야 한다. 가장 안전한 방법은?"
+    choices:
+      - S3 읽기 권한이 있는 IAM 역할을 인스턴스 프로파일로 붙여 시작한다
+      - 스크립트 안에 IAM 사용자의 액세스 키를 적어 둔다
+      - S3 버킷을 퍼블릭으로 연다
+      - 스크립트 맨 앞에 sudo 를 붙인다
+    answer: 0
+    explanation: AWS 문서는 사용자 데이터에서 AWS API를 부르려면 인스턴스 프로파일을 쓰라고 한다. 사용자 데이터는 인스턴스 안에서 IMDS로 그대로 읽히니 키를 적으면 노출된다. 버킷을 퍼블릭으로 여는 것은 과한 권한이다. sudo는 필요 없고(이미 root), 자격 증명 문제도 풀지 못한다.
+    difficulty: 2
+  - id: q-modified
+    type: multi
+    stem: EBS 루트 볼륨의 Linux 인스턴스에서 사용자 데이터에 관해 맞는 설명을 모두 고르세요.
+    choices:
+      - 사용자 데이터는 인스턴스가 중지된 상태에서만 수정할 수 있다
+      - 중지 후 사용자 데이터를 고치고 시작하면 새 스크립트가 자동으로 실행된다
+      - 스크립트 안에서 패키지 설치 명령은 -y 처럼 입력을 기다리지 않게 써야 한다
+      - 인스턴스로 AMI를 만들면 사용자 데이터가 AMI에 포함된다
+      - IMDS로 사용자 데이터를 읽으면 base64가 디코딩된 원본이 나온다
+    answer: [0, 2, 4]
+    explanation: 수정은 중지 상태에서만 된다. 고친 사용자 데이터는 시작해도 자동 실행되지 않는다. 스크립트는 대화형이 아니라 입력을 기다리는 명령은 안 된다. 사용자 데이터는 인스턴스 속성이라 AMI에 들어가지 않는다. IMDS와 콘솔은 자동으로 디코딩해 준다.
+    difficulty: 2
