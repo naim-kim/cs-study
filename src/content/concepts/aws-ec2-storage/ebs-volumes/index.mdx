@@ -1,0 +1,179 @@
+---
+id: ebs-volumes
+title: { ko: "EBS 볼륨·다중 연결", en: "EBS volumes and Multi-Attach" }
+goals: [saa]
+module: aws-ec2-storage
+order: 25
+kind: concept
+summary: "EBS 볼륨은 인스턴스 밖에 있는 영구 블록 스토리지다. 기본은 한 가용 영역(AZ) 안에서 복제되고, 볼륨과 인스턴스가 같은 AZ에 있어야 붙는다. 보통 인스턴스 하나에 붙지만 io1·io2·io2a는 Multi-Attach로 같은 AZ의 Nitro 인스턴스 최대 16대에 붙일 수 있다. 시작 때 만든 루트 볼륨은 기본값으로 종료 시 삭제된다."
+prerequisites: [block-file-object-storage]
+related: [ebs-snapshots, ebs-volume-types, instance-store, efs, ec2-basics]
+terms:
+  - { ko: EBS 볼륨, en: Amazon EBS volume, def: EC2 인스턴스에 붙여 하드 드라이브처럼 쓰는 내구성 있는 블록 수준 저장 장치. 인스턴스와 따로 존재한다. }
+  - { ko: 가용 영역, en: Availability Zone (AZ), def: 리전마다 여러 개 있는 격리된 위치. EBS 볼륨과 인스턴스는 같은 AZ에 있어야 연결된다. }
+  - { ko: 다중 연결, en: Multi-Attach, def: "볼륨 하나를 같은 AZ의 여러 Nitro 인스턴스에 동시에 붙이는 기능. io1·io2·io2a만 지원한다." }
+  - { ko: 종료 시 삭제, en: DeleteOnTermination, def: 인스턴스를 종료할 때 그 EBS 볼륨을 같이 지울지 정하는 볼륨별 속성. }
+  - { ko: 기본 암호화, en: encryption by default, def: 켜 두면 그 리전에서 새로 만드는 EBS 볼륨과 스냅샷 복사본을 자동으로 암호화하는 계정 설정. }
+  - { ko: EBS 최적화 인스턴스, en: EBS-optimized instance, def: EBS I/O에 전용 대역폭을 따로 주어 다른 트래픽과의 경합을 줄인 인스턴스. }
+  - { ko: 클러스터 파일 시스템, en: clustered file system, def: 여러 서버가 같은 블록 장치를 동시에 쓰도록 설계된 파일 시스템. AWS 문서가 Multi-Attach 볼륨에 쓰라고 권한다. }
+sources:
+  - { title: "Amazon EBS User Guide — Amazon EBS volumes", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Features and benefits of Amazon EBS volumes", url: "https://docs.aws.amazon.com/ebs/latest/userguide/EBSFeatures.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Attach an EBS volume to multiple EC2 instances using Multi-Attach", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html#considerations", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Preserve data when an instance is terminated", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Amazon EBS encryption", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Amazon EBS-optimized instance types", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Instance store temporary block storage", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Amazon EBS volume types (Multi-AZ volumes)", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html#vol-type-maz", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Amazon EBS Multi-AZ volumes", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — How Amazon EBS encryption works", url: "https://docs.aws.amazon.com/ebs/latest/userguide/how-ebs-encryption-works.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Enable Amazon EBS encryption by default", url: "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Make an Amazon EBS volume available for use", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-using-volumes.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Regions and Zones", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Change instance termination protection", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_ChangingDisableAPITermination.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Storage options for your Amazon EC2 instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Storage.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI Command Reference — ec2 create-volume / attach-volume (aws-cli 2.44.11 help)", url: "https://docs.aws.amazon.com/cli/latest/reference/ec2/create-volume.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Provisioned IOPS SSD volumes (io2 Block Express)", url: "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html#io2-block-express", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Amazon EBS snapshots", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html", accessed: 2026-12-31 }
+  - { title: "OSTEP ch. 40 — File System Implementation (40.2, 40.7)", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 3 (Task 3.1)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>EBS 볼륨은 "같은 AZ 안에서만 꽂았다 뺐다 할 수 있는, 인스턴스 밖의 영구 디스크"다. 보통 인스턴스 하나에 꽂고, io1·io2·io2a만 여러 대에 동시에 꽂을 수 있다.</Summary>
+
+```mermaid
+flowchart LR
+    subgraph aza["가용 영역 A"]
+      e1["EC2 인스턴스 1"]
+      e2["EC2 인스턴스 2<br/>(Nitro)"]
+      v1[("gp3 볼륨<br/>AZ 안에서 자동 복제")]
+      v2[("io2 볼륨<br/>Multi-Attach 켬")]
+      v1 --- e1
+      v2 --- e1
+      v2 --- e2
+    end
+    subgraph azb["가용 영역 B"]
+      e3["EC2 인스턴스 3"]
+    end
+    v1 -.->|"직접 연결 불가<br/>스냅샷으로 옮긴다"| e3
+```
+
+## 한눈에 보기
+
+- **블록 스토리지**: 붙이면 포맷 안 된 블록 장치로 보인다. 파일 시스템은 내가 만든다.
+- **AZ 범위**: 볼륨은 기본으로 한 AZ에 살고, 그 AZ 안에서 자동 복제된다. 볼륨과 인스턴스가 **같은 AZ**에 있어야 붙는다.
+- **인스턴스와 따로 산다**: 인스턴스를 중지해도, (설정에 따라) 종료해도 볼륨은 남는다. 남은 볼륨에는 계속 요금이 붙는다.
+- **연결 관계**: 인스턴스 하나에 볼륨 여러 개를 붙일 수 있다(개수 한도는 인스턴스 유형·크기에 따라 다르다). 볼륨 하나를 인스턴스 여러 대에 붙이는 것은 **io1·io2·io2a의 Multi-Attach**만 가능.
+- **종료 시 삭제 기본값**: 시작 때 만든 루트 볼륨은 삭제, 시작 후에 붙인 볼륨은 보존.
+- **암호화**: AES-256 + KMS 키. 저장 데이터와 인스턴스↔볼륨 구간 데이터를 함께 보호한다.
+
+## 설명
+
+### 무엇인가
+
+EBS 볼륨은 인스턴스에 붙여 물리 하드 드라이브처럼 쓰는 블록 수준 저장 장치다. 시스템 드라이브나 DB 저장소처럼 자주 바뀌는 데이터를 두는 주 저장소로 쓴다. 볼륨은 인스턴스 **밖에 있는**(off-instance) 저장소라, 인스턴스의 수명과 상관없이 따로 남을 수 있다.
+
+밖에 있다는 것은 I/O가 인스턴스 밖으로 나간다는 뜻이다. 그래서 EBS I/O와 인스턴스의 다른 트래픽이 대역폭을 다툴 수 있다. **EBS 최적화 인스턴스**는 EBS I/O에 전용 대역폭을 따로 주어 이 경합을 줄인다. 인스턴스 유형에 따라 기본으로 EBS 최적화이거나, 추가 요금을 내고 켜거나, 아예 지원하지 않는다.
+
+### AZ에 묶인다
+
+볼륨을 만들면 그 AZ 안에서 자동으로 복제되어, 하드웨어 부품 하나가 고장 나도 데이터를 잃지 않게 한다. 대신 볼륨과 인스턴스는 **같은 AZ**에 있어야 연결된다. 다른 AZ로 옮기려면 스냅샷을 만든 뒤 원하는 AZ에 새 볼륨으로 복원한다(`ebs-snapshots`).
+
+gp3·io2는 만들 때 **Multi-AZ 볼륨**으로 설정할 수도 있다. 모든 쓰기를 두 번째 AZ의 대기 복제본에 동기식으로 복제한다. 장애 조치(failover)는 **자동이 아니라** 사용자가 실행하며, 실행하면 대기 AZ가 활성으로 바뀐다. 대기 AZ의 인스턴스에 볼륨을 미리 붙여 둘 수는 있지만, 장애 조치 전에는 읽고 쓸 수 없다. 이 설정 없이 만든 볼륨은 단일 AZ에 저장된다. Multi-AZ 볼륨은 Multi-Attach를 지원하지 않고, gp3a·io2a는 Multi-AZ로 만들 수 없다.
+
+### 인스턴스 하나 vs Multi-Attach
+
+기본은 **볼륨 하나 ↔ 인스턴스 하나**다. 예외가 Multi-Attach다.
+
+- 지원 유형: **Provisioned IOPS SSD(io1, io2)와 io2a**뿐이다. gp2·gp3·st1·sc1은 안 된다.
+- 같은 AZ의 **Nitro 기반 인스턴스 최대 16대**. 붙은 인스턴스는 모두 읽기·쓰기 권한을 가진다.
+- Linux는 io1·io2·io2a, Windows는 io2·io2a만 지원한다.
+- **부팅 볼륨으로 만들 수 없다.** 인스턴스 시작 시점(콘솔·RunInstances)에는 켤 수 없다.
+- XFS·EXT4 같은 일반 파일 시스템은 여러 서버가 동시에 쓰도록 설계되지 않았다. 문서는 **클러스터 파일 시스템**을 쓰라고 하고, 쓰기 순서는 애플리케이션이 맞춰야 한다.
+
+### 종료하면 볼륨은?
+
+볼륨마다 `DeleteOnTermination` 속성이 있다. 기본값은 이렇다.
+
+| 볼륨 | 붙인 시점 | 기본 동작 |
+|---|---|---|
+| 루트 볼륨 | 시작할 때 | **삭제** |
+| 루트 볼륨 | 시작 후 | 보존 |
+| 데이터 볼륨 | 시작할 때(콘솔) | 보존 |
+| 데이터 볼륨 | 시작할 때(CLI) | 삭제 |
+| 데이터 볼륨 | 시작 후 | 보존 |
+
+이 표는 EC2 사용 설명서(Preserve data when an instance is terminated)의 것이다. **시작할 때 함께 붙인 데이터 볼륨**은 두 문서의 설명이 다르다. EBS 사용 설명서(Features and benefits)는 콘솔과 CLI를 나누지 않고, 시작 때 만들어 붙인 추가 볼륨은 기본으로 삭제되지 않는다고만 적는다. EC2 사용 설명서의 표는 콘솔이면 보존, CLI면 삭제라고 적는다. 두 문서가 일치하는 것은 "시작 때 만든 루트 볼륨은 삭제"와 "시작 후에 붙인 볼륨은 보존"이다.
+
+시작 때의 기본값은 AMI에 적힌 `DeleteOnTermination` 값에서 오고, 시작할 때 바꿀 수 있다. 그래서 문서는 시작한 뒤에 실제 값을 확인하라고 권한다. 보존된 볼륨은 다른 인스턴스에 다시 붙이거나 스냅샷을 뜰 수 있지만, 지우기 전까지 요금이 붙는다. Multi-Attach 볼륨은 **마지막으로 붙어 있던 인스턴스**의 설정을 따른다.
+
+### 암호화
+
+EBS 암호화는 AES-256과 AWS KMS 키를 쓴다. 암호화는 인스턴스를 호스팅하는 서버에서 일어나므로, 저장된 데이터와 **인스턴스↔볼륨 사이를 오가는 데이터**가 모두 보호된다. 모든 볼륨 유형과 모든 인스턴스 유형이 지원한다.
+
+- 암호화된 볼륨의 스냅샷, 그 스냅샷으로 만든 볼륨은 **자동으로 암호화**된다. 암호화를 해제할 수는 없다.
+- 기존 암호화 안 된 볼륨을 **바로 암호화할 수는 없다.** 스냅샷을 뜨고 → 그 스냅샷으로 암호화된 새 볼륨을 만든다(또는 스냅샷을 암호화해서 복사한다).
+- 리전 단위 **기본 암호화**를 켜면 그 리전에서 새로 만드는 볼륨과 스냅샷 복사본이 자동으로 암호화된다. 이미 있는 볼륨·스냅샷에는 영향이 없다.
+- 키를 지정하지 않으면 EBS 기본 KMS 키가 쓰인다. 따로 바꾸지 않았다면 AWS 관리형 키(`aws/ebs`)다. 키 교체·비활성화·접근 제어를 직접 하려면 고객 관리형 키를 쓴다.
+
+<Box kind="analogy">
+EBS 볼륨은 **외장 SSD**와 비슷하다. 컴퓨터(인스턴스)를 바꿔도 디스크는 그대로 남고, 다른 컴퓨터에 다시 꽂을 수 있다. 단, 케이블이 같은 방(AZ) 안까지만 닿는다.
+
+이 비유가 틀리는 지점: 진짜 외장 SSD는 한 장치에 한 개의 사본만 있지만, EBS 볼륨은 AZ 안에서 자동 복제된다. 또 io2 같은 볼륨은 케이블이 아니라 호스트의 EBS 전용 Nitro 카드를 거쳐 인스턴스 밖 EBS 서버와 통신한다.
+</Box>
+
+<Box kind="under">
+**블록 장치는 왜 보통 한 서버만 쓰게 할까?** 먼저 출처에 있는 사실이다. 파일 시스템은 비트맵·아이노드·디렉터리 블록을 고쳐 가며 공간을 나눠 준다(OSTEP 40장). 대부분의 파일 시스템은 중요한 블록을 **메모리(DRAM)에 적극적으로 캐시**하고, 쓰기도 메모리에 잠시 모았다가 디스크에 내린다(OSTEP 40.7). AWS 문서는 XFS·EXT4 같은 일반 파일 시스템이 여러 서버의 동시 접근용으로 설계되지 않았다며 클러스터 파일 시스템을 쓰라고 하고, Multi-Attach 볼륨이 쓰기 접근을 통제하는 **I/O 펜싱**(NVMe reservations)을 지원한다고 적는다.
+
+다음은 이 사실들을 이어 본 **추론**이다. OSTEP도 AWS 문서도 이 상황을 직접 설명하지는 않는다. 두 인스턴스가 같은 볼륨을 일반 파일 시스템으로 마운트했다고 생각해 보자. 각 OS는 상대가 자기 메모리에서 고친 비트맵을 볼 수 없다. 그러면 둘 다 "비어 있다"고 본 같은 블록을 서로 다른 파일에 내줄 수 있고, 파일 시스템 메타데이터가 서로 어긋날 수 있다.
+
+**인스턴스 스토어와의 차이.** 인스턴스 스토어는 호스트에 **물리적으로 붙은** 디스크라 인스턴스 요금에 포함되지만, 중지·최대 절전·종료 때 지워진다. EBS는 인스턴스 밖 EBS 인프라에 있는 논리 장치라 인스턴스와 따로 산다. EBS는 고객이 볼륨을 쓰기 전에 블록을 0이나 암호학적 의사난수 데이터로 채워 논리적으로 비워 둔다.
+</Box>
+
+<Box kind="misconception">
+"EBS 볼륨은 이미 복제되니 백업이 필요 없다"는 틀렸다. 이 복제는 **같은 AZ 안**에서 하드웨어 부품 하나가 고장 나는 경우에 대비한 것이다. AWS 문서는 EBS 데이터를 자동으로 백업하지 않으며, 정기적으로 스냅샷을 만드는 것은 사용자 책임이라고 분명히 적는다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **"다른 AZ의 인스턴스에 볼륨을 붙인다"**: 기본(단일 AZ) 볼륨은 직접 안 된다. 스냅샷 → 다른 AZ에 볼륨 복원이 답이다. 예외로 Multi-AZ 볼륨(gp3·io2)은 대기 AZ의 인스턴스에 미리 붙여 둘 수 있지만, 장애 조치 전에는 읽고 쓸 수 없다.
+- **"여러 인스턴스가 같은 블록 볼륨을 공유"**: Multi-Attach는 **io1·io2(·io2a)만**, 같은 AZ, Nitro, 최대 16대다. gp3로 Multi-Attach하는 보기는 오답이다. 그냥 "여러 서버가 파일 공유"라면 EFS가 더 맞는 경우가 많다.
+- **"종료 후에도 루트 볼륨 데이터를 남겨야 한다"**: 루트 볼륨의 `DeleteOnTermination`을 false로 둔다. 시작 후에 붙인 데이터 볼륨은 기본으로 남는다.
+- **"기존 암호화 안 된 볼륨을 암호화하라"**: 직접 켜는 스위치는 없다. 스냅샷 → 암호화된 볼륨으로 복원(또는 암호화 복사)이다. 앞으로 만들 볼륨은 기본 암호화로 해결한다.
+- 관련 출제 범위: Task 3.1 "용도에 맞는 스토리지 서비스(Amazon S3, Amazon EFS, Amazon EBS 등)".
+</Box>
+
+## 직접 해보기
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+# 1) ap-northeast-2a에 암호화된 100 GiB gp3 볼륨 만들기
+aws ec2 create-volume \
+    --availability-zone ap-northeast-2a \
+    --size 100 \
+    --volume-type gp3 \
+    --encrypted
+
+# 2) 같은 AZ의 인스턴스에 붙이기 (다른 AZ 인스턴스면 실패한다)
+aws ec2 attach-volume \
+    --volume-id vol-0123456789abcdef0 \
+    --instance-id i-0123456789abcdef0 \
+    --device /dev/sdf
+
+# 3) Multi-Attach 볼륨 만들기 (io2는 --iops 필수)
+aws ec2 create-volume \
+    --availability-zone ap-northeast-2a \
+    --size 100 \
+    --volume-type io2 \
+    --iops 3000 \
+    --multi-attach-enabled
+```
+
+모든 플래그는 `docker run --rm amazon/aws-cli ec2 create-volume help`, `... ec2 attach-volume help`(aws-cli 2.44.11)로 확인했다. 붙인 뒤에는 Linux 인스턴스 안에서 `lsblk`로 장치를 찾고, 빈 볼륨이면 파일 시스템을 만든 다음 마운트해야 쓸 수 있다.

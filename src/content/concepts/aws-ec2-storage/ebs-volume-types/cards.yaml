@@ -1,0 +1,45 @@
+cards:
+  - id: ssd-vs-hdd
+    front: EBS SSD 볼륨과 HDD 볼륨의 핵심 성능 지표는 각각?
+    back: SSD는 IOPS(작은 랜덤 I/O), HDD는 처리량(큰 순차 I/O).
+  - id: no-boot-hdd
+    front: 부팅 볼륨으로 쓸 수 없는 EBS 볼륨 유형은?
+    back: st1(처리량 최적화 HDD)과 sc1(콜드 HDD).
+  - id: gp3-baseline
+    type: cloze
+    front: gp3는 크기와 상관없이 기준 {{c1::3,000 IOPS}}와 {{c2::125 MiB/s}}가 저장 요금에 포함된다.
+  - id: gp3-independent
+    front: gp3와 gp2의 성능 결정 방식 차이는?
+    back: gp3는 IOPS·처리량을 크기와 따로 설정한다. gp2는 GiB당 3 IOPS로 크기에 비례한다.
+    why: 그래서 gp2는 IOPS를 올리려고 필요 없는 용량까지 사야 할 때가 있다.
+  - id: gp3-price
+    front: gp3의 GiB당 가격은 gp2와 비교해 어떤가?
+    back: 20% 낮다.
+  - id: gp2-burst
+    front: gp2 버스트는 어떤 볼륨이, 어디까지 하나?
+    back: 1 TiB보다 작은 볼륨이 I/O 크레딧을 써서 3,000 IOPS까지 버스트한다.
+  - id: gp2-max
+    type: cloze
+    front: gp2의 최대 IOPS는 {{c1::16,000}}이고, 5,334 GiB 이상에서 도달한다.
+  - id: io2-max
+    type: cloze
+    front: "문서 기준 2026-12-31, io2는 최대 {{c1::256,000}} IOPS와 {{c2::4,000}} MiB/s, 크기 최대 64 TiB다."
+  - id: io2-durability
+    type: reverse
+    front: 99.999% 내구성을 내는 EBS 볼륨 유형
+    back: io2 (그리고 io2a)
+  - id: io1-ratio
+    front: io1과 io2의 IOPS:GiB 최대 비율은?
+    back: io1은 50:1, io2는 1,000:1.
+  - id: piops-multiattach
+    front: Multi-Attach를 지원하는 볼륨 유형 계열은?
+    back: Provisioned IOPS SSD(io1, io2, io2a). 범용 SSD와 HDD는 지원하지 않는다.
+  - id: st1-use
+    front: st1은 어떤 작업에 맞나?
+    back: 자주 읽는 큰 순차 데이터. 빅데이터, 데이터 웨어하우스, 로그 처리, EMR·ETL.
+  - id: sc1-use
+    front: sc1은 어떤 작업에 맞나?
+    back: 드물게 읽고 저장 비용이 가장 중요한 데이터. EBS에서 가장 싼 HDD다.
+  - id: hdd-small-io
+    front: st1·sc1에서 작은 랜덤 I/O가 비효율적인 이유는?
+    back: 1 MiB 이하 I/O 하나가 1 MiB 크레딧으로 계산되기 때문이다. 순차 I/O는 1 MiB 단위로 합쳐 계산된다.

@@ -1,0 +1,81 @@
+questions:
+  - id: r-first-snapshot
+    type: short
+    stem: 볼륨에서 처음 만든 스냅샷은 전체 스냅샷인가, 증분 스냅샷인가?
+    answer: [전체 스냅샷, 전체, full, full snapshot]
+    explanation: 첫 스냅샷은 그때 쓰여 있던 블록을 모두 담는다. 두 번째부터 바뀐 블록만 담는 증분이다.
+  - id: r-restore-scope
+    type: short
+    stem: 스냅샷으로 새 볼륨을 만들 수 있는 위치는 어느 범위인가? (같은 AZ만 / 같은 리전의 아무 AZ)
+    answer: [같은 리전의 아무 AZ, 같은 리전, 리전의 모든 AZ, 리전]
+    explanation: 스냅샷 데이터는 리전의 모든 AZ에 복제되므로 같은 리전 어느 AZ에든 복원할 수 있다. 다른 리전은 먼저 복사해야 한다.
+  - id: r-archive-min
+    type: short
+    stem: 스냅샷 아카이브 계층의 최소 보관 기간은?
+    answer: [90일, "90", 90 days]
+    explanation: 90일 전에 지우거나 영구 복원하면 남은 일수만큼 아카이브 요금이 붙는다.
+  - id: r-archive-restore
+    type: short
+    stem: 아카이브된 스냅샷을 표준 계층으로 복원하는 데 최대 얼마나 걸릴 수 있나?
+    answer: [72시간, 72 hours, 3일]
+    explanation: 스냅샷 크기에 따라 최대 72시간이다. 급히 복원해야 하는 백업에는 맞지 않는다.
+  - id: r-rbin
+    type: short
+    stem: 실수로 지운 EBS 스냅샷을 보존 규칙 기간 안에 되살리는 기능은?
+    answer: [휴지통, Recycle Bin, 리사이클 빈]
+    explanation: 리전마다 보존 규칙을 만들면 규칙에 맞는 스냅샷이 지워져도 1–365일 동안 휴지통에 남는다.
+  - id: r-fsr
+    type: short
+    stem: 스냅샷으로 만든 볼륨이 생성 순간부터 완전히 초기화되어 최대 성능을 내게 하는 기능은?
+    answer: [빠른 스냅샷 복원, fast snapshot restore, FSR]
+    explanation: FSR은 스냅샷·AZ 쌍마다 켜며, 켜 둔 동안 과금된다.
+  - id: r-stored
+    type: short
+    stem: EBS 스냅샷이 저장되는 AWS 서비스는? (단, 사용자가 직접 접근할 수 없는 버킷)
+    answer: [Amazon S3, S3]
+    explanation: 스냅샷은 S3에 저장되지만 S3 콘솔·API로는 보이지 않고 EC2 콘솔·API로 관리한다.
+  - id: q-dr-region
+    type: mcq
+    stem: "요구 사항: 서울 리전 EC2의 EBS 데이터를 재해 복구용으로 도쿄 리전에서도 복원할 수 있어야 한다. 가장 알맞은 방법은?"
+    choices:
+      - 정기적으로 스냅샷을 만들어 도쿄 리전으로 복사한다
+      - 볼륨에 Multi-Attach를 켜고 도쿄 리전 인스턴스에 연결한다
+      - 스냅샷을 만들면 모든 리전에 자동 복제되므로 그대로 둔다
+      - 볼륨을 도쿄 리전 AZ로 바로 분리·연결한다
+    answer: 0
+    explanation: 스냅샷은 리전 안의 AZ에만 복제되므로 다른 리전에서 쓰려면 복사해야 한다. Multi-Attach는 같은 AZ 안에서만 된다. 볼륨은 AZ에 묶여 다른 리전 인스턴스에 붙일 수 없다.
+    difficulty: 1
+  - id: q-archive-fit
+    type: mcq
+    stem: "요구 사항: 규정 때문에 프로젝트 종료 시점의 EBS 스냅샷을 7년 보관해야 한다. 거의 꺼내지 않고, 꺼낼 때는 며칠이 걸려도 된다. 저장 비용을 가장 줄이는 방법은?"
+    choices:
+      - 스냅샷을 EBS 스냅샷 아카이브 계층으로 옮긴다
+      - 빠른 스냅샷 복원(FSR)을 켜 둔다
+      - 스냅샷으로 sc1 볼륨을 만들어 계속 유지한다
+      - 스냅샷을 휴지통 보존 규칙에 넣고 지운다
+    answer: 0
+    explanation: 아카이브 계층은 90일 이상 보관하는 드문 스냅샷의 비용을 최대 75% 줄이고, 복원에 최대 72시간이 걸려도 되는 조건과 맞는다. FSR은 성능 기능이라 오히려 비용이 늘어난다. 볼륨을 유지하면 볼륨 요금이 계속 붙는다. 휴지통 보존 기간은 최대 365일이라 7년 보관에 맞지 않는다.
+    difficulty: 2
+  - id: q-boot-fast
+    type: mcq
+    stem: "요구 사항: 대규모 행사 직전에 같은 AMI 스냅샷으로 볼륨 몇 개를 한 AZ에 만들어야 하고, 볼륨은 만들자마자 프로비저닝한 성능을 내야 한다. 무엇을 써야 하나?"
+    choices:
+      - 그 스냅샷에 해당 AZ의 빠른 스냅샷 복원(FSR)을 켠다
+      - 스냅샷을 아카이브 계층으로 옮긴다
+      - 스냅샷을 다른 리전으로 복사한다
+      - 휴지통 리전 수준 규칙을 만든다
+    answer: 0
+    explanation: FSR을 켠 스냅샷으로 만든 볼륨은 생성 시점에 완전히 초기화되어 첫 접근 지연이 없다(한 번에 만들 수 있는 수는 볼륨 생성 크레딧으로 제한된다). 아카이브된 스냅샷으로는 볼륨을 만들 수조차 없다. 리전 복사와 휴지통은 성능과 무관하다.
+    difficulty: 2
+  - id: q-snap-facts
+    type: multi
+    stem: EBS 스냅샷에 대한 설명으로 옳은 것을 모두 고르세요.
+    choices:
+      - 암호화된 볼륨의 스냅샷은 자동으로 암호화된다
+      - 볼륨이 인스턴스에 붙어 있지 않아도 스냅샷을 만들 수 있다
+      - AWS가 EBS 볼륨을 매일 자동으로 백업해 준다
+      - 스냅샷을 다른 리전으로 처음 복사하면 전체(비증분) 복사본이 생긴다
+      - 스냅샷 데이터는 S3 콘솔에서 객체로 내려받을 수 있다
+    answer: [0, 1, 3]
+    explanation: 암호화 상속, 분리된 볼륨의 스냅샷, 첫 리전 간 복사의 전체 복사는 맞다. AWS는 EBS를 자동 백업하지 않으며(DLM·AWS Backup으로 직접 설정), 스냅샷은 S3 콘솔에서 보이지 않는다.
+    difficulty: 2

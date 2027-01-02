@@ -1,0 +1,184 @@
+---
+id: ebs-snapshots
+title: { ko: "EBS 스냅샷", en: "EBS snapshots" }
+goals: [saa]
+module: aws-ec2-storage
+order: 26
+kind: concept
+summary: "EBS 스냅샷은 볼륨의 특정 시점 백업이다. 첫 스냅샷은 전체, 이후는 바뀐 블록만 담는 증분이며, 사용자가 직접 볼 수 없는 S3 버킷에 저장되고 리전의 모든 AZ에 복제된다. 그래서 같은 리전의 어느 AZ에든 볼륨으로 복원할 수 있고, 다른 리전으로 복사할 수 있다. 아카이브 계층, 휴지통, 빠른 스냅샷 복원이 비용·복구·성능을 보완한다."
+prerequisites: [ebs-volumes]
+related: [ebs-volume-types, ami, block-file-object-storage]
+terms:
+  - { ko: 스냅샷, en: EBS snapshot, def: EBS 볼륨 데이터의 특정 시점(point-in-time) 사본. 새 볼륨을 복원하는 데 필요한 정보를 모두 담는다. }
+  - { ko: 증분 백업, en: incremental backup, def: 직전 스냅샷 이후 바뀌거나 새로 쓴 블록만 저장하는 방식. 나머지는 이전 스냅샷을 참조한다. }
+  - { ko: 스냅샷 아카이브, en: EBS Snapshots Archive, def: 드물게 쓰는 스냅샷을 전체 스냅샷으로 바꿔 싸게 오래 보관하는 저장 계층. 쓰려면 표준 계층으로 복원해야 한다. }
+  - { ko: 휴지통, en: Recycle Bin, def: 보존 규칙에 맞는 EBS 볼륨·스냅샷·EBS 기반 AMI를 지운 뒤에도 정한 기간 동안 보관해 복구할 수 있게 하는 기능. }
+  - { ko: 빠른 스냅샷 복원, en: fast snapshot restore (FSR), def: 스냅샷·AZ 쌍마다 켜 두면 그 스냅샷으로 만든 볼륨이 생성 순간부터 완전히 초기화되어 바로 최대 성능을 내게 하는 기능. }
+  - { ko: 볼륨 초기화, en: volume initialization, def: 스냅샷으로 만든 볼륨에 데이터 블록을 S3에서 내려받아 쓰는 과정. 끝나기 전에는 I/O 지연이 늘 수 있다. }
+  - { ko: Data Lifecycle Manager, en: Amazon Data Lifecycle Manager, def: EBS 스냅샷 생성·보관을 정책으로 자동화하는 기능. }
+sources:
+  - { title: "Amazon EBS User Guide — Amazon EBS snapshots", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — How Amazon EBS snapshots work", url: "https://docs.aws.amazon.com/ebs/latest/userguide/how_snapshots_work.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Features and benefits of Amazon EBS volumes (Snapshots)", url: "https://docs.aws.amazon.com/ebs/latest/userguide/EBSFeatures.html#backup-benefit", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Copy an Amazon EBS snapshot", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-copy-snapshot.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Archive Amazon EBS snapshots", url: "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Considerations and limitations for archiving Amazon EBS snapshots", url: "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive-considerations.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Recover deleted resources with Recycle Bin", url: "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — How does Recycle Bin work?", url: "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-concepts.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Amazon EBS fast snapshot restore", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Amazon EBS fast snapshot restore volume creation credits", url: "https://docs.aws.amazon.com/ebs/latest/userguide/volume-creation-credits.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Automate backups with Amazon Data Lifecycle Manager", url: "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Initialize Amazon EBS volumes", url: "https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html", accessed: 2026-12-31 }
+  - { title: "Amazon EBS User Guide — Amazon EBS encryption", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI Command Reference — ec2 create-snapshot / copy-snapshot / modify-snapshot-tier / restore-snapshot-tier / enable-fast-snapshot-restores, rbin create-rule (aws-cli 2.44.11 help)", url: "https://docs.aws.amazon.com/cli/latest/reference/ec2/copy-snapshot.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 4 (Task 4.1, 4.3)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain4.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>스냅샷은 "AZ에 묶인 볼륨"을 "리전 전체에서 쓸 수 있는 증분 백업"으로 바꿔 준다. 그래서 AZ 이동, 리전 복사, 암호화 전환이 모두 스냅샷을 거친다.</Summary>
+
+```mermaid
+flowchart LR
+    v1[("볼륨<br/>AZ-a")] -->|"스냅샷 생성<br/>(증분)"| s["스냅샷<br/>표준 계층·리전 범위<br/>S3에 저장"]
+    s -->|"복원"| v2[("새 볼륨<br/>AZ-b")]
+    s -->|"복사(암호화 가능)"| s2["스냅샷<br/>다른 리전"]
+    s -->|"아카이브<br/>(전체 스냅샷으로 변환)"| ar["아카이브 계층<br/>최소 90일"]
+    ar -->|"복원 최대 72시간"| s
+    s -->|"삭제"| rb["휴지통<br/>보존 규칙 기간"]
+    rb -->|"복구"| s
+```
+
+## 한눈에 보기
+
+| 기능 | 핵심 |
+|---|---|
+| 스냅샷 | 특정 시점 백업. 첫 번째는 전체, 이후는 증분 |
+| 저장 위치 | 직접 접근할 수 없는 S3 버킷. 리전의 모든 AZ에 복제 |
+| 복원 | 같은 리전의 **아무 AZ**에나 새 볼륨으로 |
+| 복사 | 같은 리전 또는 **다른 리전**으로. 복사하며 암호화·키 변경 가능 |
+| 아카이브 | 최대 75% 저렴, 최소 90일, 복원 최대 72시간 |
+| 휴지통(Recycle Bin) | 지운 스냅샷을 1–365일 보관해 복구 |
+| 빠른 스냅샷 복원(FSR) | 복원한 볼륨이 처음부터 프로비저닝한 성능을 낸다. 스냅샷·AZ 쌍마다 과금 |
+
+## 설명
+
+### 증분 스냅샷
+
+스냅샷은 볼륨의 특정 시점 사본이다. 첫 스냅샷은 그 시점에 쓰여 있던 블록을 모두 담는 **전체 스냅샷**이다. 이후 스냅샷은 직전 스냅샷 이후 **바뀌거나 새로 쓴 블록만** 담고, 나머지는 이전 스냅샷을 참조한다.
+
+예를 들어 50 GiB 볼륨에 8 GiB가 쓰여 있다면 첫 스냅샷은 8 GiB다(볼륨 크기가 아니라 데이터 크기). 그 뒤 3 GiB를 고치면 두 번째 스냅샷은 3 GiB, 다시 1 GiB를 더하면 세 번째는 1 GiB다. 요금은 저장된 데이터 양으로 붙는다.
+
+증분이기 때문에 **스냅샷 하나를 지워도 비용이 줄지 않을 수 있다.** 그 스냅샷만 참조하던 데이터만 지워지고, 다른 스냅샷이 참조하는 데이터는 남는다. 삭제 과정이 이를 처리하므로 복원에는 가장 최근 스냅샷만 남겨도 된다.
+
+### 어디에, 어떤 범위로 저장되나
+
+스냅샷은 **사용자가 직접 접근할 수 없는 S3 버킷**에 저장된다. S3 콘솔이나 S3 API로는 볼 수 없고, EC2 콘솔·API로 관리한다. 스냅샷 데이터는 리전의 모든 AZ에 자동 복제된다. 그래서 볼륨은 AZ에 묶여 있어도, 스냅샷으로는 **같은 리전의 어느 AZ에든** 새 볼륨을 만들 수 있다. 볼륨이 인스턴스에 붙어 있지 않아도 스냅샷을 뜰 수 있다.
+
+AWS는 EBS 볼륨을 자동으로 백업하지 않는다. 정기 스냅샷은 사용자 책임이고, **Amazon Data Lifecycle Manager**나 **AWS Backup**으로 자동화할 수 있다.
+
+### 복사: 다른 리전, 다른 키
+
+완료(`completed`)된 스냅샷은 같은 리전이나 다른 리전으로 복사할 수 있다. 문서가 드는 용도는 새 리전 진출, 마이그레이션, 재해 복구, 암호화, 다른 계정으로의 보관이다.
+
+- 암호화 안 된 스냅샷을 **복사하면서 암호화**할 수 있고, 다른 KMS 키로 다시 암호화할 수도 있다.
+- 다른 리전으로 처음 복사하거나 새 KMS 키로 암호화하면 **전체(비증분) 복사본**이 생겨 저장 비용이 더 든다.
+- 사용자 태그는 복사되지 않는다. 정해진 시간 안에 끝나야 하면 **시간 기반 복사**(완료 시간을 15분 단위로 지정)를 쓸 수 있다.
+- 암호화된 볼륨의 스냅샷은 자동으로 암호화되고, 그 스냅샷으로 만든 볼륨도 암호화된다. 암호화된 스냅샷은 공개할 수 없고, 특정 계정에만 공유할 수 있다.
+
+### 스냅샷 아카이브
+
+**아카이브 계층**은 거의 꺼내지 않는 스냅샷을 오래 싸게 두는 곳이다. 90일 이상 보관할 스냅샷의 저장 비용을 최대 75% 줄인다.
+
+- 아카이브하면 증분 스냅샷이 **전체 스냅샷으로 바뀌어** 옮겨진다.
+- **최소 보관 기간 90일**. 그 전에 지우거나 영구 복원하면 남은 일수만큼 요금이 붙는다.
+- 표준 계층으로 **복원하는 데 최대 72시간**. 임시 복원(기간 지정)과 영구 복원이 있다.
+- 아카이브 상태로는 볼륨 생성, 공유, 복사, FSR이 안 된다. 먼저 복원해야 한다.
+- 월·분기·연 단위 스냅샷에 권장한다. 매일 뜨는 증분 스냅샷을 아카이브하면 오히려 비쌀 수 있다.
+
+### 휴지통(Recycle Bin)
+
+실수로 지운 리소스를 되살리는 기능이다. 리전마다 **보존 규칙**을 만들어 두면, 규칙에 맞는 리소스가 지워져도 정한 기간 동안 휴지통에 남고 그동안 언제든 복구할 수 있다.
+
+- 대상: EBS 볼륨(1–7일), EBS 스냅샷과 EBS 기반 AMI(1–365일).
+- 규칙 종류: **태그 수준**(지정한 태그가 붙은 것만) / **리전 수준**(그 리전의 해당 유형 전부, 제외 태그 가능).
+- 휴지통 자체는 추가 요금이 없지만, 휴지통 안의 스냅샷은 평소와 같은 요금이 붙는다.
+
+### 빠른 스냅샷 복원(FSR)과 초기화
+
+스냅샷으로 볼륨을 만들면 데이터 블록을 **S3에서 내려받아** 볼륨에 써야 한다(볼륨 초기화). 그동안은 I/O 지연이 늘고 성능이 떨어질 수 있다. 빈 볼륨은 초기화가 필요 없다.
+
+**FSR**을 켠 스냅샷으로 만든 볼륨은 생성 순간부터 완전히 초기화되어 프로비저닝한 성능을 바로 낸다.
+
+- 스냅샷마다, AZ마다 따로 켠다(스냅샷·AZ 쌍 하나 = FSR 하나).
+- 켜 둔 동안 분 단위로 과금되고 최소 1시간이다.
+- 리전당 최대 5개 스냅샷에 켤 수 있다(할당량).
+- 복사본이나 그 볼륨에서 새로 뜬 스냅샷에는 자동으로 켜지지 않는다.
+- 한계가 있다. 16 TiB 이하 스냅샷에만 켤 수 있다. 효과를 온전히 받는 볼륨 수는 스냅샷·AZ별 **볼륨 생성 크레딧**(버킷 최대 10)으로 정해지고, 크레딧이 없으면 FSR 효과 없이 만들어진다. 64,000 IOPS나 1,000 MiB/s를 넘게 프로비저닝한 볼륨은 직접 초기화하라고 문서가 권한다.
+
+FSR 대신 볼륨을 만들 때 **초기화 속도**(100–300 MiB/s)를 지정해 완료 시간을 예측 가능하게 할 수도 있고, `dd`·`fio`로 모든 블록을 한 번 읽어 직접 초기화할 수도 있다.
+
+<Box kind="analogy">
+증분 스냅샷은 **사진첩의 변경분 메모**와 같다. 첫 장은 방 전체 사진이고, 다음부터는 "책상 위치 바뀜"처럼 달라진 부분만 찍는다. 아무 날짜의 방도 첫 사진에 메모를 차례로 겹치면 재현된다.
+
+이 비유가 틀리는 지점: 사진첩은 첫 장을 버리면 끝이지만, EBS는 스냅샷을 지울 때 다른 스냅샷이 참조하는 블록은 남겨 둔다. 그래서 중간 스냅샷을 지워도 나중 스냅샷으로 복원할 수 있다.
+</Box>
+
+<Box kind="under">
+**블록 단위 변경 추적과 참조.** 볼륨은 블록 장치라, 스냅샷도 파일이 아니라 **블록**을 단위로 본다. 첫 스냅샷이 블록 전부를 저장하면, 다음 스냅샷은 그 사이에 쓰인 블록만 새로 저장하고 나머지 블록은 "이전 스냅샷의 이 블록"을 가리키는 참조로 채운다. 각 스냅샷은 그 시점 볼륨을 복원하는 데 필요한 정보를 모두 갖는다. 스냅샷을 지우면 그 스냅샷만 참조하던 데이터만 사라지고, 다른 스냅샷이 참조하는 데이터는 남는다. 참조 카운트(reference count)로 공유 블록을 관리하는 방식을 떠올리면 이해하기 쉽다. 다만 이것은 비유이고, AWS 문서가 내부 구현을 이렇게 밝힌 것은 아니다.
+
+**TRIM의 효과.** OS가 지운 블록을 TRIM으로 알려 주면, 그 뒤에 뜨는 스냅샷은 그 블록을 빼고 저장한다. 이미 만든 스냅샷은 바뀌지 않는다.
+
+**처음 읽는 블록이 느린 이유.** 스냅샷으로 만든 볼륨은 블록이 S3에서 모두 내려와 쓰이기 전까지 초기화 중이다. 그래서 어떤 블록에 처음 접근할 때 I/O 지연이 생길 수 있다. FSR은 이 초기화를 볼륨 생성 시점에 이미 끝내 두는 기능이다.
+</Box>
+
+<Box kind="misconception">
+"스냅샷은 S3에 저장되니 S3 콘솔에서 꺼낼 수 있다"는 틀렸다. 스냅샷은 사용자가 직접 접근할 수 없는 S3 버킷에 있고, S3 콘솔·API가 아니라 EC2 콘솔·API로 관리한다. 싸게 오래 두고 싶다면 스냅샷 전용 **아카이브 계층**을 쓴다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **"볼륨을 다른 AZ로 옮긴다"**: 스냅샷 → 원하는 AZ에 볼륨 복원. **"다른 리전으로"**: 스냅샷 → 다른 리전으로 **복사** → 그 리전에서 복원.
+- **"암호화 안 된 스냅샷·볼륨을 암호화"**: 복사할 때 암호화(또는 스냅샷으로 암호화된 볼륨 생성). 스냅샷의 KMS 키는 바꿀 수 없고, 복사본에 새 키를 지정한다.
+- **"몇 년 보관, 거의 안 씀, 비용 최소"**: 스냅샷 아카이브. 단 "급할 때 몇 분 안에 복원"이 조건이면 오답이다(복원 최대 72시간, 최소 90일).
+- **"실수로 지운 스냅샷을 되살린다"**: 휴지통(Recycle Bin) 보존 규칙. 규칙은 **지우기 전에** 있어야 한다.
+- **"복원한 볼륨이 처음부터 최대 성능이어야 한다"**: 빠른 스냅샷 복원(FSR). 스냅샷·AZ 쌍마다 따로 켜고, 켜 둔 시간만큼 과금된다는 점이 함정이 되기 쉽다.
+- 관련 출제 범위: Task 4.1 "백업 전략", "알맞은 백업·아카이브 솔루션 선택". 데이터베이스 쪽인 Task 4.3에는 "백업·보존 정책 설계(스냅샷 주기 등)"가 있다.
+</Box>
+
+## 직접 해보기
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+# 1) 스냅샷 만들기
+aws ec2 create-snapshot --volume-id vol-0123456789abcdef0 --description "daily backup"
+
+# 2) 서울(ap-northeast-2)에서 도쿄(ap-northeast-1)로 복사하며 암호화
+aws ec2 copy-snapshot \
+    --source-region ap-northeast-2 \
+    --source-snapshot-id snap-0123456789abcdef0 \
+    --region ap-northeast-1 \
+    --encrypted \
+    --kms-key-id alias/my-ebs-key
+
+# 3) 아카이브 계층으로 옮기기 / 7일 임시 복원하기
+aws ec2 modify-snapshot-tier --snapshot-id snap-0123456789abcdef0 --storage-tier archive
+aws ec2 restore-snapshot-tier --snapshot-id snap-0123456789abcdef0 --temporary-restore-days 7
+
+# 4) 특정 AZ에 빠른 스냅샷 복원 켜기
+aws ec2 enable-fast-snapshot-restores \
+    --availability-zones ap-northeast-2a \
+    --source-snapshot-ids snap-0123456789abcdef0
+
+# 5) 리전 수준 휴지통 규칙: 지운 스냅샷을 14일 보관
+aws rbin create-rule \
+    --resource-type EBS_SNAPSHOT \
+    --retention-period RetentionPeriodValue=14,RetentionPeriodUnit=DAYS
+```
+
+플래그와 값(`archive`, `EBS_SNAPSHOT`, `DAYS`)은 `docker run --rm amazon/aws-cli ec2 <command> help`와 `... rbin create-rule help`(aws-cli 2.44.11)로 확인했다. `--resource-tags`를 빼면 리전 수준 규칙이 된다.

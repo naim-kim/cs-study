@@ -1,0 +1,76 @@
+questions:
+  - id: r-az-scope
+    type: short
+    stem: EBS 볼륨은 어떤 범위 안의 인스턴스에만 붙일 수 있나?
+    answer: [같은 가용 영역, 같은 AZ, 가용 영역, AZ, Availability Zone]
+    explanation: 볼륨과 인스턴스는 같은 AZ에 있어야 한다. 다른 AZ로 옮기려면 스냅샷을 만들어 그 AZ에 볼륨을 복원한다.
+  - id: r-ma-types
+    type: short
+    stem: Multi-Attach를 지원하는 EBS 볼륨 유형 계열은? (SSD 계열 이름)
+    answer: [Provisioned IOPS SSD, 프로비저닝된 IOPS SSD, Provisioned IOPS, 프로비저닝된 IOPS, PIOPS SSD, "io1, io2, io2a", "io1·io2·io2a"]
+    explanation: io1·io2와 io2a(Provisioned IOPS Adaptive SSD)만 지원한다. gp2·gp3·st1·sc1은 지원하지 않는다.
+  - id: r-ma-max
+    type: short
+    stem: Multi-Attach 볼륨 하나를 붙일 수 있는 최대 인스턴스 수는?
+    answer: ["16", 16대]
+    explanation: 같은 AZ에 있는 Nitro 기반 인스턴스 최대 16대다.
+  - id: r-root-dot
+    type: short
+    stem: 시작할 때 만든 루트 볼륨을 종료 후에도 남기려면 어떤 속성을 false로 바꾸나?
+    answer: [DeleteOnTermination, 종료 시 삭제, Delete on termination]
+    explanation: 루트 볼륨은 기본값이 true라 종료 시 지워진다. 시작할 때나 실행 중에 false로 바꿀 수 있다.
+  - id: r-encrypt-path
+    type: short
+    stem: 암호화 안 된 기존 볼륨을 암호화하려면 먼저 무엇을 만들어야 하나?
+    answer: [스냅샷, snapshot, EBS 스냅샷]
+    explanation: 기존 볼륨을 직접 암호화할 수는 없다. 스냅샷을 만들고 그 스냅샷으로 암호화된 새 볼륨을 만든다.
+  - id: r-ma-fs
+    type: short
+    stem: AWS 문서가 Multi-Attach 볼륨에 XFS·EXT4 같은 일반 파일 시스템 대신 쓰라고 하는 파일 시스템 종류는?
+    answer: [클러스터 파일 시스템, clustered file system, 클러스터 FS]
+    explanation: 일반 파일 시스템은 여러 서버가 같은 블록 장치를 동시에 쓰는 상황을 위해 설계되지 않았다.
+  - id: q-cluster-db
+    type: mcq
+    stem: "요구 사항: 같은 AZ에 있는 Nitro 기반 Linux 인스턴스 4대에서 돌아가는 클러스터 애플리케이션이 하나의 블록 볼륨을 동시에 읽고 써야 한다. 애플리케이션이 쓰기 순서를 직접 관리한다. 어떤 구성이 맞나?"
+    choices:
+      - io2 볼륨에 Multi-Attach를 켜고 4대에 연결하며 클러스터 파일 시스템을 쓴다
+      - gp3 볼륨에 Multi-Attach를 켜고 4대에 연결한다
+      - st1 볼륨을 4대에 각각 연결하고 EXT4로 포맷한다
+      - 인스턴스마다 인스턴스 스토어를 쓰고 rsync로 맞춘다
+    answer: 0
+    explanation: Multi-Attach는 io1·io2·io2a만 지원하고, 같은 AZ의 Nitro 인스턴스 최대 16대까지 붙는다. 동시 쓰기에는 클러스터 파일 시스템이 필요하다. gp3와 st1은 Multi-Attach를 지원하지 않는다. 인스턴스 스토어는 공유되지 않고 임시다.
+    difficulty: 2
+  - id: q-keep-root
+    type: mcq
+    stem: "요구 사항: EC2 인스턴스 한 대의 루트 볼륨에 로그가 쌓인다. 인스턴스를 종료해도 이 볼륨을 남겨 나중에 분석하고 싶다. 무엇을 해야 하나?"
+    choices:
+      - 루트 볼륨의 DeleteOnTermination 속성을 false로 바꾼다
+      - 종료 방지(termination protection)를 켠다
+      - 루트 볼륨을 gp2에서 gp3로 바꾼다
+      - 루트 볼륨에 EBS 암호화를 켠다
+    answer: 0
+    explanation: 시작 때 만든 루트 볼륨은 DeleteOnTermination 기본값 때문에 종료 시 지워진다. false로 바꾸면 종료 후에도 남는다. 종료 방지는 콘솔·CLI·API로 종료하는 것을 막을 뿐 종료 후 볼륨 보존과는 다르다. 볼륨 유형과 암호화는 삭제 여부와 무관하다.
+    difficulty: 1
+  - id: q-encrypt-existing
+    type: mcq
+    stem: "요구 사항: 보안 감사에서 운영 중인 EC2의 암호화 안 된 데이터 볼륨을 암호화하라는 지적을 받았다. 가장 알맞은 절차는?"
+    choices:
+      - 볼륨의 스냅샷을 만들고, 그 스냅샷으로 암호화된 새 볼륨을 만들어 교체한다
+      - 볼륨 속성에서 Encrypted를 true로 바로 바꾼다
+      - 계정의 기본 암호화를 켜면 기존 볼륨도 자동으로 암호화된다
+      - 볼륨 유형을 io2로 바꾸면 자동으로 암호화된다
+    answer: 0
+    explanation: 기존 암호화 안 된 볼륨은 직접 암호화할 수 없다. 스냅샷 → 암호화된 볼륨 생성이 정석이다. 기본 암호화는 앞으로 만드는 볼륨에만 적용된다. 볼륨 유형 변경은 암호화와 무관하다.
+    difficulty: 2
+  - id: q-lost-cases
+    type: multi
+    stem: EBS 볼륨에 대한 설명으로 옳은 것을 모두 고르세요.
+    choices:
+      - 볼륨은 같은 AZ 안에서 자동으로 복제된다
+      - 인스턴스 하나에 EBS 볼륨 여러 개를 붙일 수 있다
+      - 기본(단일 AZ) 볼륨을 다른 AZ의 인스턴스에 바로 붙일 수 있다
+      - 인스턴스를 중지하면 EBS 볼륨의 데이터가 지워진다
+      - 암호화된 볼륨의 스냅샷은 자동으로 암호화된다
+    answer: [0, 1, 4]
+    explanation: AZ 안 자동 복제, 인스턴스당 여러 볼륨, 스냅샷 자동 암호화는 맞다. 단일 AZ 볼륨은 다른 AZ의 인스턴스에 붙일 수 없고, 중지해도 EBS 데이터는 남는다(중지 때 지워지는 것은 인스턴스 스토어다).
+    difficulty: 1

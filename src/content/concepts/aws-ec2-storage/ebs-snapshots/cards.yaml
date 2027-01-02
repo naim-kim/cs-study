@@ -1,0 +1,47 @@
+cards:
+  - id: incremental
+    front: EBS 스냅샷이 "증분"이라는 것은 무슨 뜻인가?
+    back: 첫 스냅샷은 쓰인 블록 전부를 담는 전체 스냅샷이고, 이후 스냅샷은 직전 스냅샷 이후 바뀌거나 새로 쓴 블록만 저장한다. 나머지는 이전 스냅샷을 참조한다.
+  - id: size-basis
+    front: 첫 스냅샷의 크기와 요금은 볼륨 크기와 데이터 크기 중 무엇으로 정해지나?
+    back: 볼륨에 쓰인 데이터 크기. 100 GiB 볼륨에 30 GiB만 쓰여 있으면 첫 스냅샷은 30 GiB다.
+  - id: storage-location
+    front: EBS 스냅샷은 어디에 저장되고, 어떻게 관리하나?
+    back: 사용자가 직접 접근할 수 없는 S3 버킷에 저장된다. S3 콘솔·API가 아니라 EC2 콘솔·API로 관리한다.
+  - id: region-scope
+    front: 스냅샷으로 볼륨을 복원할 수 있는 위치 범위는?
+    back: 같은 리전의 어느 AZ든. 스냅샷 데이터가 리전의 모든 AZ에 복제되기 때문이다.
+  - id: cross-region
+    front: 다른 리전에서 같은 볼륨이 필요하면?
+    back: 스냅샷을 다른 리전으로 복사한 뒤, 그 리전에서 볼륨으로 복원한다.
+  - id: delete-cost
+    front: 스냅샷 하나를 지워도 저장 비용이 줄지 않을 수 있는 이유는?
+    back: 증분이라, 지운 스냅샷의 블록 중 다른 스냅샷이 참조하는 것은 남기 때문이다. 그 스냅샷만 참조하던 데이터만 지워진다.
+  - id: archive-min
+    type: cloze
+    front: 스냅샷 아카이브의 최소 보관 기간은 {{c1::90일}}이고, 표준 계층으로 복원하는 데 최대 {{c2::72시간}}이 걸릴 수 있다.
+  - id: archive-full
+    front: 스냅샷을 아카이브하면 형태가 어떻게 바뀌나?
+    back: 증분 스냅샷이 전체 스냅샷으로 바뀌어 아카이브 계층으로 옮겨진다.
+  - id: archive-limits
+    front: 아카이브된 스냅샷으로 바로 할 수 없는 일은?
+    back: 볼륨 생성, 공유, 복사, 빠른 스냅샷 복원. 먼저 표준 계층으로 복원해야 한다.
+  - id: rbin-periods
+    type: cloze
+    front: 휴지통 보존 기간은 EBS 스냅샷·AMI가 {{c1::1–365일}}, EBS 볼륨이 {{c2::1–7일}}이다.
+  - id: rbin-rule-types
+    front: 휴지통 보존 규칙의 두 종류는?
+    back: 태그 수준 규칙(지정한 태그가 붙은 리소스만), 리전 수준 규칙(그 리전의 해당 유형 전부, 제외 태그 가능).
+  - id: fsr-what
+    front: 빠른 스냅샷 복원(FSR)은 무엇을 없애 주나?
+    back: 스냅샷으로 만든 볼륨에서 블록에 처음 접근할 때 생기는 I/O 지연. 볼륨이 생성 순간부터 완전히 초기화된다(볼륨 생성 크레딧이 남아 있을 때).
+  - id: fsr-billing
+    front: FSR은 어떤 단위로 켜고 과금되나?
+    back: 스냅샷·AZ 쌍마다 켜고, 켜 둔 동안 분 단위로 과금된다(최소 1시간).
+  - id: copy-encrypt
+    front: 암호화 안 된 스냅샷을 암호화하는 방법은?
+    back: 스냅샷을 복사하면서 암호화를 켠다(원하는 KMS 키 지정 가능).
+  - id: automate
+    type: reverse
+    front: EBS 스냅샷 생성을 정책으로 자동화하는 AWS 기능 두 가지
+    back: Amazon Data Lifecycle Manager, AWS Backup

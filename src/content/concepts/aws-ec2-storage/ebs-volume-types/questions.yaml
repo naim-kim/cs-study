@@ -1,0 +1,76 @@
+questions:
+  - id: r-no-boot
+    type: short
+    stem: 부팅 볼륨이 될 수 없는 EBS 볼륨 유형 두 가지는?
+    answer: [st1과 sc1, st1 sc1, "st1, sc1", HDD 볼륨]
+    explanation: HDD 볼륨인 st1·sc1은 부팅 볼륨을 지원하지 않는다. SSD 볼륨(gp3·gp2·io2·io1)은 모두 지원한다.
+  - id: r-gp3-base-iops
+    type: short
+    stem: gp3 볼륨에 크기와 상관없이 기본 포함된 IOPS는?
+    answer: ["3,000", "3000", 3000 IOPS]
+    explanation: gp3는 기준 3,000 IOPS와 125 MiB/s가 저장 요금에 포함되고, 그 이상은 크기와 따로 사서 늘린다.
+  - id: r-gp2-ratio
+    type: short
+    stem: gp2 볼륨의 기준 IOPS는 GiB당 몇 IOPS인가?
+    answer: ["3", 3 IOPS, GiB당 3]
+    explanation: gp2는 GiB당 3 IOPS로 최소 100, 최대 16,000 IOPS다. 1 TiB보다 작으면 3,000 IOPS까지 버스트한다.
+  - id: r-cheapest
+    type: short
+    stem: 드물게 읽는 데이터를 위한 가장 싼 HDD 볼륨 유형은?
+    answer: [sc1, Cold HDD, 콜드 HDD]
+    explanation: sc1은 가장 싼 HDD 볼륨이다. 자주 읽는 처리량 위주 데이터는 st1이다.
+  - id: r-io2-arch
+    type: short
+    stem: 2025-04-30부터 모든 io2 볼륨이 올라가 있는 차세대 EBS 스토리지 서버 구조의 이름은?
+    answer: [Block Express, 블록 익스프레스, EBS Block Express]
+    explanation: Block Express 서버는 Nitro 인스턴스와 SRD 프로토콜로 통신해 지연과 지연 변동을 줄인다.
+  - id: r-hdd-metric
+    type: short
+    stem: st1·sc1 같은 HDD 볼륨에서 성능을 정의하는 지표는? (IOPS / 처리량)
+    answer: [처리량, throughput, MiB/s]
+    explanation: HDD 볼륨은 큰 순차 I/O의 처리량으로, SSD 볼륨은 작은 랜덤 I/O의 IOPS로 성능을 정의한다.
+  - id: q-log-analytics
+    type: mcq
+    stem: "요구 사항: EC2에서 매일 수 TB의 로그 파일을 처음부터 끝까지 순서대로 읽어 분석한다. 부팅 볼륨이 아닌 데이터 볼륨이고, 비용을 낮추고 싶다. 가장 알맞은 볼륨 유형은?"
+    choices:
+      - st1 (처리량 최적화 HDD)
+      - io2 (Provisioned IOPS SSD)
+      - sc1 (콜드 HDD)
+      - gp2 (범용 SSD)
+    answer: 0
+    explanation: 자주 읽는 큰 순차 데이터에는 처리량 중심의 저비용 HDD인 st1이 맞는다. io2는 작은 I/O의 IOPS와 낮은 지연이 필요한 작업용 SSD라 이 요구와 맞지 않는다. sc1은 드물게 읽는 데이터용이라 매일 여러 번 스캔하기에는 처리량 상한이 낮다. gp2는 작은 랜덤 I/O용 SSD다.
+    difficulty: 2
+  - id: q-db-iops
+    type: mcq
+    stem: "요구 사항: Nitro 인스턴스에서 도는 핵심 OLTP 데이터베이스가 볼륨 하나에서 꾸준히 150,000 IOPS와 서브밀리초 지연을 필요로 한다. 어떤 볼륨 유형이 맞나?"
+    choices:
+      - io2
+      - gp3
+      - gp2
+      - st1
+    answer: 0
+    explanation: "문서 기준 2026-12-31 gp3 최대는 80,000 IOPS, gp2는 16,000 IOPS라 150,000을 낼 수 없다. io2는 Nitro 인스턴스에서 최대 256,000 IOPS와 평균 500마이크로초 미만 지연을 낸다. st1은 처리량 중심 HDD다."
+    difficulty: 2
+  - id: q-cheap-boot
+    type: mcq
+    stem: "요구 사항: 개발용 EC2의 부팅 볼륨 비용을 낮추고 싶다. 성능 요구는 낮다. 가능한 선택 중 알맞은 것은?"
+    choices:
+      - gp3 (필요하면 기준 성능만 사용)
+      - sc1
+      - st1
+      - io1
+    answer: 0
+    explanation: st1·sc1은 부팅 볼륨이 될 수 없다. io1은 I/O가 많은 작업을 위해 IOPS를 따로 프로비저닝하는 유형이라 성능 요구가 낮은 이 경우와 맞지 않는다. gp3는 부팅 볼륨으로 쓸 수 있고, 기준 3,000 IOPS·125 MiB/s가 포함되며 GiB당 가격이 gp2보다 낮다.
+    difficulty: 1
+  - id: q-type-facts
+    type: multi
+    stem: "문서 기준 2026-12-31, EBS 볼륨 유형에 대한 설명으로 옳은 것을 모두 고르세요."
+    choices:
+      - gp3는 볼륨 크기와 따로 IOPS와 처리량을 늘릴 수 있다
+      - io1과 io2는 Multi-Attach를 지원한다
+      - gp2는 크기와 상관없이 기준 3,000 IOPS를 준다
+      - sc1은 부팅 볼륨으로 쓸 수 있다
+      - st1·sc1은 작은 랜덤 I/O보다 큰 순차 I/O에 맞다
+    answer: [0, 1, 4]
+    explanation: gp3의 독립 설정, io1·io2의 Multi-Attach, HDD의 순차 I/O 적합성은 맞다. 크기와 상관없이 3,000 IOPS를 주는 것은 gp3이고, gp2는 GiB당 3 IOPS다(작은 볼륨은 3,000까지 버스트). sc1은 부팅 볼륨이 될 수 없다.
+    difficulty: 2

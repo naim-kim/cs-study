@@ -1,0 +1,47 @@
+cards:
+  - id: three-units
+    front: 블록·파일·객체 스토리지는 각각 무엇을 단위로 내주나?
+    back: 블록은 주소 붙은 같은 크기의 블록, 파일은 디렉터리 트리 속 경로가 있는 파일, 객체는 데이터와 메타데이터를 묶은 객체(버킷+키로 찾음).
+  - id: who-owns-fs
+    front: EBS 볼륨을 붙였을 때 파일 시스템은 누가 만들고 관리하나?
+    back: 인스턴스 안의 OS(사용자). EBS는 포맷 안 된 블록 장치로 보이고, ext4·NTFS 같은 파일 시스템을 직접 만든다.
+    why: 블록 스토리지는 블록 번호 단위 읽기·쓰기만 알고 파일 개념은 모르기 때문이다.
+  - id: aws-mapping
+    front: AWS 스토리지를 블록·파일·객체로 나누면?
+    back: 블록 = EBS·인스턴스 스토어, 파일 = EFS·FSx, 객체 = S3.
+  - id: s3-addressing
+    type: cloze
+    front: S3 객체는 {{c1::버킷}} + {{c2::키}}(+ 버전 ID) 조합으로 유일하게 가리킨다.
+  - id: s3-protocol
+    front: S3에 접근하는 기본 인터페이스는?
+    back: HTTP 기반 REST API. AWS SDK는 이 REST API를 감싼 라이브러리다.
+  - id: efs-protocol
+    type: reverse
+    front: Amazon EFS가 지원하는 파일 프로토콜
+    back: NFS(NFSv4.0·NFSv4.1)
+  - id: fsx-windows-protocol
+    type: reverse
+    front: FSx for Windows File Server가 쓰는 파일 프로토콜
+    back: SMB
+  - id: shared-files
+    front: 여러 인스턴스가 같은 파일을 동시에 읽고 써야 하면 어떤 스토리지 유형이 맞나?
+    back: 파일 스토리지(EFS, FSx). 파일 시스템을 서버 쪽이 관리하므로 여러 클라이언트가 같은 경로를 공유한다.
+  - id: lba
+    front: LBA(논리 블록 주소)란?
+    back: 장치의 블록을 0부터 시작하는 정수 번호 하나로 가리키는 주소 방식.
+  - id: inode-contents
+    front: 아이노드(inode)에 들어 있는 것은?
+    back: 파일의 메타데이터(크기, 소유자, 권한, 접근·수정 시간 등)와 데이터 블록 위치를 가리키는 포인터.
+  - id: name-in-dirent
+    front: 파일 이름은 아이노드와 디렉터리 중 어디에 저장되나?
+    back: 디렉터리의 데이터 블록. 디렉터리는 (이름, 아이노드 번호) 쌍의 목록이다.
+    why: 그래서 하드 링크처럼 이름 여러 개가 아이노드 하나를 가리킬 수 있다.
+  - id: root-inode
+    type: cloze
+    front: 경로 탐색은 루트 디렉터리에서 시작하고, 대부분의 UNIX 파일 시스템에서 루트 아이노드 번호는 {{c1::2}}번이다.
+  - id: indirect-pointer
+    front: 간접 포인터(indirect pointer)는 무엇을 가리키나?
+    back: 사용자 데이터가 아니라 "포인터들이 담긴 블록"을 가리킨다. 직접 포인터만으로는 담을 수 없는 큰 파일을 위해 쓴다.
+  - id: instance-store-temp
+    front: 인스턴스 스토어 데이터는 언제 사라지나?
+    back: 인스턴스를 중지, 최대 절전, 종료할 때.

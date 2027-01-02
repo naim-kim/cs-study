@@ -1,0 +1,45 @@
+cards:
+  - id: what-ebs
+    front: EBS 볼륨이란?
+    back: EC2 인스턴스에 붙여 하드 드라이브처럼 쓰는 내구성 있는 블록 수준 저장 장치. 인스턴스와 따로 존재한다.
+  - id: same-az
+    front: EBS 볼륨을 붙일 수 있는 인스턴스의 조건(위치)은?
+    back: 볼륨과 같은 가용 영역(AZ)에 있는 인스턴스.
+    why: 기본(단일 AZ) 볼륨은 한 AZ 안에서만 복제·저장되기 때문이다. 다른 AZ로는 스냅샷으로 옮긴다.
+  - id: az-replication
+    front: 단일 AZ EBS 볼륨의 자동 복제는 무엇에 대비한 것인가?
+    back: 같은 AZ 안에서 하드웨어 부품 하나가 고장 나는 경우.
+  - id: multi-attach-types
+    type: cloze
+    front: Multi-Attach를 지원하는 볼륨 유형은 {{c1::io1}}, {{c2::io2}}, io2a뿐이다.
+  - id: multi-attach-limit
+    type: cloze
+    front: Multi-Attach 볼륨은 같은 AZ의 {{c1::Nitro}} 기반 인스턴스 최대 {{c2::16}}대에 붙일 수 있다.
+  - id: multi-attach-fs
+    front: Multi-Attach 볼륨에 XFS·EXT4를 쓰면 안 되는 이유와 대안은?
+    back: 일반 파일 시스템은 여러 서버가 동시에 접근하도록 설계되지 않았다. AWS 문서는 클러스터 파일 시스템을 쓰라고 하고, 쓰기 순서는 애플리케이션이 맞춰야 한다.
+  - id: multi-attach-boot
+    front: Multi-Attach 볼륨을 부팅 볼륨으로 쓸 수 있나?
+    back: 아니다. Multi-Attach 볼륨은 부팅 볼륨으로 만들 수 없다.
+  - id: dot-root-default
+    front: 인스턴스 시작 때 만든 루트 볼륨의 DeleteOnTermination 기본값은?
+    back: true(삭제). 종료하면 루트 볼륨도 지워진다.
+  - id: dot-data-default
+    front: 시작 후에 붙인 데이터 볼륨은 인스턴스 종료 시 기본적으로 어떻게 되나?
+    back: 보존된다. 지우기 전까지 요금이 계속 붙는다.
+  - id: encrypt-scope
+    front: EBS 암호화가 보호하는 데이터 범위는?
+    back: 볼륨에 저장된 데이터, 인스턴스와 볼륨 사이를 오가는 데이터, 그 볼륨의 스냅샷과 그 스냅샷으로 만든 볼륨.
+  - id: encrypt-existing
+    front: 암호화 안 된 기존 EBS 볼륨을 암호화하는 방법은?
+    back: 직접은 안 된다. 스냅샷을 만들고, 그 스냅샷으로 암호화된 새 볼륨을 만든다(또는 스냅샷을 암호화해 복사).
+  - id: encrypt-default-key
+    type: reverse
+    front: EBS가 리전마다 자동으로 만들어 기본 암호화 키로 쓰는 AWS 관리형 KMS 키의 별칭
+    back: aws/ebs
+  - id: ebs-optimized
+    front: EBS 최적화 인스턴스는 무엇을 해 주나?
+    back: EBS I/O에 전용 대역폭을 따로 주어 인스턴스의 다른 트래픽과의 경합을 줄인다.
+  - id: ebs-vs-instance-store
+    front: EBS와 인스턴스 스토어의 가장 큰 차이는?
+    back: EBS는 인스턴스 밖의 영구 저장소라 인스턴스와 따로 남는다. 인스턴스 스토어는 호스트에 물리적으로 붙은 임시 디스크라 중지·최대 절전·종료 때 지워진다.
