@@ -1,0 +1,154 @@
+---
+id: ami
+title: { ko: AMI(Amazon Machine Image), en: Amazon Machine Image (AMI) }
+goals: [saa]
+module: aws-ec2-storage
+order: 27
+kind: concept
+summary: AMI는 인스턴스를 띄우는 데 필요한 소프트웨어와 블록 디바이스 매핑을 담은 이미지다. 리전마다 따로 있어 다른 리전에서 쓰려면 복사해야 하고, 인스턴스에서 직접 만들어 골든 AMI로 부팅 시간을 줄일 수 있다.
+prerequisites: [ec2-basics]
+related: [ec2-user-data, ebs-snapshots, ebs-volumes, instance-store, efs]
+terms:
+  - { ko: AMI, en: Amazon Machine Image, def: EC2 인스턴스를 설정하고 부팅하는 데 필요한 소프트웨어와 블록 디바이스 매핑을 담은 이미지. }
+  - { ko: 블록 디바이스 매핑, en: block device mapping, def: 인스턴스에 붙일 EBS·인스턴스 스토어 볼륨과 그 디바이스 이름을 적은 목록. AMI와 시작 요청에 들어간다. }
+  - { ko: 시작 권한, en: launch permissions, def: "누가 그 AMI로 인스턴스를 띄울 수 있는지 정하는 설정. public·explicit·implicit 세 가지가 있다." }
+  - { ko: EBS 기반 AMI, en: Amazon EBS-backed AMI, def: 루트 볼륨이 EBS 스냅샷에서 만들어지는 AMI. 지금 권장되는 방식이다. }
+  - { ko: 골든 AMI, en: golden AMI, def: 애플리케이션 인스턴스가 모두 원하는 대로 동작하도록 미리 구성해 둔 AMI. 산출물을 AMI에 미리 넣는 작업을 AWS 백서는 프리베이킹(prebaking)이라 부른다. }
+  - { ko: 프리베이킹, en: prebaking, def: 애플리케이션 산출물의 상당 부분을 AMI 안에 미리 넣어 두는 것. 부팅 후 설치 시간을 줄인다. }
+  - { ko: 부트스트래핑, en: bootstrapping, def: 인스턴스가 시작될 때마다 애플리케이션·의존성·사용자 정의를 설치하는 것. 사용자 데이터로 시작 시 스크립트를 실행해 할 수 있다. }
+sources:
+  - { title: "Amazon EC2 User Guide — Amazon Machine Images in Amazon EC2", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — AMI types and characteristics", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ComponentsAMIs.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Create an Amazon EBS-backed AMI", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/creating-an-ami-ebs.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Copy an Amazon EC2 AMI", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/CopyingAMIs.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — How Amazon EC2 AMI copy works", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-ami-copy-works.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Understand shared AMI usage", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/sharing-amis.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Paid AMIs in the AWS Marketplace", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/paid-amis.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Run commands when you launch an EC2 instance with user data input", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Add instance store volumes to an EC2 instance (block device mappings)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/add-instance-store-volumes.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Block device mappings for volumes on Amazon EC2 instances", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html", accessed: 2026-12-31 }
+  - { title: "AWS Whitepaper: Overview of Deployment Options on AWS — Prebaking vs. bootstrapping AMIs", url: "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/prebaking-vs.-bootstrapping-amis.html", accessed: 2026-12-31 }
+  - { title: "AMS Advanced Application Developer's Guide — Immutable deployment with a golden AMI", url: "https://docs.aws.amazon.com/managedservices/latest/appguide/ex-immute-gold-ami.html", accessed: 2026-12-31 }
+  - { title: "Linux man-pages — fsfreeze(8)", url: "https://man7.org/linux/man-pages/man8/fsfreeze.8.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI Command Reference — ec2 create-image", url: "https://docs.aws.amazon.com/cli/latest/reference/ec2/create-image.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 3 (Task 3.2)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>AMI는 "인스턴스 붕어빵 틀"이다. 리전 안에서만 쓰이므로 다른 리전에는 복사해 가고, 미리 구워 둔 골든 AMI는 부팅 후 설치 시간을 줄여 준다.</Summary>
+
+```mermaid
+flowchart LR
+    A["기존 AMI ①"] -->|시작 launch| B["인스턴스 ①"]
+    B -->|"사용자 정의(설치·설정)"| B
+    B -->|"이미지 생성(create image)<br/>기본: 재부팅"| C["AMI ②<br/>+ EBS 스냅샷<br/>+ 블록 디바이스 매핑"]
+    C -->|시작| D["인스턴스 여러 대<br/>같은 구성"]
+    C -->|"복사(copy-image)"| E["다른 리전의 AMI<br/>(새 AMI ID)"]
+    C -->|"시작 권한 공유"| F["다른 계정·조직"]
+```
+
+## 한눈에 보기
+
+- AMI 하나에는 부팅용 **소프트웨어**와 붙일 볼륨을 적은 **블록 디바이스 매핑**이 들어 있다. EBS 기반 AMI는 루트 볼륨 정보를 **EBS 스냅샷**으로 갖는다.
+- AMI는 **리전**·OS·프로세서 아키텍처·루트 볼륨 유형·가상화 유형에 묶인다. 다른 리전에서 쓰려면 **복사**한다.
+- 출처는 네 가지: AWS 제공, 공개(public), 나와 공유된 AMI, **AWS Marketplace**에서 산 AMI. 그리고 내가 만든 AMI.
+- 인스턴스에서 AMI를 만들면 기본적으로 **재부팅**한다. `--no-reboot`로 끌 수 있지만 파일 시스템 무결성은 보장되지 않는다.
+- **골든 AMI**(프리베이킹)는 인스턴스가 떠서 일을 시작하기까지의 시간을 줄이고, **사용자 데이터**(부트스트래핑)는 시작할 때마다 설치·설정한다. 둘을 섞어 쓸 수 있다.
+
+## 설명
+
+### AMI에는 무엇이 들어 있나
+
+AMI는 EC2 인스턴스를 설정하고 부팅하는 데 필요한 소프트웨어를 담은 이미지다. 여기에 **블록 디바이스 매핑**이 함께 들어 있어서, 새 인스턴스에 어떤 볼륨을 붙일지도 정해 둔다. 인스턴스를 시작할 때는 반드시 AMI를 골라야 하고, 고른 인스턴스 유형과 호환되어야 한다.
+
+EBS 기반 AMI라면 루트 볼륨 내용이 EBS 스냅샷으로 저장된다. 이 AMI로 인스턴스를 띄우면 EC2가 그 스냅샷에서 새 EBS 루트 볼륨을 만든다. 같은 AMI 하나로 같은 구성의 인스턴스를 여러 대 띄울 수 있다.
+
+### 시작 권한: 누가 쓸 수 있나
+
+**시작 권한**(launch permissions)은 AMI 소유자만 정할 수 있다.
+
+| 시작 권한 | 뜻 |
+|---|---|
+| public | 모든 AWS 계정에 허용 |
+| explicit | 특정 계정·조직·OU에만 허용 |
+| implicit | 소유자는 당연히 사용 가능 |
+
+공유 AMI는 "남이 만든 코드"처럼 다뤄야 한다. AWS는 다른 사용자가 공유한 AMI의 무결성이나 보안을 보증하지 않는다. 콘솔에서는 Amazon이나 검증된 파트너가 소유한 공개 AMI에 **Verified provider** 표시가 붙는다.
+
+**AWS Marketplace**의 유료 AMI는 일반 AMI와 똑같이 띄운다. 요금은 AMI 소유자가 정한 요율에 EC2 같은 표준 사용 요금이 더해진다.
+
+### AMI는 리전 리소스다: 복사
+
+AMI는 리전마다 따로 있다. 어떤 리전에서 인스턴스를 띄우려면 그 리전에 AMI가 있어야 한다. 그래서 여러 리전에서 같은 구성을 쓰려면 원본 리전에서 각 대상 리전으로 **복사**한다. 복사본은 새 AMI다.
+
+복사할 때 주의할 점이 있다. **시작 권한은 복사되지 않는다**. 복사가 끝난 뒤 새 AMI에 다시 붙여야 한다. 복사 작업 자체는 (완료 시간을 지정하지 않으면) 무료지만, EBS 기반 AMI는 새로 생기는 스냅샷의 저장 요금이 붙는다. 복사할 때 대상 스냅샷을 암호화하거나 다른 KMS 키로 다시 암호화할 수도 있다.
+
+### 인스턴스에서 AMI 만들기와 재부팅
+
+인스턴스를 원하는 대로 설치·설정한 뒤 **이미지 생성**을 하면, EC2가 루트 볼륨과 붙어 있는 다른 EBS 볼륨의 스냅샷을 만들고 AMI를 자동 등록한다.
+
+기본 동작은 **인스턴스를 껐다가 재부팅**하는 것이다. 데이터가 멈춘 상태에서 스냅샷을 떠야 일관된 이미지가 나오기 때문이다. 재부팅을 끄는 옵션(콘솔의 **Reboot instance** 해제, CLI의 `--no-reboot`)도 있다. 인스턴스는 꺼지지 않지만, AWS는 이때 만든 이미지의 **파일 시스템 무결성을 보장하지 않는다**. 다만 XFS처럼 활동을 얼렸다 풀 수 있는 파일 시스템은, 그렇게 얼려 두면 재부팅 없이 이미지를 만들어도 안전하다고 AWS 문서는 설명한다.
+
+인스턴스 스토어 데이터는 EBS 기반 AMI에 들어가지 않는다. 새 인스턴스의 인스턴스 스토어 볼륨은 빈 상태로 시작한다. 사용자 데이터도 인스턴스 속성이라 AMI에 포함되지 않는다. 스냅샷 요금은 AMI 등록을 해제하고 스냅샷을 지울 때까지 계속 붙는다.
+
+### 골든 AMI vs 사용자 데이터
+
+인스턴스가 시작될 때마다 애플리케이션과 의존성을 설치하는 것을 **부트스트래핑**이라 한다. 설치할 것이 크고 복잡하면 배포와 스케일링이 느려진다. 반대로 애플리케이션 산출물의 상당 부분을 AMI에 미리 넣어 두는 것을 **프리베이킹**이라 한다. 애플리케이션 인스턴스가 모두 원하는 대로 동작하도록 미리 구성해 두고 새 인스턴스를 그 이미지로 띄우는 AMI를 AWS 문서는 골든 AMI(golden AMI)라 부른다. 프리베이킹하면 인스턴스가 뜨고 일을 시작하기까지의 시간이 줄어든다.
+
+둘은 섞어 쓸 수 있다. 무거운 설치는 AMI에 굽고, 환경마다 다른 설정값만 사용자 데이터로 넣는 식이다.
+
+<Box kind="analogy">
+AMI는 **붕어빵 틀**이다. 틀(AMI) 하나로 똑같은 붕어빵(인스턴스)을 계속 찍어 낸다. 골든 AMI는 팥까지 미리 채워 둔 틀이라 굽기만 하면 된다. 사용자 데이터는 구운 뒤에 슈가파우더를 뿌리는 단계다.
+
+이 비유가 틀리는 지점: 붕어빵 틀은 들고 다니면 어디서나 쓰지만, AMI는 **리전 밖으로 나가려면 복사**해야 하고 복사본은 새 ID를 가진 별개의 AMI다. 또 틀을 만들 때 원본 인스턴스가 재부팅될 수 있다.
+</Box>
+
+<Box kind="under">
+**블록 디바이스 매핑.** 블록 디바이스 매핑은 "이 디바이스 이름에 이 볼륨을 붙여라"라는 표다. 루트 볼륨 항목은 항상 들어 있다. EBS 볼륨 항목에는 볼륨을 만들 스냅샷 ID나 크기를, 인스턴스 스토어 항목에는 `ephemeral0` 같은 가상 디바이스 이름을 적는다. 인스턴스를 시작할 때 블록 디바이스 매핑을 따로 지정하면 AMI에 적힌 매핑을 덮어쓴다.
+
+**왜 재부팅이 기본인가.** 재부팅하지 않고 만든 스냅샷에는 그 시점까지 볼륨에 쓰인 데이터만 들어간다. 버퍼나 메모리에만 있고 아직 볼륨에 안 내려간 데이터는 빠진다(crash-consistent 스냅샷). 그래서 EC2는 기본값으로 인스턴스를 재부팅해, 데이터가 멈춘(at rest) 상태에서 스냅샷을 뜬다.
+
+Linux의 `fsfreeze`는 재부팅 없이 파일 시스템을 얼린다. 얼리면 진행 중인 트랜잭션은 끝까지 마치고, 새 `write(2)` 호출은 막고, dirty 데이터·메타데이터·로그를 모두 디스크에 쓴다. 그 결과 디스크에 안정된 이미지가 남는다. XFS도 이 얼리기를 지원하는 파일 시스템이고, AWS 문서가 재부팅 없이 이미지를 만들어도 안전한 예로 드는 것이 이런 파일 시스템이다.
+
+**미리 스냅샷을 떠 두면 빨라진다.** AWS 문서는 AMI를 만들기 전에 볼륨 스냅샷을 먼저 떠 두면, AMI 생성 때는 작은 증분(incremental) 스냅샷만 만들면 되어 더 빨리 끝난다고 설명한다(스냅샷 전체 시간은 같다).
+</Box>
+
+<Box kind="misconception">
+"AMI를 공유하면 다른 리전에서도 바로 쓸 수 있다"는 틀렸다. 공유(시작 권한)는 **계정** 범위의 문제이고, AMI가 있는 **리전**은 그대로다. 다른 리전에서 쓰려면 복사해야 하고, 복사본에는 시작 권한이 따라가지 않는다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **"다른 리전에서 같은 구성으로 띄워야 한다"** → AMI **복사**. 공유나 시작 권한 변경은 리전 문제를 풀지 못한다. 복사 후 시작 권한은 새로 붙인다.
+- **"Auto Scaling에서 새 인스턴스가 너무 늦게 서비스에 들어온다"** → 사용자 데이터에서 긴 설치를 하는 대신 **골든 AMI**(프리베이킹). 환경별 값만 사용자 데이터로 남긴다.
+- **"이미지를 만드는 동안 서비스가 멈추면 안 된다"** → `--no-reboot`가 답처럼 보이지만, 그 대가로 파일 시스템 무결성이 보장되지 않는다는 점을 같이 기억한다.
+- **EBS 기반 AMI에 안 들어가는 것**: 인스턴스 스토어 데이터, 사용자 데이터.
+- 관련 출제 범위: Task 3.2 "적절한 컴퓨팅 옵션과 기능 선택", 같은 Task의 확장성(EC2 Auto Scaling) 지식 항목.
+</Box>
+
+## 직접 해보기
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+# 1) 실행 중인 인스턴스에서 재부팅 없이 AMI 만들기 (무결성 보장 안 됨)
+aws ec2 create-image \
+    --instance-id i-1234567890abcdef0 \
+    --name "web-golden-v1" \
+    --description "nginx 설치된 골든 AMI" \
+    --no-reboot
+
+# 2) us-east-1 의 AMI 를 ap-northeast-2(서울)로 복사 — 명령은 대상 리전에서 실행
+aws ec2 copy-image \
+    --source-image-id ami-0abcdef1234567890 \
+    --source-region us-east-1 \
+    --name "web-golden-v1" \
+    --region ap-northeast-2
+```
+
+두 명령의 플래그는 `amazon/aws-cli` 이미지의 `ec2 create-image help`, `ec2 copy-image help`로 확인했다. 복사 결과로 받는 AMI ID는 원본과 다르다.

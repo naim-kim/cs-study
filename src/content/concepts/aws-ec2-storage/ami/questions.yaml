@@ -1,0 +1,74 @@
+questions:
+  - id: r-ami-bdm
+    type: short
+    stem: AMI 안에서 새 인스턴스에 붙일 볼륨과 디바이스 이름을 정해 두는 부분의 이름은?
+    answer: [블록 디바이스 매핑, block device mapping, 블록 디바이스 맵핑]
+    explanation: AMI에는 부팅용 소프트웨어와 함께 블록 디바이스 매핑이 들어 있다. 루트 볼륨 항목은 항상 포함된다.
+  - id: r-ami-scope
+    type: short
+    stem: AMI는 어떤 범위의 리소스인가? (글로벌 / 리전 / AZ)
+    answer: [리전, Region, 리전 리소스]
+    explanation: AMI는 리전에 속한다. 다른 리전에서 인스턴스를 띄우려면 그 리전으로 AMI를 복사해야 한다.
+  - id: r-copy-perms
+    type: short
+    stem: AMI를 다른 리전으로 복사할 때 원본에서 복사되지 않아 다시 설정해야 하는 권한은?
+    answer: [시작 권한, launch permissions, 런치 권한]
+    explanation: AWS는 시작 권한(과 S3 버킷 권한)을 새 AMI로 복사하지 않는다. 복사 후 직접 붙인다.
+  - id: r-no-reboot-flag
+    type: short
+    stem: create-image에서 인스턴스를 재부팅하지 않게 하는 CLI 옵션은?
+    answer: ["--no-reboot", no-reboot]
+    explanation: "--no-reboot를 쓰면 인스턴스를 끄지 않지만, 만든 이미지의 파일 시스템 무결성은 보장되지 않는다."
+  - id: r-prebake
+    type: short
+    stem: 애플리케이션 산출물을 AMI에 미리 넣어 시작 시간을 줄이는 방식을 무엇이라 하나?
+    answer: [프리베이킹, prebaking, 골든 AMI, golden AMI]
+    explanation: 프리베이킹(골든 AMI)은 시작할 때 설치할 것을 줄인다. 시작할 때마다 설치하는 방식은 부트스트래핑이다.
+  - id: r-user-data-ami
+    type: short
+    stem: 인스턴스에서 AMI를 만들 때, 그 인스턴스의 사용자 데이터는 AMI에 포함되나?
+    answer: [포함되지 않는다, 아니다, 아니오, 안 된다]
+    explanation: 사용자 데이터는 인스턴스 속성이라 AMI에 들어가지 않는다. 새 인스턴스를 띄울 때 다시 지정한다.
+  - id: q-multi-region
+    type: mcq
+    stem: "요구 사항: us-east-1에서 만든 사용자 정의 AMI로 ap-northeast-2(서울)에도 같은 구성의 인스턴스를 띄워야 한다. 무엇을 해야 하나?"
+    choices:
+      - AMI를 ap-northeast-2로 복사하고, 복사된 AMI로 인스턴스를 띄운다
+      - AMI의 시작 권한을 public으로 바꾼다
+      - AMI를 같은 계정의 서울 리전과 공유한다
+      - 원본 AMI ID를 그대로 서울 리전의 run-instances에 넣는다
+    answer: 0
+    explanation: AMI는 리전 리소스라 그 리전에 있어야 인스턴스를 띄울 수 있다. 복사가 답이다. 시작 권한(공개·공유)은 누가 쓸 수 있는지를 정할 뿐 리전을 바꾸지 않는다. 원본 AMI ID는 다른 리전에서 찾을 수 없다.
+    difficulty: 1
+  - id: q-slow-scale-out
+    type: mcq
+    stem: "요구 사항: Auto Scaling 그룹의 새 인스턴스가 사용자 데이터로 큰 패키지를 설치하느라 트래픽을 받기까지 오래 걸린다. 환경별 설정값(DB 엔드포인트 등)은 시작할 때 넣어야 한다. 시작 시간을 줄이는 방법은?"
+    choices:
+      - 패키지를 미리 설치한 골든 AMI를 만들고, 환경별 값만 사용자 데이터로 넣는다
+      - 사용자 데이터 스크립트를 재부팅마다 실행되게 바꾼다
+      - 인스턴스 스토어가 있는 인스턴스 유형으로 바꿔 설치 파일을 그곳에 받는다
+      - AMI를 만들 때 --no-reboot 옵션을 쓴다
+    answer: 0
+    explanation: 프리베이킹은 설치할 것을 AMI에 미리 넣어 인스턴스가 떠서 일을 시작하기까지의 시간을 줄이고, 부트스트래핑과 섞어 환경별 값만 시작할 때 넣을 수 있다. 사용자 데이터 스크립트는 기본적으로 첫 부팅 때만 실행되는데, 재부팅마다 실행하게 바꿔도 첫 부팅의 설치 시간은 그대로다. 인스턴스 스토어에 받아도 설치는 여전히 해야 한다. --no-reboot는 AMI를 만들 때의 원본 인스턴스 동작일 뿐 새 인스턴스의 시작 시간과 무관하다.
+    difficulty: 2
+  - id: q-not-in-image
+    type: multi
+    stem: EBS 루트 볼륨 인스턴스에서 create-image로 AMI를 만들었다. 이 AMI로 띄운 새 인스턴스에 원본 내용 그대로 들어오지 않는 것을 모두 고르세요.
+    choices:
+      - 원본 인스턴스 스토어 볼륨에 있던 데이터
+      - 원본 인스턴스의 사용자 데이터
+      - 루트 EBS 볼륨에 설치한 소프트웨어
+      - 원본에 추가로 붙어 있던 EBS 볼륨의 데이터
+    answer: [0, 1]
+    explanation: 인스턴스 스토어 데이터는 EBS 기반 AMI에 담기지 않아 새 인스턴스의 인스턴스 스토어는 비어 있다. 사용자 데이터는 인스턴스 속성이라 AMI에 포함되지 않는다. 루트와 추가 EBS 볼륨은 스냅샷으로 떠지므로 내용이 들어온다.
+    difficulty: 2
+  - id: q-create-ami-order
+    type: order
+    stem: 사용자 정의 AMI를 만들어 새 인스턴스를 띄우는 순서대로 놓으세요.
+    choices:
+      - 기존 AMI로 인스턴스를 시작한다
+      - 소프트웨어를 설치하고 설정한다
+      - 이미지를 생성한다(볼륨 스냅샷 생성·AMI 등록)
+      - 새 AMI로 인스턴스를 시작한다(스냅샷에서 루트 볼륨 생성)
+    explanation: 기존 AMI에서 출발해 인스턴스를 꾸미고, 이미지를 만들면 EC2가 스냅샷을 뜨고 AMI를 자동 등록한다. 새 AMI로 띄우면 그 스냅샷에서 루트 볼륨이 만들어진다.
+    difficulty: 1

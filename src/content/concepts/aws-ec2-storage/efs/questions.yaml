@@ -1,0 +1,81 @@
+questions:
+  - id: r-protocol
+    type: short
+    stem: EFS를 마운트할 때 쓰는 파일 공유 프로토콜은?
+    answer: [NFSv4, NFS, "NFSv4.1", Network File System]
+    explanation: EFS는 NFSv4.1과 NFSv4.0을 지원한다. Windows 기반 EC2 인스턴스는 지원하지 않는다.
+  - id: r-port
+    type: short
+    stem: EFS 마운트 타깃 보안 그룹이 인바운드로 열어야 하는 포트는?
+    answer: [TCP 2049, "2049", NFS 2049]
+    explanation: 마운트 타깃은 인스턴스 보안 그룹에서 오는 TCP 2049 인바운드를, 인스턴스는 마운트 타깃으로 가는 TCP 2049 아웃바운드를 허용해야 한다.
+  - id: r-windows
+    type: short
+    stem: EFS를 지원하지 않는 EC2 인스턴스 운영 체제는?
+    answer: [Windows, 윈도우, Microsoft Windows]
+    explanation: EFS는 Windows 기반 EC2 인스턴스를 지원하지 않는다. Linux(와 macOS) NFS 클라이언트용이다.
+  - id: r-mount-target-per-az
+    type: short
+    stem: 리전 EFS 파일 시스템에서 마운트 타깃은 AZ당 몇 개까지 만들 수 있나?
+    answer: [1개, "1", 하나, 한 개]
+    explanation: AZ마다 하나씩 만들고, 그 AZ의 인스턴스가 공유한다. One Zone 파일 시스템은 마운트 타깃이 하나뿐이다.
+  - id: r-recommended-throughput
+    type: short
+    stem: AWS가 대부분의 작업에 권장하는 EFS 처리량 모드는?
+    answer: [Elastic, 엘라스틱, Elastic throughput]
+    explanation: Elastic은 작업량에 맞춰 처리량이 자동으로 오르내리고 읽고 쓴 양만큼 과금된다. Provisioned는 필요한 성능을 알 때, Bursting은 저장량에 따라 처리량이 늘어도 될 때 쓴다.
+  - id: r-cheapest-class
+    type: short
+    stem: 1년에 몇 번 이하로만 읽는 파일에 맞는 EFS 스토리지 클래스는?
+    answer: [Archive, EFS Archive, 아카이브]
+    explanation: Archive는 1년에 몇 번 이하로 접근하는 데이터용이고, IA는 분기에 몇 번 접근하는 데이터용이다.
+  - id: r-perf-mode-change
+    type: short
+    stem: EFS 성능 모드는 파일 시스템을 만든 뒤 바꿀 수 있나?
+    answer: [없다, 바꿀 수 없다, 아니다, 불가]
+    explanation: 성능 모드는 생성 후 바꿀 수 없다. 반면 처리량 모드는 일부 시간 제한 아래 바꿀 수 있다.
+  - id: q-shared-content
+    type: mcq
+    stem: "요구 사항: 세 AZ에 걸친 Auto Scaling 그룹의 Linux 웹 서버들이 사용자가 올린 이미지를 같은 디렉터리에서 읽고 써야 한다. AZ 하나가 장애 나도 파일에 접근할 수 있어야 하고, 용량을 미리 정하고 싶지 않다. 가장 알맞은 스토리지는?"
+    choices:
+      - Amazon EFS 리전 파일 시스템을 모든 인스턴스에 마운트한다
+      - 한 AZ의 EBS 볼륨을 Multi-Attach로 모든 인스턴스에 붙인다
+      - 각 인스턴스의 인스턴스 스토어에 저장한다
+      - Amazon EFS One Zone 파일 시스템을 모든 인스턴스에 마운트한다
+    answer: 0
+    explanation: EFS 리전 파일 시스템은 여러 AZ에 중복 저장되고, 여러 AZ의 인스턴스가 동시에 마운트하며, 용량이 자동으로 늘고 준다. EBS는 같은 AZ의 인스턴스에만 붙는다. 인스턴스 스토어는 인스턴스마다 따로라 공유되지 않고 중지·종료 때 지워진다. One Zone은 그 AZ를 잃으면 데이터를 잃을 수 있다.
+    difficulty: 1
+  - id: q-mount-timeout
+    type: mcq
+    stem: 같은 VPC의 Linux EC2 인스턴스에서 EFS를 DNS 이름으로 마운트하려 하자 시간 초과가 난다. 확인해야 할 것은?
+    choices:
+      - 마운트 타깃 보안 그룹이 인스턴스 보안 그룹에서 오는 TCP 2049 인바운드를 허용하는지
+      - 마운트 타깃에 공인 IP가 붙어 있는지
+      - 인스턴스에 인스턴스 스토어 볼륨이 있는지
+      - EFS 파일 시스템의 처리량 모드가 Provisioned인지
+    answer: 0
+    explanation: NFS 클라이언트는 마운트 타깃의 TCP 2049로 연결할 수 있어야 마운트된다. 마운트 타깃에는 공인 IP를 붙일 수 없고 필요도 없다. 인스턴스 스토어와 처리량 모드는 연결 가능 여부와 무관하다.
+    difficulty: 1
+  - id: q-cost-tiering
+    type: mcq
+    stem: "요구 사항: EFS에 쌓인 보고서 파일은 만든 뒤 한 달이 지나면 거의 읽히지 않지만, 가끔 읽힐 때는 지연이 수십 밀리초여도 괜찮다. 운영 부담 없이 저장 비용을 가장 줄이는 방법은?"
+    choices:
+      - 수명 주기 관리로 미접근 파일을 IA와 Archive로 자동 전환한다
+      - 처리량 모드를 Provisioned로 바꾼다
+      - 성능 모드를 Max I/O로 바꾼다
+      - 매달 파일을 인스턴스 스토어로 옮긴다
+    answer: 0
+    explanation: 수명 주기 관리는 마지막 접근 이후 시간에 따라 파일을 IA·Archive로 옮겨 저장 비용을 줄인다. 대신 읽을 때 접근 요금이 붙는다. 처리량 모드나 성능 모드를 바꿔도 스토리지 클래스별 저장 요금은 줄지 않고, Max I/O는 지연이 더 높은 이전 세대 모드다. 인스턴스 스토어는 인스턴스를 중지·종료하면 지워지는 임시 스토리지다.
+    difficulty: 2
+  - id: q-efs-true
+    type: multi
+    stem: Amazon EFS에 대한 설명으로 옳은 것을 모두 고르세요.
+    choices:
+      - 온프레미스 Linux 서버도 Direct Connect나 VPN으로 연결해 마운트할 수 있다
+      - 한 파일 시스템의 마운트 타깃은 한 번에 한 VPC에만 둘 수 있다
+      - Max I/O 성능 모드는 Elastic 처리량과 함께 쓸 수 있다
+      - 파일 메타데이터는 항상 Standard 스토리지 클래스에 저장된다
+      - 파일 시스템을 만들 때 용량(GB)을 지정해야 한다
+    answer: [0, 1, 3]
+    explanation: 온프레미스 마운트, 한 VPC 제한, 메타데이터의 Standard 저장은 모두 EFS 문서에 있는 내용이다. Max I/O는 One Zone과 Elastic 처리량을 지원하지 않는다. EFS는 용량을 미리 정하지 않고 자동으로 늘고 준다.
+    difficulty: 3

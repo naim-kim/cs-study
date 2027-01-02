@@ -1,0 +1,44 @@
+cards:
+  - id: what-is
+    front: Amazon EFS는 무엇인가?
+    back: 용량·성능을 미리 정하지 않아도 되는 서버리스·완전 탄력형 파일 스토리지. NFSv4로 여러 인스턴스가 함께 마운트한다.
+  - id: nfs-versions
+    type: cloze
+    front: EFS가 지원하는 프로토콜은 {{c1::NFSv4.0과 NFSv4.1}}이고, NFS 포트는 TCP {{c2::2049}}다.
+  - id: windows
+    front: Windows EC2 인스턴스에서 EFS를 쓸 수 있나?
+    back: 아니다. EFS는 Windows 기반 EC2 인스턴스를 지원하지 않는다(Linux·macOS NFS 클라이언트용).
+  - id: regional-vs-onezone
+    front: EFS 리전 파일 시스템과 One Zone 파일 시스템의 차이는?
+    back: 리전은 여러 AZ에 중복 저장해 AZ 장애에도 쓸 수 있다. One Zone은 한 AZ에만 저장해 그 AZ를 잃으면 데이터를 잃을 수 있다.
+  - id: mount-target
+    front: EFS 마운트 타깃은 몇 개, 어디에 만드나?
+    back: AZ마다 하나씩, 그 AZ의 서브넷 하나에 만든다. 같은 AZ의 인스턴스는 그 마운트 타깃을 공유한다.
+  - id: sg-rules
+    front: EFS 마운트를 위한 보안 그룹 규칙 두 개는?
+    back: 마운트 타깃 보안 그룹은 인스턴스 보안 그룹에서 오는 TCP 2049 인바운드를 허용. 인스턴스 보안 그룹은 마운트 타깃으로 가는 TCP 2049 아웃바운드를 허용.
+  - id: perf-modes
+    front: EFS 성능 모드 두 가지와 권장값은?
+    back: General Purpose(기본·권장, 지연 최소)와 Max I/O(이전 세대, 지연 더 높음). 만든 뒤에는 바꿀 수 없다.
+  - id: throughput-modes
+    front: EFS 처리량 모드 세 가지는?
+    back: Elastic(자동 확장·권장), Provisioned(직접 지정), Bursting(저장량 비례 + 버스트 크레딧).
+  - id: elastic-when
+    front: Elastic 처리량은 어떤 작업에 맞나?
+    back: 튀거나 예측하기 어려운 작업. 처리량이 자동으로 오르내리고 읽고 쓴 양만큼 과금된다.
+    why: 처리량을 미리 정하지 않으니 남는 용량에 돈을 내지 않는다.
+  - id: storage-classes
+    front: EFS 스토리지 클래스 세 가지는?
+    back: Standard(자주 쓰는 데이터, SSD), Infrequent Access(분기에 몇 번), Archive(1년에 몇 번 이하).
+  - id: lifecycle-defaults
+    type: cloze
+    front: EFS 수명 주기 기본값은 {{c1::30}}일 미접근 시 IA, {{c2::90}}일 미접근 시 Archive로 옮기고, 접근해도 Standard로 되돌리지 않는다.
+  - id: ia-access-charge
+    front: IA·Archive 클래스에서 추가로 붙는 요금은?
+    back: 파일을 읽을 때, 그리고 수명 주기로 클래스 사이를 옮길 때의 데이터 접근 요금.
+  - id: archive-req
+    front: EFS Archive 스토리지 클래스를 쓰려면 처리량 모드는?
+    back: Elastic 처리량(과 General Purpose 성능 모드).
+  - id: pricing-model
+    front: EFS 요금 모델을 한 문장으로?
+    back: 쓴 저장 공간과 읽기·쓰기·계층 이동 활동에 대해 내고, 최소 요금이나 설치비는 없다.

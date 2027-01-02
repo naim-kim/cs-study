@@ -1,0 +1,40 @@
+cards:
+  - id: ami-contents
+    front: AMI에 들어 있는 두 가지 핵심은?
+    back: 인스턴스를 설정·부팅하는 데 필요한 소프트웨어, 그리고 붙일 볼륨을 적은 블록 디바이스 매핑.
+  - id: ebs-backed-root
+    front: EBS 기반 AMI로 인스턴스를 띄우면 루트 볼륨은 어떻게 만들어지나?
+    back: AMI가 가진 EBS 스냅샷에서 새 EBS 볼륨을 만들어 루트 볼륨으로 쓴다.
+  - id: ami-regional
+    type: cloze
+    front: AMI는 {{c1::리전}} 리소스라서, 다른 리전에서 쓰려면 {{c2::복사(copy)}}해야 한다.
+  - id: copy-launch-perms
+    front: AMI를 복사하면 시작 권한(launch permissions)도 따라가나?
+    back: 아니다. 복사가 끝난 뒤 새 AMI에 시작 권한을 다시 붙여야 한다.
+  - id: launch-perm-types
+    front: AMI 시작 권한 세 종류는?
+    back: public(모든 계정), explicit(특정 계정·조직·OU), implicit(소유자).
+  - id: create-image-reboot
+    front: 인스턴스에서 AMI를 만들 때 기본 동작은?
+    back: 인스턴스를 재부팅해, 데이터가 멈춘 상태에서 볼륨 스냅샷을 뜬다.
+    why: 쓰기가 진행 중인 볼륨을 복사하면 일관되지 않은 이미지가 나올 수 있기 때문이다.
+  - id: no-reboot-tradeoff
+    front: "--no-reboot로 AMI를 만들면 무엇을 잃나?"
+    back: 인스턴스는 꺼지지 않지만, AWS가 그 이미지의 파일 시스템 무결성을 보장하지 않는다.
+  - id: not-in-ami
+    front: 인스턴스에서 EBS 기반 AMI를 만들 때 AMI에 포함되지 않는 두 가지는?
+    back: 인스턴스 스토어 볼륨의 데이터, 그리고 인스턴스 사용자 데이터.
+  - id: prebake-vs-bootstrap
+    front: 프리베이킹(골든 AMI)과 부트스트래핑(사용자 데이터)의 차이는?
+    back: 프리베이킹은 산출물을 AMI에 미리 넣어 시작이 빠르다. 부트스트래핑은 시작할 때마다 설치해서, 설치할 것이 크면 느려질 수 있다.
+    why: 설치할 것이 크고 복잡할수록 부트스트래핑이 배포와 스케일링을 늦춘다.
+  - id: snapshot-cost
+    front: AMI를 만든 뒤 스냅샷 요금은 언제까지 붙나?
+    back: AMI 등록을 해제(deregister)하고 스냅샷을 삭제할 때까지.
+  - id: marketplace-billing
+    front: AWS Marketplace 유료 AMI로 띄운 인스턴스의 요금은?
+    back: AMI 소유자가 정한 요율에 EC2 등 표준 사용 요금이 더해진다.
+  - id: verified-provider
+    type: reverse
+    front: Amazon이나 검증된 파트너 소유 공개 AMI에 붙는 콘솔 표시
+    back: Verified provider
