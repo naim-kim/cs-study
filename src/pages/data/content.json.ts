@@ -6,6 +6,9 @@ import { GOALS } from '../../lib/goals';
 // One JSON file shared by the review, quiz and dashboard islands.
 export const GET: APIRoute = async () => {
   const { units, questions, index } = await loadAll();
-  const planned = Object.fromEntries(GOALS.map((g) => [g, syllabus.filter((s) => s.goals.includes(g)).length]));
+  // Syllabus concepts plus any written page tagged with the goal (primers, extra tags), each counted once.
+  const planned = Object.fromEntries(
+    GOALS.map((g) => [g, new Set([...syllabus, ...index].filter((c) => (c.goals as string[]).includes(g)).map((c) => c.id)).size]),
+  );
   return new Response(JSON.stringify({ units, questions, index, planned }));
 };
