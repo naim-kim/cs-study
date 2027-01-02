@@ -1,0 +1,67 @@
+questions:
+  - id: r-avail-formula
+    type: short
+    stem: MTBF와 MTTR로 가용성을 나타내는 식은?
+    answer: ["MTBF ÷ (MTBF + MTTR)", "MTBF/(MTBF+MTTR)", "MTBF / (MTBF + MTTR)"]
+    explanation: 가용성은 업타임 ÷ (업타임 + 다운타임)이고, 업타임은 MTBF, 다운타임은 MTTR로 나타낸다. MTTR이 줄수록 가용성이 오른다.
+  - id: r-four-nines
+    type: short
+    stem: Well-Architected Framework의 가용성 표에서 가용성 99.99%의 1년 최대 중단 시간은?
+    answer: [52분, 약 52분, 52 minutes]
+    explanation: Well-Architected Framework 표에서 99.99%는 1년 52분, 99.9%는 8시간 45분, 99.999%는 5분이다. 365일로 직접 계산하면 99.99%는 52.56분이고, 표의 52분은 분 아래를 버린 값과 같다.
+  - id: r-redundant-calc
+    type: short
+    stem: 가용성 99%인 독립 구성 요소 두 개를 중복으로 두면 이론적 가용성은?
+    answer: ["99.99%", "99.99"]
+    explanation: 둘이 동시에 고장 날 확률은 1% × 1% = 0.01%이므로 가용성은 99.99%다. Availability and Beyond 백서의 예시와 같다.
+  - id: r-fault-tolerance
+    type: short
+    stem: 하위 시스템이 고장 나도 버티며 가용성을 유지하는, 여분으로 구현하는 능력의 이름은?
+    answer: [내결함성, fault tolerance, 결함 허용]
+    explanation: 내결함성은 여분(중복) 하위 시스템이 고장 난 쪽의 일을 넘겨받아 구현한다. 장애 영향 범위를 줄이는 장애 격리와는 다르다.
+  - id: r-spof
+    type: short
+    stem: 여분이 없어서, 그것 하나가 고장 나면 시스템 전체에 지장을 주는 구성 요소를 무엇이라 하나?
+    answer: [단일 장애 지점, SPOF, single point of failure]
+    explanation: SAA Task 2.2는 단일 장애 지점을 줄이는 설계를 다룬다. 인스턴스를 아무리 크게 키워도 한 대뿐이면 단일 장애 지점이다. 확장성과 헷갈리지 않는다.
+  - id: r-serial
+    type: short
+    stem: 99.99% 가용성인 시스템이 99.99%인 독립 시스템 두 개에 하드 의존한다. 이론적 가용성은?
+    answer: ["99.97%", "약 99.97%", "99.97"]
+    explanation: 하드 의존이면 가용성을 곱한다. 99.99% × 99.99% × 99.99% ≈ 99.97%다. 의존이 늘면 가용성은 내려간다.
+  - id: q-az-failure
+    type: mcq
+    stem: "요구 사항: 웹 애플리케이션이 EC2 인스턴스 1대(m5.large)에서 돈다. AZ 하나가 장애를 겪어도 서비스가 계속되어야 한다. 가장 알맞은 변경은?"
+    choices:
+      - 두 개 이상의 AZ에 걸친 Auto Scaling 그룹과 Application Load Balancer로 여러 인스턴스를 운영한다
+      - 인스턴스를 m5.4xlarge로 바꾼다
+      - 같은 AZ에 인스턴스를 한 대 더 띄운다
+      - 다른 리전에 똑같은 인스턴스 1대를 띄우고 수동으로 전환한다
+    answer: 0
+    explanation: AZ 장애를 견디려면 여러 AZ에 인스턴스를 두고, 로드밸런서가 상태 검사를 통과한 대상에만 트래픽을 보내야 한다. 더 큰 인스턴스는 단일 장애 지점을 그대로 둔다. 같은 AZ에 추가하면 AZ 장애에 함께 멈춘다. 다른 리전 수동 전환은 다중 AZ로 충분한 요구에 비해 과하고 자동이 아니다.
+    goals: [saa]
+    difficulty: 1
+  - id: q-match
+    type: multi
+    stem: 고가용성(가용성)을 높이는 방법을 모두 고르세요.
+    choices:
+      - 독립적으로 고장 나는 여분 구성 요소를 둔다
+      - 고장 탐지 시간(MTTD)과 복구 시간(MTTR)을 줄인다
+      - 하드 의존하는 외부 시스템을 더 늘린다
+      - 워크로드를 여러 AZ에 나눠 배치한다
+      - 인스턴스 한 대의 크기만 키운다
+    answer: [0, 1, 3]
+    explanation: 독립 여분, 빠른 탐지·복구, 다중 AZ 배치는 가용성을 높인다. 하드 의존이 늘면 가용성은 곱해져 떨어진다. 인스턴스 크기만 키우면 용량은 늘지만 단일 장애 지점은 남는다.
+    difficulty: 2
+  - id: q-concept
+    type: mcq
+    stem: 확장성과 고가용성의 관계로 가장 알맞은 것은?
+    choices:
+      - 서로 다른 목표지만, 여러 AZ에 나눈 작은 자원으로 수평 확장하면 둘 다 높아질 수 있다
+      - 확장성이 높으면 고가용성은 자동으로 따라온다
+      - 고가용성은 계획된 점검 시간을 항상 계산에서 뺀다
+      - 확장성은 장애 대응, 고가용성은 수요 대응을 뜻한다
+    answer: 0
+    explanation: Well-Architected의 "수평으로 확장해 전체 가용성을 높여라" 원칙이 둘을 잇는다. 수직 확장처럼 확장성만 늘고 가용성은 그대로인 경우가 있어 자동으로 따라오지 않는다. Well-Architected Framework는 점검 시간을 빼는 것을 권하지 않는다. 마지막 보기는 두 개념을 뒤바꿨다.
+    goals: [interview, jcg]
+    difficulty: 2

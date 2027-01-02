@@ -1,0 +1,37 @@
+cards:
+  - id: vertical-def
+    front: 수직 확장(vertical scaling, scale up)이란? EC2에서는?
+    back: 서버 한 대의 자원을 키우는 것. EC2에서는 더 큰 인스턴스 유형으로 바꾼다(예 t2.micro → t2.large).
+  - id: horizontal-def
+    front: 수평 확장(horizontal scaling, scale out)이란?
+    back: 같은 역할의 서버 수를 늘려 일을 나눠 맡기는 것. 줄이는 것은 scale in.
+  - id: stop-to-resize
+    front: EBS 루트 EC2 인스턴스의 유형을 바꾸려면 먼저 무엇을 해야 하나?
+    back: 인스턴스를 중지해야 한다. 그동안 서비스가 멈추므로 중단 시간을 계획한다.
+  - id: resize-side-effects
+    front: 유형 변경을 위해 중지·시작하면 생기는 일 두 가지는?
+    back: 인스턴스가 새 하드웨어로 옮겨지고, 탄력적 IP가 아닌 공인 IPv4 주소가 바뀐다.
+  - id: spot-no-resize
+    type: cloze
+    front: "{{c1::스팟}} 인스턴스는 인스턴스 유형을 바꿀 수 없다."
+  - id: stateless-why
+    front: 수평 확장에 상태 없는(stateless) 설계가 필요한 이유는?
+    back: 요청 사이에 로컬 데이터에 기대지 않아야 아무 인스턴스나 아무 요청을 처리할 수 있고, 서버를 갈아 끼워도 영향이 없기 때문이다.
+  - id: lb-role
+    front: 수평 확장에서 로드밸런서가 맡는 일은?
+    back: 들어온 트래픽을 여러 대상에 나누고, 상태 검사를 통과한 대상에만 보낸다. 대상을 더하거나 빼도 요청 흐름이 끊기지 않는다.
+  - id: alb-default-algo
+    type: cloze
+    front: ALB 대상 그룹의 기본 라우팅 알고리즘은 {{c1::라운드 로빈}}이고, {{c2::least outstanding requests}}로 바꿀 수 있다.
+  - id: nlb-flow-hash
+    front: NLB는 TCP 트래픽의 대상을 어떻게 고르나?
+    back: 프로토콜, 출발지·목적지 IP와 포트, TCP 순서 번호로 흐름 해시를 계산한다. TCP 연결 하나는 끝까지 같은 대상으로 간다.
+  - id: asg-stop-unhealthy
+    front: Auto Scaling 그룹 안의 인스턴스를 유형 변경을 위해 중지하면?
+    back: Auto Scaling이 비정상으로 표시하고 종료·대체할 수 있다. 막으려면 스케일링 프로세스를 일시 중단한다.
+  - id: desired-capacity
+    type: cloze
+    front: Auto Scaling 그룹의 원하는 용량은 {{c1::최소 크기}} 이상, {{c2::최대 크기}} 이하여야 한다.
+  - id: vertical-limits
+    front: 수직 확장의 한계 두 가지는?
+    back: 고를 수 있는 인스턴스 유형 안에서만 키울 수 있고, 아무리 커도 한 대라 단일 장애 지점이 남는다.

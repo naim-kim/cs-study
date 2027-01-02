@@ -1,0 +1,175 @@
+---
+id: scalability-vs-ha
+title: { ko: 확장성과 고가용성, en: Scalability vs high availability }
+goals: [saa, jcg, interview]
+module: aws-ha
+order: 35
+kind: concept
+summary: 확장성은 늘어나는 수요를 자원을 더해 감당하는 능력이고, 고가용성은 일부가 고장 나도 서비스를 쓸 수 있는 시간의 비율을 높게 유지하는 것이다. 목표는 다르지만 AWS에서는 여러 AZ, 로드밸런서, Auto Scaling으로 함께 챙긴다.
+prerequisites: [aws-global-infrastructure, ec2-basics]
+related: [horizontal-vs-vertical-scaling, load-balancing, auto-scaling-group, osi-model]
+terms:
+  - { ko: 확장성, en: scalability, def: "늘어나는 수요를 감당하도록 시스템이 커질 수 있는 정도. 임의로 큰 규모까지 성장하도록 설계된 시스템을 '확장된다(scale)'고 한다." }
+  - { ko: 가용성, en: availability, def: "워크로드를 쓸 수 있는 시간의 비율. 한 달·한 해 같은 기간 동안의 업타임 백분율(예: 99.9%)로 나타낸다." }
+  - { ko: 고가용성, en: high availability (HA), def: "어느 정도 성능이 떨어지거나 일부가 고장 나도 계속 쓸 수 있는 상태를 유지하는 것." }
+  - { ko: 내결함성, en: fault tolerance, def: "하위 시스템이 고장 나도 버티며 가용성을 유지하는 능력. 여분(중복) 하위 시스템으로 구현한다." }
+  - { ko: 장애 격리, en: fault isolation, def: "장애가 났을 때 영향 범위를 줄이는 설계. 독립적으로 고장 나고 따로 고칠 수 있는 작은 모듈로 나눈다." }
+  - { ko: 단일 장애 지점, en: single point of failure (SPOF), def: "여분이 없어서, 그것 하나가 고장 나면 시스템 전체에 지장을 주는 구성 요소." }
+  - { ko: 평균 고장 간격, en: mean time between failures (MTBF), def: "정상 동작을 시작한 때부터 다음 고장까지의 평균 시간." }
+  - { ko: 평균 복구 시간, en: mean time to repair/recovery (MTTR), def: "고장 난 하위 시스템을 고치거나 되돌리는 동안 워크로드를 쓸 수 없는 평균 시간." }
+sources:
+  - { title: "AWS Well-Architected Framework — Reliability: Availability and recovery objectives", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-availability-and-recovery-objectives.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — Reliability design principles", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-design-principles.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — Definitions (availability, scalability, horizontal scaling)", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html", accessed: 2026-12-31 }
+  - { title: "AWS Decision Guides — Choosing an AWS compute service (Scalability: scale up, scale out)", url: "https://docs.aws.amazon.com/decision-guides/latest/compute-on-aws-how-to-choose/choosing-aws-compute-service.html", accessed: 2026-12-31 }
+  - { title: "AWS Prescriptive Guidance — Resilience analysis framework: Overview (single points of failure)", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/resilience-analysis-framework/overview.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — REL10-BP01 Deploy the workload to multiple locations", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html", accessed: 2026-12-31 }
+  - { title: "Availability and Beyond (AWS whitepaper) — Understanding availability", url: "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/understanding-availability.html", accessed: 2026-12-31 }
+  - { title: "Availability and Beyond (AWS whitepaper) — Availability with redundancy", url: "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html", accessed: 2026-12-31 }
+  - { title: "Availability and Beyond (AWS whitepaper) — Fault tolerance and fault isolation", url: "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/fault-tolerance-and-fault-isolation.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — REL05-BP06 Make systems stateless where possible", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp06.html", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 1.2.2 Scalable Connectivity", url: "https://book.systemsapproach.org/foundation/requirements.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Auto Scaling User Guide — What is Amazon EC2 Auto Scaling?", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Auto Scaling User Guide — Auto Scaling benefits (distribute instances across AZs)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing User Guide — What is Elastic Load Balancing?", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 2 (Task 2.1, Task 2.2)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>확장성은 "손님이 늘면 감당하나", 고가용성은 "뭔가 고장 나도 문이 열려 있나"를 묻는다. 둘은 다른 질문이지만, 여러 AZ에 나눈 작은 서버들이라는 같은 답으로 함께 풀리는 경우가 많다.</Summary>
+
+```mermaid
+flowchart LR
+    D["수요 증가"] --> SQ{"확장성<br/>감당하나?"}
+    F["구성 요소 고장<br/>AZ 장애"] --> HQ{"고가용성<br/>계속 쓸 수 있나?"}
+    SQ --> V["수직 확장<br/>더 큰 인스턴스"]
+    SQ --> H["수평 확장<br/>인스턴스 수 늘리기"]
+    HQ --> R["중복(여분)<br/>단일 장애 지점 제거"]
+    HQ --> M["여러 AZ에 분산"]
+    H --> X["ELB + Auto Scaling<br/>여러 AZ"]
+    R --> X
+    M --> X
+```
+
+## 한눈에 보기
+
+| | 확장성(scalability) | 고가용성(high availability) |
+|---|---|---|
+| 묻는 것 | 수요가 커져도 성능을 지키나 | 고장이 나도 쓸 수 있나 |
+| 주된 위협 | 자원 포화(saturation) | 구성 요소·AZ 장애 |
+| Well-Architected 정의 | 늘어나는 수요를 감당하도록 커질 수 있는 정도 | 워크로드를 쓸 수 있는 시간의 백분율(9의 개수로도 부름) |
+| 주요 수단 | 수직 확장, 수평 확장, 자동 확장 | 중복, 다중 AZ, 헬스 체크와 자동 교체 |
+| SAA 범위 | Task 2.1 확장 가능하고 느슨하게 결합된 설계 | Task 2.2 고가용성·내결함성 설계 |
+
+- 수직 확장만으로는 고가용성이 생기지 않는다. 큰 서버 한 대는 여전히 단일 장애 지점이다.
+- 수평 확장은 확장성과 가용성을 함께 높인다. Well-Architected는 이를 설계 원칙으로 둔다.
+
+## 설명
+
+### 확장성: 늘어나는 수요를 감당하는 힘
+
+Well-Architected는 확장성을 늘어나는 수요를 감당하도록 시스템이 커질 수 있는 정도로 정의한다. Systems Approach는 임의로 큰 규모까지 성장하도록 설계된 시스템을 "확장된다(scale)"고 부른다. 클라우드에서 이 성질이 중요한 이유를 Well-Architected는 이렇게 설명한다. 온프레미스 장애의 흔한 원인은 **자원 포화**, 즉 수요가 용량을 넘는 것이다. 클라우드에서는 수요를 지켜보다가 자원을 자동으로 더하거나 빼서, 과하지도 모자라지도 않게 맞출 수 있다("용량 추측을 멈춰라").
+
+AWS 문서는 늘리는 방법을 둘로 나눈다. 기존 자원에 CPU·메모리 같은 힘을 더하는 수직 확장(scale up), 인스턴스를 더 두는 수평 확장(scale out)이다. 자세한 비교는 수평·수직 확장 페이지에서 다룬다.
+
+### 가용성: 쓸 수 있는 시간의 비율
+
+Well-Architected는 가용성을 **워크로드를 쓸 수 있는 시간의 백분율**로 정의한다. "쓸 수 있다"는 약속한 기능을 필요할 때 제대로 해낸다는 뜻이다. 가장 엄격하게 보면 계획된 점검 시간도 가용성을 깎는다. 점검 시간을 계산에서 빼는 팀도 있지만, 사용자는 그때도 서비스를 쓰고 싶어 하므로 권하지 않는다고 적는다.
+
+| 목표 가용성 | 1년 최대 중단 시간 |
+|---|---|
+| 99% | 3일 15시간 |
+| 99.9% | 8시간 45분 |
+| 99.99% | 52분 |
+| 99.999% | 5분 |
+
+### 가용성을 높이는 세 손잡이
+
+AWS 백서 *Availability and Beyond*는 가용성을 업타임 ÷ (업타임 + 다운타임)으로 보고, 이를 **MTBF**(평균 고장 간격)와 **MTTR**(평균 복구 시간)로 나타낸다. 즉 가용성 = MTBF ÷ (MTBF + MTTR)이다. 높이는 방법은 셋이다. 덜 자주 고장 나게(MTBF↑), 고장을 더 빨리 알아채게(MTTD↓), 더 빨리 고치게(MTTR↓).
+
+### 내결함성과 장애 격리
+
+**내결함성**(fault tolerance)은 하위 시스템이 고장 나도 버티며 가용성을 유지하는 능력이다. 여분(중복) 하위 시스템을 두고, 하나가 죽으면 다른 것이 일을 넘겨받는다. **장애 격리**(fault isolation)는 고장이 났을 때 영향 범위를 줄이는 것이다. 독립적으로 고장 나는 작은 모듈로 나눠, 한 모듈의 장애가 밖으로 번지지 않게 한다.
+
+### AWS에서 둘이 만나는 곳
+
+Well-Architected의 설계 원칙 하나가 둘을 잇는다. **수평으로 확장해 전체 가용성을 높여라**. 큰 자원 하나를 작은 자원 여럿으로 바꾸면, 하나가 고장 나도 전체에 주는 영향이 줄어든다.
+
+그 작은 자원들을 어디에 둘지도 중요하다. 리전마다 AZ가 셋 이상 있고, AZ끼리는 가깝지만 전원·냉각·네트워크를 따로 갖춰 한 AZ의 고장이 그 AZ 안에 머문다. Well-Architected는 운영 워크로드가 AZ 하나에만 있는 것을 흔한 안티패턴으로 꼽는다. 반대로 다중 AZ로 충분한데 다중 리전을 쓰는 것도 안티패턴으로 꼽는다.
+
+도구는 이렇게 맞물린다. **ELB**는 여러 대상에 트래픽을 나누고, 상태 검사를 통과한 대상에만 보낸다. **EC2 Auto Scaling**은 수요에 맞춰 인스턴스 수를 늘리고 줄이며(확장성), 고장 난 인스턴스를 교체하고 여러 AZ에 고르게 나눈다(가용성). 한 AZ를 쓸 수 없게 되면 다른 AZ에 인스턴스를 띄워 보충할 수 있다.
+
+<Box kind="analogy">
+식당. 확장성은 손님이 몰릴 때 주방장을 더 부르거나(수평) 더 큰 화구로 바꾸는(수직) 것이다. 고가용성은 주방장 한 명이 아파도, 가스가 한 줄 끊겨도 가게 문을 계속 여는 것이다. 주방장이 여럿이면 두 문제가 같이 풀린다.
+
+이 비유가 틀리는 지점: 식당 주방장은 서로 기억(주문 상태)을 나눠 갖지만, 서버를 늘리려면 상태를 서버 밖(DB, 캐시)에 빼 두어야 아무 서버나 요청을 받을 수 있다. 또 서버 여분은 공짜가 아니어서, 백서는 여분 하나마다 원래 모듈만큼 비용이 든다고 적는다.
+</Box>
+
+<Box kind="under">
+**가용성은 확률 계산이다.** *Availability and Beyond*와 Well-Architected Framework는 두 가지 조합 규칙을 쓴다.
+
+- **직렬(하드 의존)**: A가 B, C 없이는 동작하지 않으면 셋 다 살아 있어야 한다. 가용성은 곱이다. 99.99%짜리 셋이 직렬이면 99.99% × 99.99% × 99.99% ≈ 99.97%로 떨어진다. 의존이 늘수록 가용성은 낮아진다.
+- **병렬(독립 중복)**: 둘 중 하나만 살아 있으면 되면, 멈추려면 둘이 동시에 죽어야 한다. 실패 확률이 곱해진다. 99.9%짜리 둘이면 실패 확률 0.1% × 0.1% = 0.0001%, 가용성 99.9999%다.
+
+병렬 규칙에는 전제가 있다. 두 구성 요소가 **독립적으로** 고장 나야 한다. 공통 장애 지점을 나눠 쓰면(예: 둘 다 같은 AZ) 함께 죽을 수 있어 곱셈이 성립하지 않는다. 그래서 Well-Architected는 요청을 공통 장애 지점이 없는 여러 자원에 나누고, 워크로드를 여러 AZ에 배치하라고 한다. 백서는 여분(spare)을 s개 두면 s+1개가 동시에 고장 나야 멈춘다고 일반화한다. 대신 여분마다 비용이 들고, 고장을 알아채 트래픽을 옮기는 복잡성도 생긴다. 그래서 백서는 중복을 최적화 문제라고 부른다.
+</Box>
+
+<Box kind="misconception">
+"Auto Scaling 그룹을 쓰면 자동으로 고가용성이다" — 아니다. 그룹이 AZ 하나의 서브넷만 쓰면, 그 AZ가 멈출 때 전부 멈춘다. Auto Scaling이 AZ 사이에 균형을 맞추려면 그룹에 여러 AZ를 지정해야 한다. 반대로 "큰 인스턴스로 바꿨으니 안정적"도 틀린다. 확장성은 늘었지만 단일 장애 지점은 그대로다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**"확장 가능하게"와 "가용성 높게"를 구분해서 읽는다.** 문제에 "AZ 장애에도 서비스 유지"가 있으면 핵심은 다중 AZ와 중복이다. 큰 인스턴스로 바꾸는 보기는 확장성만 풀고 단일 장애 지점은 남긴다. 반대로 다중 AZ로 충분한 요구에 다중 리전 구성은 과하다(Well-Architected 안티패턴). 범위: Task 2.1(수평·수직 확장, 로드 밸런싱)과 Task 2.2(단일 장애 지점 완화, AZ·리전에 걸친 고가용성).
+</Box>
+
+<Box kind="trap" goal="jcg">
+**가용성 공식의 분모.** 가용성 = MTBF ÷ (MTBF + MTTR)이다. 분모에 MTTR이 더해진다는 점, MTTR이 줄수록 가용성이 오른다는 점을 거꾸로 낸 보기에 주의한다. 직렬 구성은 가용성을 곱하고, 병렬 구성은 실패 확률을 곱한 뒤 1에서 뺀다.
+</Box>
+
+<Box kind="trap" goal="interview">
+**확장성·고가용성·내결함성을 한 덩어리로 말하지 않는다.** 확장성은 수요, 고가용성은 쓸 수 있는 시간 비율, 내결함성은 하위 시스템이 고장 나도 버티는 능력(여분으로 구현)이다. "99.99%면 1년에 얼마나 멈춰도 되나?" → 약 52분. "가용성을 어떻게 높이나?" → MTBF를 늘리고, 탐지(MTTD)와 복구(MTTR)를 줄이고, 독립적인 여분을 둔다.
+</Box>
+
+## 직접 해보기
+
+직렬·병렬 가용성과 연간 허용 중단 시간을 계산했다(`python:3.12-alpine` 컨테이너).
+
+```python
+def serial(*a):            # 하드 의존: 모두 살아 있어야 동작
+    r = 1.0
+    for x in a: r *= x
+    return r
+def redundant(*a):         # 독립 이중화: 모두 동시에 죽어야 멈춤
+    f = 1.0
+    for x in a: f *= (1 - x)
+    return 1 - f
+print(f"단일 99.9%            -> {0.999:.4%}")
+print(f"99.9% 두 개 이중화    -> {redundant(0.999, 0.999):.4%}")
+print(f"99.99% 세 개 직렬     -> {serial(0.9999, 0.9999, 0.9999):.4%}")
+year_min = 365 * 24 * 60
+for a in (0.999, 0.9999):
+    print(f"{a:.2%} 연간 허용 중단 ≈ {(1 - a) * year_min:.0f}분")
+```
+
+```bash
+docker run --rm -i python:3.12-alpine python - < avail.py
+```
+
+실제 출력:
+
+```text
+단일 99.9%            -> 99.9000%
+99.9% 두 개 이중화    -> 99.9999%
+99.99% 세 개 직렬     -> 99.9700%
+99.90% 연간 허용 중단 ≈ 526분
+99.99% 연간 허용 중단 ≈ 53분
+```
+
+365일 기준으로 정확한 값은 525.6분(8시간 45.6분)과 52.56분이다. 위 출력은 반올림해서 526분과 53분으로 찍혔고, Well-Architected Framework 표의 8시간 45분과 52분은 같은 값에서 분 아래를 버린 것과 같다. 이중화 결과(99.9999%)와 직렬 결과(99.97%)는 Well-Architected Framework의 예시 값과 같다.

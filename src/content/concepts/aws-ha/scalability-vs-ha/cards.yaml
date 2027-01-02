@@ -1,0 +1,39 @@
+cards:
+  - id: scalability-def
+    front: 확장성(scalability)이란?
+    back: 늘어나는 수요를 감당하도록 시스템이 커질 수 있는 정도. 늘리는 방법에는 수직 확장(scale up)과 수평 확장(scale out)이 있다.
+  - id: availability-def
+    front: Well-Architected가 정의하는 가용성(availability)은?
+    back: 워크로드를 쓸 수 있는 시간의 백분율. 약속한 기능을 필요할 때 제대로 해내는 시간의 비율이다.
+  - id: nines
+    type: cloze
+    front: 가용성 99.9%면 1년 최대 중단은 약 {{c1::8시간 45분}}, 99.99%면 약 {{c2::52분}}이다.
+  - id: availability-formula
+    type: cloze
+    front: 가용성 = {{c1::MTBF}} ÷ ({{c1::MTBF}} + {{c2::MTTR}})
+  - id: three-levers
+    front: 분산 시스템의 가용성을 높이는 세 가지 손잡이는?
+    back: 고장 간격 늘리기(MTBF↑), 고장 탐지 시간 줄이기(MTTD↓), 복구 시간 줄이기(MTTR↓).
+  - id: fault-tolerance
+    front: 내결함성(fault tolerance)은 무엇이고 어떻게 구현하나?
+    back: 하위 시스템이 고장 나도 버티며 가용성을 유지하는 능력. 여분(중복) 하위 시스템이 고장 난 쪽의 일을 넘겨받게 한다.
+  - id: fault-isolation
+    front: 장애 격리(fault isolation)란?
+    back: 장애의 영향 범위를 줄이는 설계. 독립적으로 고장 나고 따로 고칠 수 있는 작은 모듈로 나눈다.
+  - id: serial-availability
+    front: 하드 의존 관계(직렬)인 구성 요소들의 전체 가용성은 어떻게 계산하나?
+    back: 각 가용성을 곱한다. 예) 99.99% 셋이면 약 99.97%.
+    why: 하나만 멈춰도 전체가 멈추므로 의존이 늘수록 가용성은 떨어진다.
+  - id: parallel-availability
+    front: 독립적인 중복(병렬) 구성 요소의 전체 가용성은 어떻게 계산하나?
+    back: 1 − (각 실패 확률의 곱). 예) 99.9% 둘이면 99.9999%.
+    why: 모두가 동시에 고장 나야 멈추기 때문이다. 고장이 독립적이어야 성립한다.
+  - id: vertical-no-ha
+    front: 인스턴스를 더 큰 유형으로 바꾸면 고가용성이 생기나?
+    back: 아니다. 용량은 늘지만 서버 한 대라는 단일 장애 지점은 그대로다.
+  - id: scale-horizontally-principle
+    front: 확장성과 가용성을 함께 올리는 Well-Architected 설계 원칙은?
+    back: 수평으로 확장해 전체 가용성을 높여라. 큰 자원 하나를 작은 자원 여럿으로 바꿔 한 대 고장의 영향을 줄인다.
+  - id: multi-az-antipatterns
+    front: REL10-BP01이 꼽는 안티패턴 가운데 배치 위치에 관한 두 가지는?
+    back: 운영 워크로드를 AZ 하나에만 두는 것, 다중 AZ로 충분한데 다중 리전을 쓰는 것.

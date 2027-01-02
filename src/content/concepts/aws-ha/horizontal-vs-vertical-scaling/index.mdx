@@ -1,0 +1,172 @@
+---
+id: horizontal-vs-vertical-scaling
+title: { ko: 수평 확장과 수직 확장, en: Horizontal vs vertical scaling }
+goals: [saa, interview]
+module: aws-ha
+order: 36
+kind: concept
+summary: 수직 확장(scale up)은 서버 한 대를 더 크게, 수평 확장(scale out)은 서버를 여러 대로 늘리는 것이다. EC2에서 수직 확장은 인스턴스를 중지하고 유형을 바꿔야 하고, 수평 확장은 로드밸런서와 상태 없는(stateless) 앱이 있어야 잘 된다.
+prerequisites: [scalability-vs-ha, ec2-instance-types]
+related: [load-balancing, auto-scaling-group, elb-types, ec2-basics]
+terms:
+  - { ko: 수직 확장, en: vertical scaling (scale up), def: "서버 한 대에 CPU·메모리 같은 자원을 더하는 것. EC2에서는 더 큰 인스턴스 유형으로 바꾼다." }
+  - { ko: 수평 확장, en: horizontal scaling (scale out), def: "서버 수를 늘려 일을 여러 대에 나눠 맡기는 것. Auto Scaling 그룹에서 인스턴스를 빼는 것은 scale in이라고 한다." }
+  - { ko: 상태 없는 애플리케이션, en: stateless application, def: "요청 사이에 클라이언트별 데이터(세션 등)를 서버의 로컬 디스크나 메모리에 두지 않는 애플리케이션. 아무 서버나 아무 요청을 처리할 수 있다." }
+  - { ko: 세션, en: session, def: "사용자가 애플리케이션을 쓰는 동안 요청 사이에 이어지는 그 사용자만의 데이터." }
+  - { ko: 원하는 용량, en: desired capacity, def: "Auto Scaling 그룹이 유지하려는 인스턴스 수. 최소 크기 이상, 최대 크기 이하여야 한다." }
+  - { ko: 흐름 해시, en: flow hash, def: "프로토콜·출발지·목적지 IP와 포트 등을 해시해 대상을 고르는 방식. NLB는 TCP 연결 하나를 끝까지 같은 대상에 보낸다." }
+sources:
+  - { title: "Amazon EC2 User Guide — Amazon EC2 instance type changes", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Change the instance type of an EBS-backed instance", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — Migrate to a new instance type by launching a new EC2 instance (instance store-backed or incompatible instances)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/migrate-instance-configuration.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 User Guide — How EC2 instance stop and start works", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-ec2-instance-stop-start-works.html", accessed: 2026-12-31 }
+  - { title: "AWS Decision Guides — Choosing an AWS compute service (Scalability: scale up, scale out)", url: "https://docs.aws.amazon.com/decision-guides/latest/compute-on-aws-how-to-choose/choosing-aws-compute-service.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — Definitions (horizontal scaling, vertical scaling)", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html", accessed: 2026-12-31 }
+  - { title: "AWS Glossary — scale in, scale out", url: "https://docs.aws.amazon.com/glossary/latest/reference/glos-chap.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — Reliability design principles (Scale horizontally)", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-design-principles.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — REL05-BP06 Make systems stateless where possible", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp06.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing User Guide — What is Elastic Load Balancing?", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing User Guide — How Elastic Load Balancing works (routing algorithms)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing — Edit target group attributes for your Application Load Balancer (routing algorithm, sticky sessions)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Auto Scaling User Guide — What is Amazon EC2 Auto Scaling? (instance refresh)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Auto Scaling User Guide — Dynamic scaling", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html", accessed: 2026-12-31 }
+  - { title: "Amazon EC2 Auto Scaling User Guide — Set scaling limits (desired, minimum, maximum capacity)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-capacity-limits.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI Command Reference — ec2 modify-instance-attribute", url: "https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-instance-attribute.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 2 (Task 2.1: horizontal scaling and vertical scaling)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>수직 확장은 "더 큰 서버로 갈아타기", 수평 확장은 "같은 서버를 여러 대 두고 나눠 맡기기"다. 앞쪽은 서버가 한 대 그대로지만 멈춰야 하고 한 대라는 약점이 남는다. 뒤쪽은 앱이 상태를 서버에 들고 있지 않을 때 잘 된다.</Summary>
+
+```mermaid
+flowchart TB
+    subgraph V["수직 확장 (scale up)"]
+        direction LR
+        V1["t2.micro 1대"] -- "중지 → 유형 변경 → 시작<br/>(중단 시간 발생)" --> V2["t2.large 1대"]
+    end
+    subgraph H["수평 확장 (scale out)"]
+        direction LR
+        LB["로드밸런서"] --> A1["인스턴스<br/>AZ-a"]
+        LB --> A2["인스턴스<br/>AZ-b"]
+        LB -.-> A3["추가 인스턴스<br/>(scale out)"]
+        A1 & A2 & A3 --> S[("세션·데이터는<br/>서버 밖 저장소")]
+    end
+```
+
+## 한눈에 보기
+
+| | 수직 확장 | 수평 확장 |
+|---|---|---|
+| 하는 일 | 인스턴스 유형을 더 크게 | 인스턴스 수를 늘림 |
+| AWS 예 | t2.micro → t2.large | Auto Scaling 그룹의 원하는 용량 2 → 4 |
+| 중단 | EBS 루트 인스턴스는 중지해야 유형 변경 가능 | 요청 흐름을 끊지 않고 대상 추가·제거 |
+| 필요한 것 | 호환되는 더 큰 유형(새 유형이 요구하는 드라이버) | 로드밸런서, 상태 없는 설계 |
+| 가용성 | 여전히 한 대(단일 장애 지점) | 한 대 고장의 영향이 작아짐 |
+| 줄이기 | 더 작은 유형으로 다시 변경 | scale in으로 인스턴스 제거 |
+
+- SAA-C03 Task 2.1 지식 목록에 "수평 확장과 수직 확장"이 따로 올라 있다.
+- Well-Architected의 신뢰성 설계 원칙: 큰 자원 하나를 작은 자원 여럿으로 바꿔 수평으로 확장하라.
+
+## 설명
+
+### 수직 확장(scale up): 더 큰 인스턴스로
+
+EC2 문서는 인스턴스가 일에 비해 너무 작거나 크면 **인스턴스 유형을 바꿔** 크기를 조정하라고 안내한다. 예를 들어 t2.micro가 작으면 t2.large처럼 큰 T2 유형이나 m5.large 같은 다른 유형으로 바꾼다. 서버가 여전히 한 대라서 로드밸런서나 상태 없는 설계가 따로 필요하지 않다.
+
+대신 조건이 붙는다. 루트 볼륨이 EBS인 인스턴스의 유형을 바꾸려면 **먼저 인스턴스를 중지**해야 하고, 그동안 서비스가 멈추므로 중단 시간을 계획하라고 문서는 적는다. 중지했다 시작하면 인스턴스는 새 하드웨어로 옮겨진다. 탄력적 IP가 아닌 공인 IPv4 주소는 새 주소로 바뀐다. 요금은 새 유형 기준으로 나간다. 스팟 인스턴스는 유형을 바꿀 수 없다.
+
+새 유형은 인스턴스의 현재 구성과 호환되어야 한다. 호환되지 않거나 루트 볼륨이 인스턴스 스토어인 인스턴스는 유형을 그 자리에서 바꾸지 못한다. 원하는 유형으로 새 인스턴스를 띄우고, 데이터를 백업해 옮긴 뒤 앱을 다시 설치해야 한다.
+
+수직 확장에는 끝이 있다. EC2에서는 유형을 바꾸는 것이 곧 수직 확장이라, 고를 수 있는 유형이 한계다. 그리고 아무리 커도 서버는 한 대다.
+
+### 수평 확장(scale out): 인스턴스를 여러 대로
+
+수평 확장은 인스턴스를 더 두어 일을 여러 대에 나눈다. 앞에는 **로드밸런서**가 선다. ELB는 들어온 트래픽을 여러 대상에 나누고, 상태 검사를 통과한 대상에만 보낸다. 필요에 따라 대상을 더하거나 빼도 전체 요청 흐름은 끊기지 않는다.
+
+늘리고 줄이는 일은 **EC2 Auto Scaling**이 자동으로 할 수 있다. 수요가 오르면 scale out, 내리면 scale in한다. 그룹은 최소·최대 크기 안에서 원하는 용량(desired capacity)을 유지한다. 그룹에 로드밸런서를 연결해 두면 Auto Scaling이 띄운 인스턴스는 로드밸런서에 자동으로 등록되고, 종료되면 자동으로 해제된다.
+
+### 수평 확장의 조건: 상태를 서버 밖으로
+
+Well-Architected Framework(REL05-BP06)는 가능하면 시스템을 **상태 없이**(stateless) 만들라고 권한다. 요청 사이에 디스크나 메모리의 로컬 데이터에 기대지 않으면 서버를 마음대로 갈아 끼워도 가용성에 영향이 없다. 또 아무 인스턴스나 아무 요청을 처리할 수 있어 수평 확장이 쉬워진다. 세션 데이터는 모든 노드가 닿을 수 있는 공유 캐시나 데이터베이스 같은 서버 밖 저장소로 빼낸다. 문서는 그 예로 Amazon ElastiCache와 Amazon DynamoDB 등을 든다. 큰 비정형 객체는 Amazon S3에 둘 수 있다.
+
+### 둘을 함께 쓰기
+
+둘은 둘 중 하나만 고르는 문제가 아니다. Auto Scaling 그룹은 시작 템플릿을 인스턴스의 설정 틀로 쓴다. 그래서 인스턴스 하나의 크기(수직)는 템플릿의 유형으로 정하고, 그 크기의 인스턴스 수(수평)는 그룹이 수요에 따라 바꾸게 할 수 있다. EC2 문서는 지금 워크로드에 알맞은 유형을 AWS Compute Optimizer로 추천받을 수 있다고 안내한다.
+
+<Box kind="analogy">
+짐 나르기. 수직 확장은 1톤 트럭을 5톤 트럭으로 바꾸는 것, 수평 확장은 1톤 트럭을 다섯 대 부르는 것이다. 5톤 트럭 한 대가 고장 나면 배송이 다 멈추지만, 1톤 다섯 대 중 한 대가 서면 나머지 네 대는 달린다.
+
+이 비유가 틀리는 지점: 트럭은 바꾸는 동안 짐을 멈출 필요가 없지만, EC2 유형 변경은 인스턴스를 중지해야 한다. 그리고 트럭 다섯 대에 짐을 나누는 배차원(로드밸런서)과, 어느 트럭이 받아도 되는 짐(상태 없는 요청)이 있어야 수평 확장이 제대로 된다.
+</Box>
+
+<Box kind="under">
+**로드밸런서가 "아무 서버나"를 가능하게 하는 방법, 그리고 상태가 걸리는 지점.**
+
+ELB 문서에 따르면 대상을 고르는 방식은 로드밸런서 종류마다 다르다. ALB는 대상 그룹 단위로 라우팅 알고리즘을 정하며, 기본값은 **라운드 로빈**이다(least outstanding requests나 weighted random도 고를 수 있다). NLB는 TCP 트래픽에 **흐름 해시**를 쓴다. 프로토콜, 출발지·목적지 IP와 포트, TCP 순서 번호를 해시해 대상을 고르고, TCP 연결 하나는 끝날 때까지 같은 대상으로 간다. 같은 클라이언트라도 새 연결은 출발 포트와 순서 번호가 달라 다른 대상으로 갈 수 있다.
+
+여기서 상태 문제가 드러난다. 첫 요청을 처리한 서버의 메모리에 로그인 세션을 두면, 다음 요청이 다른 서버로 갔을 때 그 세션이 없다. ALB는 기본적으로 요청마다 따로 대상을 고르고, "이 사용자는 저 서버"를 기억하지 않는다. 푸는 길은 둘이다. 상태를 공유 저장소로 빼서 어느 서버든 같은 데이터를 보게 만들거나, ALB 대상 그룹의 **고정 세션**(sticky session)을 켜서 쿠키로 한 사용자의 요청을 같은 대상에 묶는다. 고정 세션은 상태를 서버에 두는 앱을 위한 기능이다. 다만 상태가 여전히 그 서버에만 있으므로, 서버를 마음대로 갈아 끼울 수 있다는 상태 없는 설계의 이점은 얻지 못한다. REL05-BP06도 세션을 노드에 두면 고정 세션이 강제되고 노드를 자유롭게 교체하지 못한다고 적는다.
+
+수직 확장의 중단 시간은 중지·시작 절차에서 나온다. EC2 문서에 따르면 인스턴스를 중지하면 OS가 종료되고 RAM에 있던 데이터는 사라진다. 다시 시작하면 대부분의 경우 인스턴스는 새 호스트 컴퓨터로 옮겨진다. 즉 유형 변경은 돌아가는 서버를 그대로 키우는 것이 아니라, 껐다가 새 크기로 다시 켜는 것이다.
+</Box>
+
+<Box kind="misconception">
+"Auto Scaling 그룹에 있는 인스턴스도 그냥 중지하고 유형을 바꾸면 된다" — 조심해야 한다. EC2 문서에 따르면 중지된 인스턴스를 Auto Scaling이 비정상으로 표시하고, 종료한 뒤 대체 인스턴스를 띄울 수 있다. 막으려면 유형을 바꾸는 동안 그룹의 스케일링 프로세스를 일시 중단한다. 그룹의 인스턴스를 새 설정으로 바꾸려면 시작 템플릿을 고친 뒤 인스턴스 새로 고침(instance refresh)으로 순차 교체하는 방법도 있다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**"중단 없이 늘려야 한다"면 수직 확장 보기를 의심한다.** EC2 유형 변경은 인스턴스 중지가 필요해 중단이 생긴다. 트래픽이 들쭉날쭉하고 가용성도 필요하면 ELB 뒤의 여러 AZ Auto Scaling 그룹(수평)이 맞다. 반대로 "앱을 고칠 수 없고, 세션을 로컬에 저장하는 단일 서버"처럼 상태 없는 설계라는 전제가 깨진 상황이면 수직 확장이 답일 수 있다. 같은 상황에서 ALB 고정 세션으로 여러 대에 나누는 보기가 함께 나올 수도 있으니, 중단 허용 여부 같은 문제의 제약을 먼저 읽는다(Task 2.1: 확장 전략 결정).
+</Box>
+
+<Box kind="trap" goal="interview">
+**"수평이 항상 낫다"고 답하지 않는다.** 장단을 짝지어 말한다. 수직은 서버가 한 대 그대로라 분산을 위한 설계가 필요 없지만 중단이 생기고, 고를 수 있는 가장 큰 유형이 한계이며, 한 대라 단일 장애 지점이다. 수평은 인스턴스 수로 용량을 키우고(그룹 최대 크기 안에서) 한 대 고장에 강하지만, 로드밸런서와 상태 없는 설계(세션 외부화)가 필요하다. 꼬리 질문 "세션은 어떻게 하나요?" → 서버 메모리가 아니라 외부 저장소에 두어, 어느 인스턴스가 요청을 받아도 같은 데이터를 보게 한다.
+</Box>
+
+## 직접 해보기
+
+### 1. 한 대 고장 시 남는 용량
+
+같은 총용량을 큰 서버 1대와 작은 서버 4대로 나눴을 때를 계산했다(`python:3.12-alpine` 컨테이너).
+
+```python
+# 같은 총용량(100)을 큰 서버 1대 또는 작은 서버 4대로 나눴을 때, 1대가 고장 나면 남는 용량
+designs = {"수직: 큰 서버 1대": [100], "수평: 작은 서버 4대": [25, 25, 25, 25]}
+for name, servers in designs.items():
+    left = sum(servers) - servers[0]          # 첫 번째 서버 1대 고장
+    print(f"{name:14} 고장 1대 후 남은 용량 {left:3}/{sum(servers)} ({left / sum(servers):.0%})")
+```
+
+```bash
+docker run --rm -i python:3.12-alpine python - < scale.py
+```
+
+실제 출력:
+
+```text
+수직: 큰 서버 1대    고장 1대 후 남은 용량   0/100 (0%)
+수평: 작은 서버 4대   고장 1대 후 남은 용량  75/100 (75%)
+```
+
+Well-Architected가 "큰 자원 하나를 작은 자원 여럿으로"라고 말하는 이유를 숫자로 본 것이다.
+
+### 2. AWS CLI로 수직·수평 확장
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+# 수직 확장: 중지 → 유형 변경 → 시작 (중지된 동안 서비스 중단)
+aws ec2 stop-instances --instance-ids i-1234567890abcdef0
+aws ec2 wait instance-stopped --instance-ids i-1234567890abcdef0
+aws ec2 modify-instance-attribute --instance-id i-1234567890abcdef0 --instance-type "{\"Value\": \"m5.large\"}"
+aws ec2 start-instances --instance-ids i-1234567890abcdef0
+
+# 수평 확장: Auto Scaling 그룹의 원하는 용량을 4로 (최대 크기 이하여야 함)
+aws autoscaling set-desired-capacity --auto-scaling-group-name my-asg --desired-capacity 4
+```
+
+각 플래그는 `docker run --rm amazon/aws-cli <서비스> <명령> help`로 확인했다. `--instance-type`은 `Value` 하나를 가진 구조라 JSON으로 넘긴다. 원하는 용량은 그룹의 최소 크기 이상, 최대 크기 이하여야 한다.
