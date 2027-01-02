@@ -114,7 +114,8 @@ export default function Quiz({ base, mock = false }: Props) {
   }
 
   const q = qs[i];
-  const result = useMemo(() => (q && checked ? check(q, given) : null), [checked, q, given]);
+  const [overridden, setOverridden] = useState(false);
+  const result = useMemo(() => (q && checked ? overridden || check(q, given) : null), [checked, q, given, overridden]);
 
   if (!all) return <p class="muted">불러오는 중…</p>;
 
@@ -184,6 +185,7 @@ export default function Quiz({ base, mock = false }: Props) {
       setGiven(null);
       setChecked(false);
       setSure(true);
+      setOverridden(false);
       setQStart(Date.now());
     }
   }
@@ -234,7 +236,14 @@ export default function Quiz({ base, mock = false }: Props) {
           <div style="margin-top:10px">
             <p class={result ? 'ok' : 'bad'} style="margin:0"><strong>{result ? '맞았어요' : '아쉬워요'}</strong>{!result && <> · 정답: {answerText(q)}</>}</p>
             <p class="small">{q.explanation}</p>
-            <a class="small" href={`${base}concepts/${q.conceptId}/`}>개념 보기</a>
+            {q.type === 'short' && !result && String(given ?? '').trim() && (
+              <button class="btn" style="min-height:36px;margin-bottom:6px" onClick={() => {
+                // Typed answers can be right in other words: let the learner mark it, like a self-graded card.
+                setOverridden(true);
+                setAnswers(answers.map((a, k) => (k === answers.length - 1 ? { ...a, correct: true } : a)));
+              }}>내 답도 맞아요</button>
+            )}
+            <a class="small" href={`${base}concepts/${q.conceptId}/`} style="display:block">개념 보기</a>
           </div>
         )}
       </div>
