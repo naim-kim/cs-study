@@ -18,12 +18,20 @@ const ALLOWED: Record<string, string[]> = {
   question: ['id', 'type', 'stem', 'choices', 'answer', 'explanation', 'goals', 'difficulty', 'recall'],
 };
 function parseYaml(file: string, text: string): any {
+  hashComments(file, text);
   try {
     return parse(text);
   } catch (e) {
     errors.push(`${relative('.', file)}: YAML parse error: ${(e as Error).message.split('\n')[0]}`);
     return null;
   }
+}
+/** " #" in an unquoted YAML value starts a comment and silently cuts the text. */
+function hashComments(file: string, text: string) {
+  text.split(/\r?\n/).forEach((line, i) => {
+    const m = line.match(/^\s*(?:-\s+)?[A-Za-z]+:\s+([^'"|>{\[\s].*)$/);
+    if (m && / #/.test(m[1])) errors.push(`${relative('.', file)}:${i + 1}: unquoted " #" starts a YAML comment; quote the value`);
+  });
 }
 function strayKeys(where: string, kind: string, obj: any) {
   if (!obj || typeof obj !== 'object') return;
@@ -38,7 +46,7 @@ function walk(dir: string): string[] {
   });
 }
 
-const indexFiles = walk(ROOT).filter((f) => f.endsWith('index.mdx'));
+const indexFiles = existsSync(ROOT) ? walk(ROOT).filter((f) => f.endsWith('index.mdx')) : [];
 for (const file of indexFiles) {
   const dir = file.replace(/[\\/]index\.mdx$/, '');
   const folder = dir.split(/[\\/]/).at(-1)!;
@@ -59,6 +67,19 @@ for (const file of indexFiles) {
   if (!/```mermaid|<Stepper|<figure|<svg/.test(head)) errors.push(`${rel}: needs a diagram (mermaid, Stepper or figure) before the first "## " section`);
   // CommonMark: closing ** right after punctuation and before a letter doesn't close, e.g. **X(Y)**은.
   for (const m of body.matchAll(/\*\*[^*\n]+?[)\]"'.,:]\*\*[\p{L}\p{N}]/gu)) errors.push(`${rel}: bold won't render: "${m[0]}" (write **X**(Y)은)`);
+  // Astro exports `url` and `file` from every MDX page, so importing those names breaks the build.
+  for (const m of body.matchAll(/^import\s*\{([^}]*)\}/gm)) {
+    for (const spec of m[1].split(',')) {
+      const local = spec.trim().split(/\s+as\s+/).pop();
+      if (local === 'url' || local === 'file') errors.push(`${rel}: import name "${local}" clashes with Astro's own export; use \`import { url as siteUrl }\``);
+    }
+  }
+  // Mermaid ends a statement at ";" (outside quoted labels), which breaks the build: write #59; instead.
+  for (const block of body.matchAll(/```mermaid\n([\s\S]*?)```/g)) {
+    block[1].split('\n').forEach((line, i) => {
+      if (/;/.test(line.replace(/"[^"]*"/g, '').replace(/#\d+;/g, ''))) errors.push(`${rel}: mermaid line ${i + 1} has ";" (ends the statement); write #59; or rephrase: ${line.trim().slice(0, 60)}`);
+    });
+  }
   if (!/<Box kind="under"/.test(body)) errors.push(`${rel}: needs a "CS under the hood" box (<Box kind="under">)`);
   if (!/<Box kind="trap"/.test(body)) errors.push(`${rel}: needs at least one exam-trap box (<Box kind="trap" goal=…>)`);
   for (const g of data.goals ?? []) {
@@ -94,6 +115,14 @@ for (const file of indexFiles) {
       strayKeys(`${rel}/questions.yaml`, 'question', q);
       if ((q.type === 'mcq') && (q.answer < 0 || q.answer >= (q.choices?.length ?? 0))) errors.push(`${rel}/questions.yaml: ${q.id} answer index out of range`);
       if (q.type === 'multi' && q.answer.some((a: number) => a < 0 || a >= q.choices.length)) errors.push(`${rel}/questions.yaml: ${q.id} answer index out of range`);
+    }
+    // A flow list like [GET, HEAD, OPTIONS] becomes separate accepted answers, so typing just "GET" would count.
+    const norm = (x: unknown) => String(x).toLowerCase().replace(/[\s.,·()\-_'"`→/]/g, '');
+    for (const q of qs.filter((x: any) => x.type === 'short')) {
+      const [first, ...rest] = q.answer.map(String);
+      // Flag only list-like answers ("A와 B", "A, B", "A · B") that also accept one part on its own.
+      const listLike = /와 |과 |, | · | and |\//.test(first);
+      for (const a of rest) if (listLike && norm(a).length < 0.6 * norm(first).length && norm(first).includes(norm(a))) warnings.push(`${rel}/questions.yaml: ${q.id} accepts a partial answer "${a}" (shown answer "${first}"); quote the whole list item if it was split`);
     }
     const recall = qs.filter((q: any) => q.type === 'short').length;
     if (recall < 5) errors.push(`${rel}/questions.yaml: needs 5+ recall questions (type: short), has ${recall}`);

@@ -51,7 +51,7 @@ status: draft
 
 Mayer's multimedia principles (pre-training, signaling, segmenting, spatial contiguity, coherence): key terms, then a labelled picture, then short chunks, then retrieval.
 
-1. **Imports**: `import Box from '@/components/Box.astro'`, `import Summary from '@/components/Summary.astro'`, and `import Stepper from '@/islands/Stepper.tsx'` if used.
+1. **Imports**: `import Box from '@/components/Box.astro'`, `import Summary from '@/components/Summary.astro'`, and `import Stepper from '@/islands/Stepper.tsx'` if used. For links to other pages in the body: `import { url as siteUrl } from '@/lib/url'` (plain `url` clashes with Astro's own export).
 2. **`<Summary>` one line**: the whole idea in one sentence.
 3. **Diagram first** (required, before the first `##`): a ` ```mermaid ` block (flowchart, sequenceDiagram, packet, stateDiagram…), and/or a `<Stepper client:visible …/>` for processes. Label everything in Korean, with English terms in brackets where helpful. Keep it under ~12 nodes.
 4. `## 한눈에 보기`: 3–6 short bullets or a small table.
