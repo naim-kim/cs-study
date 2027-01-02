@@ -1,0 +1,68 @@
+questions:
+  - id: r-osi-4
+    type: short
+    stem: OSI 4계층의 이름은?
+    answer: [전송 계층, 전송, transport layer, transport]
+    explanation: 4계층은 프로세스와 프로세스 사이의 채널을 맡는 전송 계층이다. TCP와 UDP가 여기에 속한다. 3계층(네트워크)과 헷갈리지 않는다.
+  - id: r-tcpip-four
+    type: short
+    stem: RFC 1122가 정한 TCP/IP 4계층을 위에서부터 쓰세요.
+    answer: ["응용 → 전송 → 인터넷 → 링크", "응용 전송 인터넷 링크", "application transport internet link"]
+    explanation: RFC 1122 Section 1.1.3은 응용·전송·인터넷·링크 네 층을 든다. 맨 아래 링크 계층은 자료에 따라 다른 이름(예를 들어 네트워크 액세스 계층)으로도 불린다.
+  - id: r-frame
+    type: short
+    stem: 링크 계층 헤더 뒤에 패킷이 붙은 링크 계층의 전송 단위 이름은?
+    answer: [프레임, frame]
+    explanation: RFC 1122 용어로 링크 계층 단위는 프레임, IP 단위는 데이터그램(링크 계층에 넘길 때는 패킷), TCP 단위는 세그먼트다.
+  - id: r-app-merge
+    type: short
+    stem: RFC 1122에 따르면 TCP/IP 응용 계층은 OSI의 어느 두 계층 기능을 합친 것인가?
+    answer: ["표현 계층과 응용 계층", "표현과 응용", "응용 계층과 표현 계층", "응용과 표현", "presentation and application"]
+    explanation: RFC 1122는 응용 계층이 OSI 맨 위 두 층(표현·응용)의 기능을 합쳤다고 적는다. 세션 계층은 RFC 1122의 네 층 목록에 없다. Oracle·IBM처럼 세션까지 넣어 5–7계층으로 묶는 자료도 있으니 기준을 구분한다.
+  - id: r-alb-layer
+    type: short
+    stem: AWS Application Load Balancer는 OSI 몇 계층에서 동작하나?
+    answer: ["7", 7계층, 응용 계층, application layer]
+    explanation: ALB는 응용 계층(7계층)에서 HTTP 요청 내용을 보고 리스너 규칙으로 대상을 고른다. NLB는 4계층, GWLB는 3계층이다.
+  - id: r-encap
+    type: short
+    stem: 위 층 데이터를 몸통으로 두고 앞에 자기 층 헤더를 붙이는 일을 무엇이라 하나?
+    answer: [캡슐화, encapsulation]
+    explanation: 받는 쪽은 반대 순서로 헤더를 읽고 떼어 내 몸통만 위로 넘긴다. 그래서 응용은 아래 층 헤더를 보지 못한다.
+  - id: q-path-routing
+    type: mcq
+    stem: "요구 사항: 하나의 도메인에서 /api/* 요청은 API 서버 그룹으로, /images/* 요청은 이미지 서버 그룹으로 보내야 한다. 알맞은 로드밸런서는?"
+    choices:
+      - Application Load Balancer
+      - Network Load Balancer
+      - Gateway Load Balancer
+      - 로드밸런서 없이 보안 그룹 규칙으로 나눈다
+    answer: 0
+    explanation: URL 경로는 HTTP 요청 안에 있으므로 7계층에서 동작하는 ALB가 경로 조건으로 대상 그룹을 나눈다. NLB는 4계층에서 동작해 흐름 해시로 대상을 고른다. GWLB는 3계층에서 IP 패킷을 방화벽 같은 가상 어플라이언스로 넘기는 용도다. 보안 그룹은 어떤 트래픽을 허용할지 정하는 가상 방화벽이지 요청을 나눠 보내는 장치가 아니다.
+    goals: [saa]
+    difficulty: 1
+  - id: q-osi-order
+    type: order
+    stem: OSI 계층을 아래(1계층)부터 순서대로 놓으세요.
+    choices: [물리, 데이터 링크, 네트워크, 전송, 세션, 표현, 응용]
+    explanation: 1 물리, 2 데이터 링크, 3 네트워크, 4 전송, 5 세션, 6 표현, 7 응용이다.
+    difficulty: 1
+  - id: q-role-match
+    type: mcq
+    stem: 정수가 몇 비트인지, 바이트를 어느 쪽부터 보내는지 같은 데이터 형식을 다루는 OSI 계층은?
+    choices: [표현 계층, 세션 계층, 데이터 링크 계층, 전송 계층]
+    answer: 0
+    explanation: 표현 계층이 주고받는 데이터의 형식을 다룬다. 세션 계층은 여러 전송 흐름을 묶는 일, 데이터 링크 계층은 비트를 프레임으로 묶는 일, 전송 계층은 프로세스 사이 채널을 맡는다.
+    goals: [jcg, interview]
+    difficulty: 2
+  - id: q-true-statements
+    type: multi
+    stem: 계층 모델에 대한 설명으로 옳은 것을 모두 고르세요.
+    choices:
+      - 실제 인터넷은 TCP/IP 구조를 따르고, OSI는 기능을 나누는 참조 모델로 주로 쓰인다
+      - 라우터 같은 중간 장비는 보통 1–3계층까지 처리하고, 전송 계층부터는 양 끝 호스트에서 처리한다
+      - 받는 쪽 응용 프로그램은 아래 층이 붙인 헤더를 모두 그대로 받는다
+      - TCP/IP 구조는 응용이 전송 계층을 건너뛰고 IP를 바로 쓰는 것도 허용한다
+    answer: [0, 1, 3]
+    explanation: Systems Approach 1.3에 따르면 오늘날 OSI 기반으로 돌아가는 네트워크는 없고, 아래 세 층은 모든 노드에, 전송 이상은 보통 끝 호스트에만 있다. TCP/IP는 엄격한 계층을 요구하지 않는다. 헤더는 층마다 떼어 내므로 응용은 아래 층 헤더를 보지 못한다.
+    difficulty: 2

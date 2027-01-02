@@ -1,0 +1,38 @@
+cards:
+  - id: tcp-service
+    front: RFC 9293이 정의하는 TCP의 서비스를 한 줄로?
+    back: 신뢰성 있고, 순서가 지켜지는 바이트 스트림(reliable, in-order, byte-stream) 서비스.
+  - id: udp-service
+    front: RFC 768이 말하는 UDP의 성격은?
+    back: 최소한의 장치로 메시지(데이터그램)를 보내며, 도착과 중복 방지를 보장하지 않는다.
+  - id: tcp-reliability-how
+    front: TCP는 신뢰성을 어떻게 만드나?
+    back: 순서 번호로 손실을, 세그먼트마다의 체크섬으로 오류를 찾아내고 재전송으로 고친다.
+  - id: header-sizes
+    type: cloze
+    front: UDP 헤더는 {{c1::8}}바이트, 옵션 없는 TCP 헤더는 {{c2::20}}바이트다.
+  - id: udp-header-fields
+    front: UDP 헤더의 네 칸은?
+    back: 출발 포트, 목적지 포트, 길이, 체크섬.
+  - id: flow-vs-congestion
+    front: 흐름 제어와 혼잡 제어의 차이는?
+    back: 흐름 제어는 받는 쪽이 넘치지 않게(양 끝 문제), 혼잡 제어는 네트워크가 넘치지 않게(호스트와 네트워크 문제) 보내는 양을 조절한다.
+  - id: boundaries
+    front: TCP와 UDP 중 send 호출 단위의 메시지 경계를 지키는 쪽은?
+    back: UDP. TCP는 바이트 순서만 지키므로 응용이 길이 칸 같은 방법으로 경계를 직접 표시해야 한다.
+    why: TCP로 DNS를 보낼 때 메시지 앞에 2바이트 길이 칸을 붙이는 이유다(RFC 1035, RFC 7766).
+  - id: udp-queue-full
+    front: UDP 소켓의 수신 큐가 가득 찼을 때 새 메시지는?
+    back: 버려진다. UDP에는 흐름 제어가 없다.
+  - id: realtime-udp
+    front: 실시간 음성·영상(RTP)이 흔히 UDP 위에서 도는 이유는?
+    back: TCP 재전송을 기다리면 데이터가 너무 늦게 도착해 쓸모가 없어지기 때문이다. 손실은 응용이 알아채고 대처한다.
+  - id: quic-over-udp
+    type: cloze
+    front: HTTP/3는 {{c1::QUIC}} 위에서 돌고, QUIC 패킷은 {{c2::UDP}} 데이터그램에 실린다.
+  - id: dns-both
+    front: RFC 7766에 따르면 일반 DNS 구현이 지원해야 하는 전송 프로토콜은?
+    back: UDP와 TCP 둘 다(MUST).
+  - id: udp-checksum-v4
+    front: IPv4에서 UDP 체크섬 칸이 0이면 무슨 뜻인가?
+    back: 보내는 쪽이 체크섬을 계산하지 않았다는 뜻이다. IPv6에서는 기본적으로 UDP 체크섬을 반드시 계산한다(터널 캡슐화용 예외가 있다).

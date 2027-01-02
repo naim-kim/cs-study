@@ -1,0 +1,40 @@
+cards:
+  - id: osi-order
+    front: OSI 7계층을 아래(1계층)부터 순서대로 쓰면?
+    back: 물리 → 데이터 링크 → 네트워크 → 전송 → 세션 → 표현 → 응용
+  - id: tcpip-layers
+    front: TCP/IP 4계층(RFC 1122)을 위에서부터 쓰면?
+    back: 응용 → 전송 → 인터넷 → 링크
+  - id: layer-mapping
+    front: TCP/IP 각 계층은 OSI 몇 계층에 대응하나?
+    back: 응용 = 7, 전송 = 4, 인터넷(IP) = 3, 링크 = 2
+    why: Systems Approach가 적는 대응이다. RFC 1122는 응용 계층이 OSI의 표현·응용 두 층 기능을 합쳤다고 적고, Oracle·IBM 자료는 세션까지 묶어 5–7계층을 응용 계층에 대응시킨다.
+  - id: presentation-role
+    front: OSI 표현 계층(presentation layer)이 다루는 것은?
+    back: 주고받는 데이터의 형식. 예를 들어 정수 길이, 바이트 순서, 영상 형식.
+  - id: session-role
+    front: OSI 세션 계층(session layer)이 다루는 것은?
+    back: 한 응용에 속한 여러 전송 흐름을 하나로 묶는 일. 예를 들어 화상회의의 음성 흐름과 영상 흐름.
+  - id: pdu-names
+    type: cloze
+    front: 링크 계층의 단위는 {{c1::프레임}}, IP의 단위는 {{c2::데이터그램(패킷)}}, TCP의 단위는 {{c3::세그먼트}}다.
+  - id: encapsulation
+    front: 캡슐화(encapsulation)란?
+    back: 위 층 데이터를 해석하지 않고 몸통(payload)으로 두고, 보통 앞에 자기 층의 헤더를 붙이는 일. 받는 쪽은 반대 순서로 헤더를 떼어 낸다.
+  - id: where-layers-run
+    front: 중간의 스위치·라우터에도 구현되는 층과, 보통 양 끝 호스트에서만 도는 층은?
+    back: 1–3계층(물리·데이터 링크·네트워크)은 모든 노드에, 전송 계층부터는 보통 양 끝 호스트에만 있다.
+  - id: narrow-waist
+    front: TCP/IP 구조를 "모래시계(좁은 허리)"라고 부르는 이유는?
+    back: 가운데에 IP 하나만 두고 위로는 여러 전송 프로토콜, 아래로는 여러 네트워크 기술을 허용하기 때문이다.
+    why: Systems Approach는 좁은 허리가 위의 응용과 아래의 통신 기술이 함께 있으면서 빠르게 발전하게 해 준다고 설명한다.
+  - id: elb-layers
+    type: cloze
+    front: ALB는 {{c1::7}}계층, NLB는 {{c2::4}}계층, GWLB는 {{c3::3}}계층에서 동작한다.
+  - id: demux-key
+    front: 역다중화 키(demux key)란?
+    back: 받은 메시지를 위 층의 어느 프로토콜이나 프로그램에 넘길지 정하는 헤더 속 식별자. 예를 들어 IP의 프로토콜 번호, TCP/UDP의 포트.
+  - id: udp-proto-number
+    type: reverse
+    front: IP 헤더에서 UDP를 가리키는 프로토콜 번호
+    back: "17"

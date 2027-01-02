@@ -1,0 +1,173 @@
+---
+id: osi-model
+title: { ko: "OSI 7계층·TCP/IP 4계층", en: "OSI seven-layer model and the TCP/IP four-layer model" }
+goals: [saa, jcg, interview]
+module: net
+order: 32
+kind: concept
+summary: 네트워크 기능을 층으로 나눈 두 지도. OSI는 7계층 참조 모델이고, 실제 인터넷은 응용·전송·인터넷·링크 4계층(TCP/IP)으로 돌아간다. 보내는 쪽은 층마다 헤더를 붙이고(캡슐화), 받는 쪽은 하나씩 떼어 낸다.
+prerequisites: []
+related: [request-journey, tcp-vs-udp, tcp-handshake, well-known-ports, http-basics, elb-types]
+terms:
+  - { ko: 계층화, en: layering, def: "네트워크 기능을 층으로 나누고, 각 층이 아래 층의 서비스를 이용해 더 높은 수준의 서비스를 위 층에 제공하게 하는 설계 방식." }
+  - { ko: 참조 모델, en: reference model, def: "프로토콜 그래프 자체가 아니라 기능을 어느 층에 둘지 나눠 둔 틀. OSI 7계층 모델이 그 예다." }
+  - { ko: 캡슐화, en: encapsulation, def: "위 층에서 받은 데이터를 해석하지 않고 그대로 몸통(payload)으로 두고, 보통 앞에 자기 층의 헤더를 붙이는 일." }
+  - { ko: 세그먼트, en: segment, def: "TCP의 전송 단위. TCP 헤더 뒤에 응용 데이터가 붙고, IP 데이터그램에 담겨 전송된다." }
+  - { ko: 프레임, en: frame, def: "링크 계층의 전송 단위. 링크 계층 헤더 뒤에 패킷이 붙는다." }
+  - { ko: 역다중화 키, en: demultiplexing key, def: "받은 메시지를 위 층의 어느 프로토콜이나 프로그램에 넘길지 정하는 헤더 안의 식별자. 예: 포트 번호." }
+  - { ko: 좁은 허리, en: narrow waist, def: "위아래가 넓고 가운데가 잘록한 모래시계 모양의 인터넷 구조에서, IP가 맡는 잘록한 가운데 부분을 가리키는 말." }
+sources:
+  - { title: "Computer Networks: A Systems Approach — 1.3 Architecture (1.3.1 Layering and Protocols, 1.3.2 Encapsulation, 1.3.3 Multiplexing and Demultiplexing, 1.3.4 OSI Model, 1.3.5 Internet Architecture)", url: "https://book.systemsapproach.org/foundation/architecture.html", accessed: 2026-12-31 }
+  - { title: "RFC 1122 — Requirements for Internet Hosts, Section 1.1.3 (Internet Protocol Suite) and 1.3.3 (Terminology)", url: "https://www.rfc-editor.org/rfc/rfc1122", accessed: 2026-12-31 }
+  - { title: "Oracle Solaris System Administration Guide: IP Services — Introducing the TCP/IP Protocol Suite (Table 1-2: OSI layers 5, 6, 7 and the TCP/IP application layer)", url: "https://docs.oracle.com/cd/E18752_01/html/816-4554/ipov-6.html", accessed: 2026-12-31 }
+  - { title: "IBM — What is the OSI model? (OSI model vs. TCP/IP model)", url: "https://www.ibm.com/think/topics/osi-model", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 2.6 Multi-Access Networks (Ethernet frame format, type field)", url: "https://book.systemsapproach.org/direct/ethernet.html", accessed: 2026-12-31 }
+  - { title: "RFC 894 — A Standard for the Transmission of IP Datagrams over Ethernet Networks (type field 0800 hex)", url: "https://www.rfc-editor.org/rfc/rfc894", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 3.3 Internet (IP), Packet Format (Protocol field)", url: "https://book.systemsapproach.org/internetworking/basic-ip.html", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 5.1 Simple Demultiplexor (UDP) (port as demultiplexing key)", url: "https://book.systemsapproach.org/e2e/udp.html", accessed: 2026-12-31 }
+  - { title: "RFC 768 — User Datagram Protocol (Protocol Number)", url: "https://www.rfc-editor.org/rfc/rfc768", accessed: 2026-12-31 }
+  - { title: "RFC 9293 — Transmission Control Protocol, Section 2.2 (Key TCP Concepts: port numbers)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing — What is an Application Load Balancer?", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing — What is a Network Load Balancer?", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing — What is a Gateway Load Balancer?", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 3 (Task 3.4: load balancing concepts)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Control traffic to your AWS resources using security groups", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html", accessed: 2026-12-31 }
+  - { title: "tcpdump(1) manual page — the -e option, TCP packet output format", url: "https://www.tcpdump.org/manpages/tcpdump.1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>네트워크 일을 층으로 쪼갠 지도가 두 장 있다. 개념 설명용 OSI 7계층, 실제 인터넷이 쓰는 TCP/IP 4계층. 데이터는 내려가며 층마다 헤더를 얻고, 올라가며 하나씩 잃는다.</Summary>
+
+```mermaid
+flowchart LR
+    subgraph OSI["OSI 7계층 (참조 모델)"]
+        direction TB
+        L7["7 응용 application"]
+        L6["6 표현 presentation"]
+        L5["5 세션 session"]
+        L4["4 전송 transport"]
+        L3["3 네트워크 network"]
+        L2["2 데이터 링크 data link"]
+        L1["1 물리 physical"]
+    end
+    subgraph TCPIP["TCP/IP 4계층 (RFC 1122)"]
+        direction TB
+        A["응용 application<br/>HTTP, DNS"]
+        T["전송 transport<br/>TCP, UDP"]
+        I["인터넷 internet<br/>IP, ICMP"]
+        K["링크 link<br/>Ethernet, Wi-Fi"]
+    end
+    L7 --> A
+    L6 --> A
+    L5 -. 자료에 따라 포함 .-> A
+    L4 --> T
+    L3 --> I
+    L2 --> K
+    L1 -. 자료에 따라 포함 .-> K
+```
+
+실선은 RFC 1122와 Systems Approach가 적는 대응이다. 점선(세션 → 응용, 물리 → 링크)은 RFC 1122에는 없고, Oracle·IBM 같은 다른 자료가 묶어 설명하는 대응이다.
+
+## 한눈에 보기
+
+| OSI | 하는 일 | 예시 | 데이터 단위 |
+|---|---|---|---|
+| 7 응용 | 응용 프로그램끼리 쓰는 규칙 | HTTP | 메시지 |
+| 6 표현 | 데이터 형식(정수 길이, 바이트 순서, 영상 형식) | — | — |
+| 5 세션 | 한 응용에 속한 여러 전송 흐름을 묶음 | 화상회의의 음성+영상 | — |
+| 4 전송 | 프로세스와 프로세스 사이 채널 | TCP, UDP | 세그먼트(TCP) / 메시지 |
+| 3 네트워크 | 패킷 교환 네트워크 안에서 노드 사이의 경로 찾기(routing) | IP | 패킷, 데이터그램 |
+| 2 데이터 링크 | 비트를 묶어 프레임으로 전달 | Ethernet, 802.11 | 프레임 |
+| 1 물리 | 통신 링크 위로 날것의 비트를 보냄 | — | 비트 |
+
+- OSI는 ISO가 정의한 **참조 모델**이다. Systems Approach는 오늘날 OSI 기반으로 돌아가는 네트워크는 없지만 그 용어는 여전히 널리 쓰인다고 적는다.
+- 실제 인터넷은 **TCP/IP 4계층**(응용·전송·인터넷·링크)이다. 대응은 응용=7, 전송=4, IP=3, 링크=2로 본다.
+- 아래 세 층(1–3)은 스위치·라우터 같은 중간 장비에도 있고, 전송 계층부터는 보통 양 끝 호스트에서만 돈다.
+
+## 설명
+
+### 왜 층으로 나누나
+
+각 층은 두 얼굴을 가진다. 위 층에 내놓는 **서비스 인터페이스**, 그리고 상대 컴퓨터의 같은 층과 주고받는 메시지 규칙인 **피어 인터페이스**다. 물리 계층만 빼면 같은 층끼리 직접 말하지 않는다. 바로 아래 층에 메시지를 맡기고, 그 층이 또 아래에 맡긴다. 그래서 한 층을 바꿔도 위아래가 영향을 덜 받는다.
+
+### 캡슐화(encapsulation)
+
+보내는 쪽에서 각 층은 위에서 받은 바이트를 해석하지 않는다. 그냥 몸통(payload)으로 두고 보통 앞에 자기 **헤더**를 붙인다(뒤에 붙이는 것은 트레일러라고 부른다). 받는 쪽은 반대 순서로 헤더를 하나씩 읽고 떼어 낸 뒤 몸통만 위로 넘긴다. 그래서 응용 프로그램은 아래 층 헤더를 보지 못하고, 보낸 그대로의 메시지를 받는다.
+
+RFC 1122 용어로 정리하면 이렇다. TCP 헤더+응용 데이터 = **세그먼트**, IP 헤더+전송 계층 데이터 = **IP 데이터그램**, 링크 헤더+패킷 = **프레임**이다.
+
+### OSI와 TCP/IP는 어떻게 다른가
+
+인터넷(그리고 그 전신 ARPANET)은 OSI보다 먼저 있었고, 그 경험이 OSI에 영향을 줬다. TCP/IP 구조는 가운데에 IP 하나만 두고 위에는 여러 전송 프로토콜, 아래에는 여러 네트워크 기술을 허용한다. Systems Approach는 이 **모래시계**의 좁은 허리 덕분에 위의 응용과 아래의 통신 기술이 함께 있으면서 빠르게 발전할 수 있다고 설명한다. 또 층을 엄격하게 지키라고 요구하지 않아서, 응용이 전송 계층을 건너뛰고 IP를 바로 쓸 수도 있다.
+
+두 모델의 층이 어떻게 대응하는지는 자료마다 조금 다르다. RFC 1122는 TCP/IP의 응용 계층이 OSI의 **표현과 응용** 두 층 기능을 합친 것이라고 적고, 세션 계층과 물리 계층은 네 층 목록에 따로 두지 않는다. Oracle Solaris 관리 가이드와 IBM의 설명은 세션까지 묶어 OSI 5–7계층을 응용 계층에 대응시킨다. IBM은 맨 아래 층(네트워크 액세스 계층)이 OSI의 물리와 데이터 링크를 합친 것이라고 설명한다. Oracle은 TCP/IP가 OSI 모델에 그대로 대응하지 않고, 여러 층을 하나로 합치거나 어떤 층은 쓰지 않는다고 적는다.
+
+Systems Approach에 따르면 맨 아래 층의 프로토콜은 실제로 하드웨어(네트워크 어댑터)와 소프트웨어(장치 드라이버)의 조합으로 구현된다.
+
+### 링크 계층 이름이 여러 개인 이유
+
+RFC 1122는 맨 아래를 링크 계층(media-access layer)이라 부른다. Systems Approach는 이 층이 예전에는 "network" 계층이라 불렸고, 요즘은 OSI 영향으로 "Layer 2"라고도 부른다고 설명한다. IBM은 네트워크 액세스 계층(network access layer)이라고 부른다. 이름이 달라도 IP 바로 아래, 직접 연결된 네트워크로 프레임을 보내는 층이라는 점은 같다.
+
+### AWS에서 계층 번호가 나오는 곳
+
+AWS 로드밸런서 문서는 계층 번호로 자기를 설명한다. **ALB**는 응용 계층(7계층)에서 동작해, 요청을 받으면 리스너 규칙을 평가해 대상을 고른다. **NLB**는 4계층에서 동작한다. **GWLB**는 3계층(네트워크 계층)에서 모든 포트의 IP 패킷을 받는다. 계층을 알면 "HTTP 경로로 나눠야 한다"는 요구가 왜 ALB 쪽인지 바로 보인다.
+
+<Box kind="analogy">
+택배 상자 안에 상자. 편지(응용 데이터)를 봉투(TCP 헤더)에 넣고, 그 봉투를 송장 붙은 상자(IP 헤더)에 넣고, 다시 트럭 적재표(프레임 헤더)를 붙인다. 받는 쪽은 바깥부터 하나씩 뜯는다.
+
+이 비유가 틀리는 지점: 링크 계층 프로토콜은 호스트가 직접 연결된 네트워크에서 통신하는 데 쓰는 것이다(RFC 1122). 출발지부터 도착지까지 같은 적재표가 따라간다고 생각하면 안 된다. 또 상자는 통째로 가지만, RFC 1122 용어로 패킷은 IP 데이터그램 전체일 수도, 그 조각(fragment)일 수도 있다.
+</Box>
+
+<Box kind="under">
+**헤더 안의 "다음 층" 번호, 역다중화 키.** 한 층 위에는 프로토콜이 여럿 있을 수 있다. 그래서 각 헤더에는 몸통을 위의 누구에게 넘길지 적는 칸이 있다. Systems Approach는 이를 **역다중화 키**(demux key)라고 부른다.
+
+받는 쪽은 이 키를 따라 올라간다.
+
+1. 이더넷 프레임 헤더의 타입 칸: 이 프레임을 위의 어느 프로토콜에 넘길지 정하는 역다중화 키다. 아래 실습에서 `ethertype IPv4 (0x0800)`로 보이는 값이고, IP 데이터그램을 실은 이더넷 프레임은 이 칸에 16진수 0800을 적는다(RFC 894).
+2. IP 헤더의 프로토콜 칸: 이 패킷을 넘길 위 프로토콜을 가리키는 역다중화 키다. TCP는 6, UDP는 17이다(Systems Approach 3.3, RFC 768).
+3. UDP 헤더의 목적지 포트: 어느 프로세스에 넘길지 정한다. 포트는 호스트 하나 안에서만 해석되므로 (포트, 호스트) 쌍이 UDP의 역다중화 키다. TCP도 포트 번호로 흐름을 구분한다(RFC 9293).
+
+키 크기는 프로토콜마다 다르다. 8비트 칸은 위 프로토콜을 256개까지만 구분하고, 16비트나 32비트 칸을 쓰는 프로토콜도 있다. 받는 쪽에서 층을 하나 올라갈 때마다 이 키를 한 번씩 보는 셈이다.
+</Box>
+
+<Box kind="misconception">
+"인터넷은 OSI 7계층으로 돌아간다" — 틀리다. OSI는 기능을 나누는 참조 모델이고, Systems Approach는 OSI 기반으로 돌아가는 네트워크가 오늘날 없다고 적는다. 실제 인터넷은 TCP/IP 구조이며 층을 엄격히 지키라고 요구하지도 않는다. 우리가 "L4", "L7"이라고 부르는 것은 OSI 번호를 이름표로 빌려 쓰는 것이다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**로드밸런서 계층 번호를 섞어 내는 보기.** ALB=7계층(응용), NLB=4계층(전송), GWLB=3계층(네트워크)이다. "URL 경로·호스트 헤더로 라우팅"은 HTTP 내용을 봐야 하므로 7계층인 ALB다(ALB는 경로 조건과 호스트 조건을 지원한다). NLB 대상 그룹은 TCP, UDP, TLS, QUIC 등을 지원하므로, UDP를 분산해야 하면 NLB 쪽이다. 계층과 프로토콜이 맞지 않는 보기를 거른다. 관련 범위: Task 3.4 로드 밸런싱 개념.
+</Box>
+
+<Box kind="trap" goal="jcg">
+**순서·이름·단위를 정확히.** 아래부터 물리 → 데이터 링크 → 네트워크 → 전송 → 세션 → 표현 → 응용이다. TCP/IP는 링크 → 인터넷 → 전송 → 응용의 4층이다. 데이터 단위도 층과 짝지어 외운다: 물리는 비트, 링크는 프레임, IP는 패킷·데이터그램, TCP는 세그먼트. 표현 계층(데이터 형식)과 세션 계층(여러 흐름 묶기)의 역할을 바꿔 놓은 보기에 주의한다. TCP/IP 응용 계층에 OSI의 어느 층까지 묶는지는 자료마다 다르다. RFC 1122는 표현·응용 두 층을 들고, 세션까지 넣어 5–7계층으로 묶는 자료(Oracle, IBM)도 있다. 문제가 어느 기준으로 묻는지 확인한다.
+</Box>
+
+<Box kind="trap" goal="interview">
+**"OSI 7계층 설명해 보세요"에 층 이름만 외우면 부족하다.** (1) 왜 나누는지(서비스 인터페이스와 피어 인터페이스, 층을 독립적으로 바꿀 수 있음), (2) 캡슐화와 역다중화가 실제로 어떻게 일어나는지, (3) 실제 인터넷은 TCP/IP 4계층이라는 점까지 말한다. 꼬리 질문 "HTTP 요청 하나가 어느 층을 지나나?"에는 응용(HTTP) → 전송(TCP 포트) → 인터넷(IP 주소) → 링크(MAC 주소) 순서로, 각 층이 붙이는 헤더를 예로 들어 답한다.
+</Box>
+
+## 직접 해보기
+
+도커 컨테이너(nicolaka/netshoot)에서 `tcpdump -e`로 HTTP 연결의 첫 SYN 하나를 잡았다. `-e`는 링크 계층 헤더(MAC 주소)까지 출력한다.
+
+```bash
+docker run --rm nicolaka/netshoot sh -c "(tcpdump -l -e -nn -c 1 -i eth0 'tcp port 80 and tcp[tcpflags] & tcp-syn != 0 and tcp[tcpflags] & tcp-ack == 0' 2>/dev/null &); sleep 2; curl -sI http://example.com/ | head -1; sleep 1"
+```
+
+실제 출력(한 줄을 계층별로 나눠 주석을 달았다):
+
+```text
+HTTP/1.1 200 OK
+02:39:36.225370 0e:d5:64:82:4e:fd > ce:04:88:b4:57:9e, ethertype IPv4 (0x0800), length 74:   ← L2: MAC 주소, 다음 층 = IPv4
+                172.17.0.3.49428 > 104.20.23.154.80:                                        ← L3: IP 주소 / L4: 포트(49428 → 80)
+                Flags [S], seq 1009425415, win 64240, options [mss 1460,...], length 0      ← L4: TCP SYN
+```
+
+한 줄 안에 링크(MAC), 인터넷(IP), 전송(포트·TCP 플래그) 헤더가 모두 보인다. 끝의 `length 0`은 이 SYN에 실린 데이터(payload)가 없다는 뜻이다. 응용 계층(HTTP)은 이 SYN에는 아직 없고, 그 뒤에 오간 세그먼트에 실린다. 첫 줄 `HTTP/1.1 200 OK`가 그 응용 계층 결과다. 주소·포트·순서 번호는 실행마다 다르고, 두 줄이 찍히는 순서도 바뀔 수 있다.

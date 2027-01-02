@@ -1,0 +1,210 @@
+---
+id: tcp-vs-udp
+title: { ko: TCP와 UDP, en: TCP vs UDP }
+goals: [saa, jcg, interview]
+module: net
+order: 33
+kind: concept
+summary: 둘 다 전송 계층 프로토콜이다. TCP는 연결을 열고 순서대로 빠짐없이 도착하는 바이트 스트림을 준다. UDP는 연결 없이 데이터그램을 그대로 보내고, 도착·순서·중복 방지를 보장하지 않는다.
+prerequisites: [osi-model]
+related: [tcp-handshake, dns, well-known-ports, http-basics, request-journey, elb-types]
+terms:
+  - { ko: 연결 지향, en: connection-oriented, def: "데이터를 보내기 전에 양 끝이 연결 상태를 만들고, 그 상태를 기준으로 주고받는 방식. TCP가 해당한다." }
+  - { ko: 비연결형, en: connectionless, def: "연결을 미리 만들지 않고 메시지마다 주소를 붙여 보내는 방식. UDP와 IP가 해당한다." }
+  - { ko: 데이터그램, en: datagram, def: "독립적으로 전달되는 메시지 한 덩어리. UDP는 보낸 단위 그대로 받는 쪽에 넘긴다." }
+  - { ko: 바이트 스트림, en: byte stream, def: "메시지 경계 없이 이어지는 바이트의 흐름. TCP는 보낸 순서대로의 바이트를 주지만 send 호출 단위의 경계는 지키지 않는다." }
+  - { ko: 흐름 제어, en: flow control, def: "보내는 쪽이 받는 쪽의 처리 능력을 넘지 않게 하는 장치. 양 끝 사이의 문제다." }
+  - { ko: 혼잡 제어, en: congestion control, def: "네트워크(스위치·링크)에 데이터를 너무 많이 넣지 않게 보내는 속도를 조절하는 장치." }
+  - { ko: QUIC, en: QUIC, def: "UDP 데이터그램 위에서 동작하는 전송 프로토콜. 흐름 제어되는 스트림과 빠른 연결 수립을 제공하며, HTTP/3가 이 위에서 돈다." }
+sources:
+  - { title: "RFC 9293 — Transmission Control Protocol, Section 2.2 (Key TCP Concepts), 3.1 (Header Format), 3.3.1 (Key Connection State Variables), 3.7.1 (TCP header size without options)", url: "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2", accessed: 2026-12-31 }
+  - { title: "RFC 768 — User Datagram Protocol", url: "https://www.rfc-editor.org/rfc/rfc768", accessed: 2026-12-31 }
+  - { title: "RFC 1122 — Requirements for Internet Hosts, Section 1.1.3 (Transport Layer)", url: "https://www.rfc-editor.org/rfc/rfc1122", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 5.1 Simple Demultiplexor (UDP)", url: "https://book.systemsapproach.org/e2e/udp.html", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 5.2 Reliable Byte Stream (TCP)", url: "https://book.systemsapproach.org/e2e/tcp.html", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 5.4 Transport for Real-Time (RTP)", url: "https://book.systemsapproach.org/e2e/rtp.html", accessed: 2026-12-31 }
+  - { title: "RFC 7766 — DNS Transport over TCP (Section 1, Section 5, Section 8)", url: "https://www.rfc-editor.org/rfc/rfc7766", accessed: 2026-12-31 }
+  - { title: "RFC 1035 — Domain Names: Implementation and Specification, Section 4.2.2 (TCP usage: two byte length field)", url: "https://www.rfc-editor.org/rfc/rfc1035", accessed: 2026-12-31 }
+  - { title: "RFC 8200 — Internet Protocol, Version 6 (IPv6) Specification, Section 8.1 (Upper-Layer Checksums)", url: "https://www.rfc-editor.org/rfc/rfc8200", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 1.4 Software (socket API: SOCK_STREAM, SOCK_DGRAM)", url: "https://book.systemsapproach.org/foundation/software.html", accessed: 2026-12-31 }
+  - { title: "RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport", url: "https://www.rfc-editor.org/rfc/rfc9000", accessed: 2026-12-31 }
+  - { title: "RFC 9114 — HTTP/3, Section 1 (Introduction, Delegation to QUIC)", url: "https://www.rfc-editor.org/rfc/rfc9114", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing — What is a Network Load Balancer? (target group protocols)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing — Listeners for your Application Load Balancers", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html", accessed: 2026-12-31 }
+  - { title: "Elastic Load Balancing User Guide — How Elastic Load Balancing works (routing algorithm)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Security group rules (protocol)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html", accessed: 2026-12-31 }
+  - { title: "Amazon VPC User Guide — Network ACL rules (protocol)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/nacl-rules.html", accessed: 2026-12-31 }
+  - { title: "tcpdump(1) manual page — TCP packet output format", url: "https://www.tcpdump.org/manpages/tcpdump.1.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>TCP는 "연결을 열고, 순서대로, 빠짐없이"를 대신 해 주는 바이트 스트림이고, UDP는 포트만 붙여 데이터그램을 던지는 최소한의 전송이다. 빠진 것을 채울지는 UDP 위의 응용이 정한다.</Summary>
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트
+    participant S as DNS 서버 :53
+    Note over C,S: UDP로 질의 (실습에서 패킷 2개)
+    C->>S: 질의 데이터그램
+    S-->>C: 응답 데이터그램
+    Note over C,S: TCP로 같은 질의 (실습에서 패킷 11개, 일부 합쳐 그림)
+    C->>S: SYN
+    S-->>C: SYN+ACK
+    C->>S: ACK
+    C->>S: 길이 2바이트 + 질의
+    S-->>C: ACK, 길이 2바이트 + 응답
+    C->>S: ACK
+    C->>S: FIN
+    S-->>C: ACK, FIN
+    C->>S: ACK
+```
+
+## 한눈에 보기
+
+| | TCP | UDP |
+|---|---|---|
+| 연결 | 연결 지향(connection-oriented) | 비연결형(connectionless) |
+| 신뢰성 | 순서 번호로 손실을, 체크섬으로 오류를 찾고 재전송 | 도착·중복 방지 보장 없음 (체크섬만) |
+| 순서 | 보낸 순서대로 전달 | 보장 없음 |
+| 데이터 모양 | 바이트 스트림 (메시지 경계 없음) | 데이터그램 (보낸 단위 그대로) |
+| 흐름·혼잡 제어 | 둘 다 있음 | 없음 |
+| 헤더 크기 | 옵션이 없을 때 20바이트 | 8바이트 |
+| 쓰는 곳 예 | HTTP/2(주로 TLS over TCP), DNS의 큰 응답 | DNS 질의, RTP 실시간 미디어, QUIC(HTTP/3) |
+
+- 둘 다 포트 번호로 한 호스트 안의 여러 응용을 구분한다.
+- DNS처럼 둘 다 쓰는 프로토콜도 있다. "DNS=UDP"라고 외우면 틀린다.
+
+## 설명
+
+### TCP가 해 주는 일
+
+RFC 9293은 TCP를 **신뢰성 있고, 순서가 지켜지는 바이트 스트림** 서비스라고 정의한다. 신뢰성이란 순서 번호로 잃어버린 패킷을, 세그먼트마다의 체크섬으로 깨진 데이터를 찾아내고, 재전송으로 고치는 것이다. 연결은 양방향(full-duplex)이라 한 연결 안에 방향마다 바이트 스트림이 하나씩 있다.
+
+TCP 헤더는 옵션이 없을 때 20바이트다. 헤더 길이를 32비트 단위로 적는 Data Offset 칸이 5이면 옵션이 없는 것이고(5 × 4바이트), RFC 9293은 옵션이 없는 경우를 드문 경우라고 적는다.
+
+TCP에는 제어 장치가 둘 있다. **흐름 제어**는 받는 쪽이 감당할 만큼만 보내게 한다. **혼잡 제어**는 네트워크가 넘치지 않게 보내는 속도를 조절한다. Systems Approach는 이 둘을 자주 헷갈린다고 짚는다. 흐름 제어는 양 끝 사이의 문제이고, 혼잡 제어는 호스트와 네트워크 사이의 문제다.
+
+### UDP가 해 주는 일
+
+UDP는 IP의 호스트 간 전달에 **포트**를 이용한 역다중화와 체크섬 정도만 더한 프로토콜이다. RFC 768은 UDP가 최소한의 장치로 메시지를 보내며, 도착과 중복 방지를 보장하지 않는다고 적는다. 순서대로 확실히 받아야 하면 TCP를 쓰라고도 말한다. 헤더는 출발 포트, 목적지 포트, 길이, 체크섬 네 칸, 8바이트가 전부다.
+
+연결이 없으니 핸드셰이크도 없다. 첫 데이터그램이 바로 첫 데이터다. 대신 받는 쪽 버퍼가 꽉 차면 메시지는 그냥 버려진다. UDP에는 흐름 제어가 없기 때문이다.
+
+### 경계: 스트림 vs 데이터그램
+
+UDP로 "A", "BB", "CCC"를 세 번 보내면 받는 쪽도 세 덩어리를 받는다. TCP는 바이트 순서만 지킨다. 세 번 보낸 것이 한 번에 "ABBCCC"로 읽힐 수도 있다(아래 실습). 그래서 메시지 단위가 필요한 응용은 TCP 위에서 경계를 스스로 표시한다. 예를 들어 DNS를 TCP로 보낼 때는 메시지 앞에 **2바이트 길이 칸**을 붙인다(RFC 1035 4.2.2, RFC 7766 8절).
+
+### 그럼 UDP는 왜 쓰나
+
+실시간 음성·영상처럼 지연 한도가 빡빡한 응용은 TCP 재전송으로 손실을 메우면 데이터가 너무 늦게 도착해 쓸모가 없어진다. Systems Approach는 그래서 이런 응용이 TCP 같은 신뢰성 있는 전송을 대체로 쓸 수 없다고 설명하고, 실시간 전송 프로토콜 RTP가 흔히 UDP 위에서 돈다고 적는다. 응용은 잃어버린 패킷을 알아채고 스스로 대처한다.
+
+UDP를 바탕으로 새 전송 프로토콜을 만들기도 한다. QUIC 패킷은 UDP 데이터그램에 실린다. RFC 9000은 그 이유를 기존 시스템과 네트워크에 배포하기 쉽게 하려는 것이라고 적는다. QUIC은 그 위에서 스트림별로 신뢰성 있고 순서가 지켜지는 전달을 제공하고, HTTP/3가 QUIC 위에서 돈다. 즉 "UDP를 쓴다"가 "신뢰성이 없다"를 뜻하지는 않는다. 신뢰성을 어느 층에서 만드느냐의 차이다.
+
+### 하나만 쓰는 게 아니다
+
+RFC 7766은 일반 DNS 구현이 **UDP와 TCP를 모두 지원해야 한다**(MUST)고 정한다. 응답이 UDP 패킷 하나에 안 들어갈 때가 있어서다. 전체 영역 전송(AXFR)은 항상 TCP를 쓴다. HTTP도 버전에 따라 다르다. HTTP/2는 주로 TLS over TCP를 쓰고, HTTP/3는 QUIC(UDP 위)을 쓴다.
+
+<Box kind="under">
+**구현 안에서 둘은 이렇게 다르다.** TCP 구현은 연결마다 **TCB**(Transmission Control Block)라는 기록에 상태를 둔다. RFC 9293에 따르면 여기에는 양 끝 IP·포트, 응용의 송신·수신 버퍼를 가리키는 포인터, 재전송 큐 포인터, 순서 번호 변수들이 들어 있다. 재전송 큐의 세그먼트는 확인응답(ACK)을 다 받은 뒤에야 큐에서 빠진다. 그래서 TCP는 연결마다 상태를 유지해야 한다.
+
+UDP 쪽은 훨씬 단순하다. Systems Approach에 따르면 포트는 보통 메시지 큐로 구현된다. 도착한 메시지는 큐 끝에 붙고, 큐가 가득 차면 버려진다. 응용이 읽으면 앞에서 하나씩 빠진다. 연결 상태도, 재전송 큐도 없다. 소켓 API에서는 `SOCK_STREAM`이 바이트 스트림(TCP)을, `SOCK_DGRAM`이 UDP 같은 메시지 단위 서비스를 뜻한다.
+
+역다중화 말고 UDP가 하는 일은 **체크섬** 하나다. 체크섬은 UDP 헤더와 데이터에 더해, IP 헤더의 출발·목적지 주소와 프로토콜 번호, UDP 길이를 담은 **의사 헤더**(pseudo header)까지 계산해서 엉뚱한 곳에 배달된 데이터그램을 걸러 낸다. TCP도 같은 방식을 쓴다. IPv4에서 UDP 체크섬 칸이 0이면 "계산 안 함"이라는 뜻이다(RFC 768). IPv6에서는 기본적으로 체크섬을 반드시 계산하고, 터널 캡슐화용 프로토콜에만 예외가 있다(RFC 8200).
+</Box>
+
+<Box kind="misconception">
+"UDP는 신뢰성이 필요 없는 곳에만 쓴다" — 반만 맞다. UDP 자체는 보장하지 않지만, QUIC처럼 UDP 위에서 재전송과 순서를 직접 구현하는 프로토콜이 있다. RFC 9114는 HTTP/2가 TCP 위에서 패킷 하나만 잃어도 모든 요청이 함께 멈추는 문제를 짚고, QUIC이 스트림 단위로 신뢰성을 제공해 이를 개선할 수 있다고 설명한다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+**프로토콜에 맞는 로드밸런서를 고른다.** ALB 리스너는 HTTP와 HTTPS만 받는다. UDP 트래픽(예: DNS, 실시간 미디어)을 분산해야 하면 NLB다. NLB 대상 그룹은 TCP, UDP, TCP_UDP, TLS, QUIC, TCP_QUIC을 지원한다. NLB는 UDP 흐름을 출발·목적지 IP와 포트로 해시해, 한 흐름을 처음부터 끝까지 같은 대상으로 보낸다. 보안 그룹·NACL 규칙도 프로토콜을 고르므로, DNS 서버라면 UDP 53뿐 아니라 TCP 53이 필요할 수 있다.
+</Box>
+
+<Box kind="trap" goal="jcg">
+**특징을 반대로 붙인 보기.** 연결 지향·신뢰성·순서 보장·흐름 제어·혼잡 제어는 TCP, 비연결형·최소 헤더(8바이트)·메시지 경계 유지는 UDP다. TCP 헤더는 옵션 없이 20바이트다. "UDP는 체크섬도 없다"는 틀린다. UDP에도 체크섬 칸이 있다(IPv4에서는 생략 가능).
+</Box>
+
+<Box kind="trap" goal="interview">
+**"UDP가 왜 빠른가요?"에 "가벼워서"만으로는 부족하다.** 연결 수립 왕복이 없고, 잃어버린 데이터를 재전송하느라 뒤 데이터를 붙잡지 않으며, 연결마다 상태를 두지 않는다는 점을 말한다. 꼬리 질문 대비: "HTTP는 TCP죠?" → HTTP/2는 주로 TLS over TCP를 쓰지만, HTTP/3는 UDP 위의 QUIC을 쓴다(RFC 9114). "DNS는 UDP죠?" → RFC 7766은 DNS 거래 대부분이 UDP로 오간다고 적지만, 일반 구현은 TCP도 반드시 지원해야 하고 전체 영역 전송(AXFR)은 항상 TCP다.
+</Box>
+
+## 직접 해보기
+
+### 1. 닫힌 포트와 메시지 경계
+
+`python:3.12-alpine` 컨테이너 안에서 실행했다.
+
+```python
+import socket, time
+
+# 1) 아무도 듣지 않는 포트로 보내기
+u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+print("UDP sendto:", u.sendto(b"hello", ("127.0.0.1", 9999)), "바이트 보냄 (에러 없음)")
+t = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+try:
+    t.connect(("127.0.0.1", 9999))
+except OSError as e:
+    print("TCP connect:", type(e).__name__)
+
+# 2) 경계 보존: 세 번 보내고 받는 쪽에서 읽기
+us = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); us.bind(("127.0.0.1", 9001))
+for m in (b"A", b"BB", b"CCC"): u.sendto(m, ("127.0.0.1", 9001))
+time.sleep(0.2)
+print("UDP recv:", [us.recv(100) for _ in range(3)])
+
+ts = socket.socket(); ts.bind(("127.0.0.1", 9002)); ts.listen()
+c = socket.create_connection(("127.0.0.1", 9002)); s, _ = ts.accept()
+for m in (b"A", b"BB", b"CCC"): c.send(m)
+time.sleep(0.2)
+print("TCP recv:", s.recv(100))
+```
+
+```bash
+docker run --rm -i python:3.12-alpine python - < tcpudp.py
+```
+
+실제 출력:
+
+```text
+UDP sendto: 5 바이트 보냄 (에러 없음)
+TCP connect: ConnectionRefusedError
+UDP recv: [b'A', b'BB', b'CCC']
+TCP recv: b'ABBCCC'
+```
+
+UDP는 받을 프로세스가 없어도 보내기 자체는 성공한다. TCP는 연결을 먼저 열어야 해서 곧바로 거절을 알게 된다. UDP는 세 덩어리를 그대로 받고, TCP는 이번 실행에서 한 번에 이어 붙여 읽혔다. TCP에서 몇 번에 나눠 읽힐지는 실행마다 다를 수 있다. 정해진 것은 바이트 순서뿐이다.
+
+### 2. 같은 DNS 질의를 UDP와 TCP로
+
+`nicolaka/netshoot` 컨테이너에서 `dig`로 한 번은 기본(UDP), 한 번은 `+tcp`로 물었다.
+
+```bash
+docker run --rm nicolaka/netshoot sh -c "(tcpdump -l -nn -i eth0 'port 53' 2>/dev/null > /tmp/d.txt &); sleep 2; dig @1.1.1.1 +short example.com A >/dev/null; dig @1.1.1.1 +tcp +short example.com A > /dev/null; sleep 1; pkill tcpdump; sleep 0.5; cut -c17- /tmp/d.txt"
+```
+
+실제 출력(TCP 줄의 win·options 칸은 줄였다):
+
+```text
+IP 172.17.0.2.37267 > 1.1.1.1.53: 33908+ [1au] A? example.com. (52)                       ← UDP 질의
+IP 1.1.1.1.53 > 172.17.0.2.37267: 33908$ 2/0/1 A 104.20.23.154, A 172.66.147.243 (72)     ← UDP 응답, 끝
+IP 172.17.0.2.45888 > 1.1.1.1.53: Flags [S], seq 2194450971, ...                          ← 여기부터 TCP
+IP 1.1.1.1.53 > 172.17.0.2.45888: Flags [S.], seq 3679935048, ack 2194450972, ...
+IP 172.17.0.2.45888 > 1.1.1.1.53: Flags [.], ack 1, ...
+IP 172.17.0.2.45888 > 1.1.1.1.53: Flags [P.], seq 1:55, ack 1, ... length 54 60975+ [1au] A? example.com. (52)
+IP 1.1.1.1.53 > 172.17.0.2.45888: Flags [.], ack 55, ...
+IP 1.1.1.1.53 > 172.17.0.2.45888: Flags [P.], seq 1:75, ack 55, ... length 74 60975$ 2/0/1 A 104.20.23.154, A 172.66.147.243 (72)
+IP 172.17.0.2.45888 > 1.1.1.1.53: Flags [.], ack 75, ...
+IP 172.17.0.2.45888 > 1.1.1.1.53: Flags [F.], seq 55, ack 75, ...
+IP 1.1.1.1.53 > 172.17.0.2.45888: Flags [.], ack 56, ...
+IP 1.1.1.1.53 > 172.17.0.2.45888: Flags [F.], seq 75, ack 56, ...
+IP 172.17.0.2.45888 > 1.1.1.1.53: Flags [.], ack 76, ...
+```
+
+이 실행에서 UDP는 패킷 2개로 끝났고, TCP는 핸드셰이크·데이터·ACK·종료까지 11개였다. TCP 쪽 질의는 DNS 메시지가 52바이트인데 TCP 데이터(`length`)는 54바이트다. 앞에 붙은 2바이트가 RFC 1035가 정한 길이 칸이다. 응답도 72바이트 메시지가 74바이트로 실렸다. 바이트 스트림에는 경계가 없어서 응용이 길이를 직접 적는다.
