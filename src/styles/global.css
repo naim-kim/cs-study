@@ -157,7 +157,7 @@ figure.diagram figcaption { font-size: 0.85rem; color: var(--muted); }
 /* Mermaid diagrams: fit the width; tap to open full size (scroll / pinch-zoom). */
 article picture { display: block; margin: 12px 0 4px; text-align: center; cursor: zoom-in; }
 article picture + .zoom-hint, .zoom-hint { display: block; text-align: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; }
-article code { overflow-wrap: normal; word-break: keep-all; }
+article code { overflow-wrap: break-word; word-break: keep-all; }
 .zoom-overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow: auto; -webkit-overflow-scrolling: touch; padding: 56px 12px 24px; }
 .zoom-overlay img { max-width: none; height: auto; display: block; margin: 0 auto; }
 .zoom-overlay button { position: fixed; top: 8px; right: 8px; z-index: 51; }
