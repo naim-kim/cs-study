@@ -1,0 +1,73 @@
+questions:
+  - id: r-alb-layer
+    type: short
+    stem: ALB는 OSI 몇 계층에서 동작하나?
+    answer: ["7", 7계층, L7, 애플리케이션 계층]
+    explanation: ALB는 애플리케이션 계층에서 HTTP 요청 내용을 보고 리스너 규칙으로 대상 그룹을 고른다.
+  - id: r-static-ip
+    type: short
+    stem: AZ마다 고정 IP를 갖고 탄력적 IP를 붙일 수 있는 ELB 유형은?
+    answer: [NLB, Network Load Balancer, 네트워크 로드 밸런서]
+    explanation: ELB 기능 비교표에서 고정·탄력적 IP를 지원하는 것은 NLB뿐이다.
+  - id: r-gwlb-protocol
+    type: short
+    stem: GWLB가 어플라이언스와 트래픽을 주고받을 때 쓰는 캡슐화 프로토콜과 포트는?
+    answer: ["GENEVE, 6081", "GENEVE 6081", "GENEVE 포트 6081", "UDP 6081 GENEVE"]
+    explanation: GWLB는 원래 패킷을 GENEVE로 감싸 포트 6081로 보낸다.
+  - id: r-nlb-target-alb
+    type: short
+    stem: ALB를 NLB 뒤에 넣으려면 NLB 대상 그룹의 대상 유형을 무엇으로 하나?
+    answer: [alb]
+    explanation: 대상 유형 alb로 만든 NLB 대상 그룹에는 ALB 하나를 등록할 수 있다.
+  - id: r-clb-status
+    type: short
+    stem: AWS가 "이전 세대"로 분류하고 현재 세대로 옮기라고 권하는 ELB 유형은?
+    answer: [CLB, Classic Load Balancer, 클래식 로드 밸런서]
+    explanation: ELB 문서는 CLB를 previous generation으로 표시하고 마이그레이션을 권한다.
+  - id: r-alb-lambda
+    type: short
+    stem: Lambda 함수를 대상으로 등록할 수 있는 ELB 유형은?
+    answer: [ALB, Application Load Balancer, 애플리케이션 로드 밸런서]
+    explanation: ALB 대상 유형은 instance, ip, lambda다. NLB는 instance, ip, alb다.
+  - id: q-whitelist
+    type: mcq
+    stem: 요구 사항 — 협력사 방화벽은 IP 허용 목록만 지원한다. 우리 서비스의 TCP 엔드포인트 주소가 바뀌지 않아야 한다. 어떤 로드 밸런서를 쓰나?
+    choices:
+      - 서브넷마다 탄력적 IP를 붙인 NLB
+      - 탄력적 IP를 붙인 ALB
+      - CLB
+      - GWLB
+    answer: 0
+    explanation: NLB는 AZ마다 고정 IP를 갖고 인터넷용이면 탄력적 IP를 붙일 수 있다. ALB와 CLB에는 고정·탄력적 IP가 없다. GWLB는 보안 어플라이언스용이다.
+    difficulty: 1
+  - id: q-firewall
+    type: mcq
+    stem: 요구 사항 — 모든 VPC 유입 트래픽을 서드파티 방화벽 어플라이언스 여러 대로 통과시키고, 어플라이언스 수를 수요에 맞춰 늘리고 싶다. 가장 알맞은 서비스는?
+    choices:
+      - Gateway Load Balancer와 GWLB 엔드포인트
+      - ALB의 경로 기반 라우팅
+      - NLB의 TLS 리스너
+      - 보안 그룹 참조
+    answer: 0
+    explanation: GWLB는 가상 어플라이언스를 투명한 게이트웨이로 끼워 넣고 GENEVE로 트래픽을 나눠 준다. 엔드포인트를 라우팅 테이블 다음 홉으로 둔다. ALB와 NLB는 애플리케이션 트래픽 분산용이고, 보안 그룹은 어플라이언스를 끼워 넣지 못한다.
+    difficulty: 2
+  - id: q-match-multi
+    type: multi
+    stem: 요구 사항과 ELB 유형의 짝으로 옳은 것을 두 개 고르세요.
+    choices:
+      - "/api와 /admin 경로를 서로 다른 대상 그룹으로 → ALB"
+      - "실시간 게임 서버의 UDP 트래픽 → NLB"
+      - "한 HTTPS 리스너에서 도메인별 인증서 여러 개 → CLB"
+      - "탄력적 IP가 필요한 HTTP 서비스 → ALB에 탄력적 IP 연결"
+    answer: [0, 1]
+    explanation: 경로 라우팅은 ALB, UDP는 NLB가 맞다. CLB는 SNI를 지원하지 않고, ALB에는 탄력적 IP를 붙일 수 없다(필요하면 NLB 뒤에 ALB를 둔다).
+    difficulty: 2
+  - id: q-layer-order
+    type: order
+    stem: 각 ELB 유형이 동작하는 OSI 계층이 낮은 것부터 높은 것 순서로 놓으세요.
+    choices:
+      - GWLB (3계층)
+      - NLB (4계층)
+      - ALB (7계층)
+    explanation: GWLB는 네트워크 계층에서 IP 패킷을, NLB는 전송 계층에서 연결을, ALB는 애플리케이션 계층에서 HTTP 요청을 다룬다.
+    difficulty: 1

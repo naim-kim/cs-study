@@ -1,0 +1,33 @@
+cards:
+  - id: what-lb
+    front: 로드 밸런서(load balancer)는 무엇을 하나?
+    back: 클라이언트의 단일 접점이 되어 들어온 트래픽을 여러 대상에 나눠 보내고, 헬스 체크를 통과한 대상에만 보낸다.
+    why: 서버를 넣고 빼도 클라이언트가 보는 주소는 그대로라 가용성과 내결함성이 올라간다.
+  - id: rr-default
+    type: cloze
+    front: ALB 대상 그룹과 nginx의 기본 분산 알고리즘은 {{c1::라운드 로빈(round robin)}}이다.
+  - id: lor-when
+    front: 라운드 로빈 대신 최소 미처리 요청(최소 연결)을 고르는 상황은?
+    back: 요청마다 처리 시간이 크게 다르거나 서버 성능이 서로 다를 때.
+    why: 라운드 로빈은 바쁜 서버에도 차례가 오면 또 보낸다.
+  - id: l4-vs-l7
+    front: L4 로드 밸런서와 L7 로드 밸런서는 대상을 고를 때 무엇을 보나?
+    back: L4는 프로토콜·IP·포트 같은 연결 정보(연결 단위), L7은 경로·호스트·헤더 같은 HTTP 요청 내용(요청 단위).
+  - id: nlb-flow-hash
+    front: NLB는 TCP 연결의 대상을 어떻게 고르나?
+    back: 프로토콜, 출발지·목적지 IP와 포트, TCP 시퀀스 번호로 플로 해시를 계산해 고르고, 그 연결이 끝날 때까지 같은 대상에 보낸다.
+  - id: fail-open
+    front: ALB 대상 그룹의 대상이 전부 헬스 체크에 실패하면 어떻게 되나?
+    back: fail open. 상태와 상관없이 모든 대상에 요청을 보낸다.
+  - id: private-ip
+    front: 인터넷용 로드 밸런서 뒤의 대상에 공인 IP가 필요한가?
+    back: 필요 없다. 로드 밸런서는 대상의 사설 IP로 요청을 보낸다.
+  - id: xff
+    type: cloze
+    front: HTTP 로드 밸런서 뒤의 서버가 원래 클라이언트 IP를 알려면 {{c1::X-Forwarded-For}} 헤더를 읽는다.
+  - id: stateless-why
+    front: 로드 밸런서 뒤 서버를 stateless로 만드는 이유는?
+    back: 같은 사용자의 다음 요청이 다른 서버로 갈 수 있고, 상태가 없어야 고장 난 서버를 고치지 않고 새것으로 바꿀 수 있다.
+  - id: dns-ttl
+    type: cloze
+    front: ELB의 DNS 레코드 TTL은 {{c1::60}}초라서 노드 IP가 바뀌어도 클라이언트가 빨리 따라간다.

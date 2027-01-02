@@ -1,0 +1,187 @@
+---
+id: load-balancing
+title: { ko: 로드 밸런싱 개념, en: Load balancing concepts }
+goals: [saa, interview]
+module: aws-ha
+order: 37
+kind: concept
+summary: 로드 밸런서는 클라이언트가 보는 단일 접점이다. 들어온 요청이나 연결을 여러 대상에 알고리즘(라운드 로빈, 최소 미처리 요청, 해시 등)으로 나누고, 헬스 체크에 통과한 대상에만 보낸다.
+prerequisites: [request-journey, http-basics, tcp-handshake, osi-model]
+related: [elb-types, elb-features, auto-scaling-group, dns, scalability-vs-ha, horizontal-vs-vertical-scaling]
+terms:
+  - { ko: 로드 밸런서, en: load balancer, def: 클라이언트의 단일 접점이 되어 들어온 트래픽을 여러 대상에 나눠 보내는 장치나 서비스. }
+  - { ko: 대상, en: target, def: "로드 밸런서가 요청을 넘겨주는 백엔드. EC2 인스턴스, IP 주소, 컨테이너, Lambda 함수 등." }
+  - { ko: 리스너, en: listener, def: 설정한 프로토콜과 포트로 클라이언트의 연결 요청을 기다리는 로드 밸런서의 프로세스. }
+  - { ko: 라운드 로빈, en: round robin, def: 건강한 대상에게 차례대로 하나씩 돌아가며 요청을 보내는 분산 알고리즘. }
+  - { ko: 최소 미처리 요청, en: least outstanding requests, def: 지금 처리 중인 요청이 가장 적은 대상을 고르는 ALB 분산 알고리즘. }
+  - { ko: 헬스 체크, en: health check, def: 로드 밸런서가 대상에 주기적으로 요청을 보내 정상인지 확인하는 검사. }
+  - { ko: 플로 해시, en: flow hash, def: "프로토콜·출발지/목적지 IP·포트 같은 값을 해시해 연결 하나를 대상 하나에 고정하는 방식." }
+  - { ko: X-Forwarded-For, en: X-Forwarded-For, def: HTTP 로드 밸런서가 원래 클라이언트 IP를 백엔드에 알려 주려고 붙이는 요청 헤더. }
+sources:
+  - { title: "ELB User Guide — What is Elastic Load Balancing?", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — How Elastic Load Balancing works (request routing, routing algorithm)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — What is an Application Load Balancer?", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Edit target group attributes for your Application Load Balancer (routing algorithm)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — Health checks for Application Load Balancer target groups", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — HTTP headers and Application Load Balancers (X-Forwarded-For)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/x-forwarded-headers.html", accessed: 2026-12-31 }
+  - { title: "ELB User Guide — What is a Network Load Balancer? (flow hash)", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — REL11-BP03 Automate healing on all layers", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel11-bp03.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — REL10-BP01 Deploy the workload to multiple locations", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html", accessed: 2026-12-31 }
+  - { title: "nginx documentation — Using nginx as HTTP load balancer", url: "https://nginx.org/en/docs/http/load_balancing.html", accessed: 2026-12-31 }
+  - { title: "nginx documentation — Module ngx_http_upstream_module (zone)", url: "https://nginx.org/en/docs/http/ngx_http_upstream_module.html#zone", accessed: 2026-12-31 }
+  - { title: "Computer Networks: A Systems Approach — 1.3 Architecture (OSI model)", url: "https://book.systemsapproach.org/foundation/architecture.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 2 (Task 2.1, 2.2)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>로드 밸런서는 "앞에 하나, 뒤에 여럿" 구조다. 클라이언트는 로드 밸런서 주소 하나만 알고, 로드 밸런서가 건강한 서버 중 하나를 골라 요청을 넘긴다.</Summary>
+
+```mermaid
+flowchart LR
+  C["클라이언트"] -->|"① 이름 조회"| DNS["DNS<br/>(LB 노드 IP 응답)"]
+  C -->|"② 요청"| LB["로드 밸런서<br/>리스너(listener)"]
+  LB -->|"③ 알고리즘으로 선택<br/>(라운드 로빈 등)"| T1["대상 A<br/>정상"]
+  LB --> T2["대상 B<br/>정상"]
+  LB -.->|"보내지 않음"| T3["대상 C<br/>비정상"]
+  HC["헬스 체크<br/>(health check)"] -.->|"주기적 검사"| T1
+  HC -.-> T2
+  HC -.-> T3
+```
+
+## 한눈에 보기
+
+- 로드 밸런서(load balancer)는 클라이언트의 **단일 접점**이다. 뒤의 서버를 늘리거나 빼도 클라이언트 쪽 주소는 그대로다.
+- 대상을 고르는 규칙이 **분산 알고리즘**이다: 라운드 로빈, 최소 미처리 요청(최소 연결), 가중치, 해시.
+- **헬스 체크**로 정상인 대상에만 보낸다. 비정상 대상이 회복되면 다시 보낸다.
+- **L7**(애플리케이션 계층) 로드 밸런서는 HTTP 내용(경로, 호스트)을 보고 고른다. **L4**(전송 계층)는 연결 정보(IP·포트)만 보고 고른다.
+- 요청마다 다른 서버로 갈 수 있으니, 서버는 **상태를 들고 있지 않게**(stateless) 만드는 것이 기본이다.
+
+## 설명
+
+### 왜 필요한가
+
+서버 한 대에 모든 요청을 보내면 그 서버가 죽는 순간 서비스가 멈춘다. ELB 문서는 로드 밸런서가 여러 컴퓨팅 자원에 일을 나눠 애플리케이션의 **가용성과 내결함성**을 높인다고 설명한다. 요청 흐름을 끊지 않고 서버를 넣고 뺄 수 있고, 암호화·복호화(TLS) 작업을 로드 밸런서에 맡겨 서버가 본업에 집중하게 할 수도 있다.
+
+### 구성 요소: 리스너 → 규칙 → 대상
+
+리스너(listener)는 정해진 프로토콜과 포트로 들어오는 연결을 기다린다. AWS ALB에서는 리스너의 **규칙**(우선순위, 조건, 동작)이 어느 **대상 그룹**(target group)으로 보낼지 정하고, 대상 그룹 안에서 알고리즘이 대상 하나를 고른다. 대상은 EC2 인스턴스, IP 주소, 컨테이너 등이다.
+
+### 클라이언트는 어떻게 로드 밸런서를 찾나
+
+클라이언트는 먼저 로드 밸런서의 DNS 이름을 조회한다. AWS DNS는 로드 밸런서 **노드**들의 IP를 돌려주고, TTL을 60초로 짧게 둬서 노드 IP가 바뀌어도 빨리 따라가게 한다. 요청을 받은 노드는 건강한 대상을 골라 그 대상의 **사설 IP**로 보낸다. 그래서 대상에는 공인 IP가 없어도 된다.
+
+### 분산 알고리즘
+
+| 알고리즘 | 고르는 기준 | 어울리는 상황 |
+|---|---|---|
+| 라운드 로빈(round robin) | 차례대로 하나씩 | 요청 무게가 비슷하고 서버 성능이 비슷할 때 |
+| 최소 미처리 요청 / 최소 연결 | 지금 처리 중인 요청(연결)이 가장 적은 서버 | 요청마다 처리 시간이 크게 다를 때 |
+| 가중치(weight) | 서버마다 비중을 다르게(nginx `weight`) | 일부 서버에 요청을 더 많이 보내고 싶을 때 |
+| 해시(IP 해시, 플로 해시) | 클라이언트 IP나 연결 정보의 해시값 | 같은 클라이언트·같은 연결을 같은 서버로 묶을 때 |
+
+ALB 대상 그룹의 기본값은 라운드 로빈이고, 최소 미처리 요청(least outstanding requests)이나 가중 랜덤(weighted random)으로 바꿀 수 있다. nginx도 따로 정하지 않으면 라운드 로빈을 쓰고, `least_conn`(최소 연결)과 `ip_hash`를 지원한다.
+
+### L7과 L4
+
+OSI 모델에서 7계층은 HTTP 같은 애플리케이션 프로토콜, 4계층(전송 계층)은 프로세스 사이의 채널을 맡는다. **ALB는 7계층**에서 동작해서 리스너 규칙으로 요청 내용을 보고 대상 그룹을 고른다. **NLB는 4계층**에서 동작해서 HTTP 내용은 보지 않고, 프로토콜·IP·포트(TCP는 시퀀스 번호까지)로 만든 **플로 해시**(flow hash)로 대상을 고른 뒤, TCP 연결 하나를 끝날 때까지 같은 대상에 묶는다.
+
+### 헬스 체크
+
+ALB는 대상마다 정해진 간격으로 헬스 체크 요청을 보낸다. 연속 실패가 기준을 넘으면 그 대상을 빼고, 연속 성공이 기준을 넘으면 다시 넣는다. 대상 그룹 안의 대상이 **전부** 비정상이면 ALB는 아무 데도 안 보내는 대신 모든 대상에 보낸다(**fail open**). 세부 설정값은 `elb-features` 페이지에서 다룬다.
+
+### 상태(state)를 어디에 둘까
+
+라운드 로빈이나 최소 연결에서는 같은 사용자의 다음 요청이 다른 서버로 갈 수 있다(nginx 문서). 서버 메모리에 로그인 세션을 두면 다음 요청에서 세션이 사라진다. Well-Architected 신뢰성 원칙은 상태를 관리형 데이터 저장소로 빼서 컴퓨팅 계층을 **버려도 되는**(disposable) 상태로 두라고 권한다. 그래야 고장 난 서버를 고치지 않고 새것으로 바꿀 수 있다. 상태를 뺄 수 없을 때 쓰는 보조 수단이 고정 세션(sticky session)이다.
+
+### 원래 클라이언트 IP는 어디로 가나
+
+로드 밸런서가 중간에서 연결을 받아 다시 보내므로, 서버 접속 로그에는 로드 밸런서 IP만 남는다. HTTP/HTTPS 로드 밸런서는 원래 클라이언트 IP를 **`X-Forwarded-For`** 헤더에 담아 넘긴다. ALB의 기본 동작은 이 헤더에 클라이언트 IP를 덧붙이는 것(append)이다.
+
+<Box kind="analogy">
+로드 밸런서는 은행의 **번호표 기계와 안내 직원**이다. 손님은 은행 입구 하나로 들어오고, 안내 직원이 비어 있는 창구(최소 연결)나 다음 차례 창구(라운드 로빈)로 보낸다. 자리를 비운 창구(비정상 대상)에는 손님을 보내지 않는다.
+
+이 비유가 틀리는 지점: 은행 손님은 한 창구에서 일을 끝내지만, 웹 요청은 한 사용자의 요청 여러 개가 각각 다른 서버로 갈 수 있다. 그래서 "어느 창구에서 상담했는지"(세션 상태)를 서버가 아니라 공용 장부(외부 저장소)에 적어 둬야 한다.
+</Box>
+
+<Box kind="under">
+**분산 결정은 "요청 단위"와 "연결 단위"로 나뉜다.** L7 로드 밸런서는 HTTP 요청 내용을 보고 요청마다 따로 대상을 고른다. ALB와 CLB는 여러 클라이언트의 요청을 백엔드 연결 하나에 모아 보내는 **연결 다중화**(connection multiplexing)도 한다. L4 로드 밸런서는 요청 내용을 모르므로 **연결(플로) 단위**로 고른다. NLB는 프로토콜, 출발지 IP·포트, 목적지 IP·포트, TCP 시퀀스 번호를 해시한다. 같은 클라이언트라도 새 TCP 연결은 출발지 포트가 달라 다른 대상으로 갈 수 있다. 반면 UDP 플로는 출발지·목적지가 같으면 계속 같은 대상으로 간다.
+
+**라운드 로빈의 "차례"도 결국 공유 상태다.** 아래 실습에서 nginx 설정에 `zone`을 빼면 처음 4번이 모두 app1로 갔다. 실습 컨테이너의 nginx는 `worker_processes auto`라 워커 프로세스 여러 개가 요청을 나눠 받는다. `zone` 지시어는 서버 그룹의 설정과 실행 상태를 워커들이 공유하는 메모리에 둔다(nginx upstream 문서). 이 줄이 없으면 워커마다 차례를 따로 세는 것으로 보인다. 요청을 더 보내자 app2도 섞여 나왔고, `zone`을 넣자 app1·app2가 번갈아 나왔다. "차례대로"라는 단순한 규칙도 여러 프로세스(또는 여러 LB 노드)에 걸치면 상태를 어떻게 나눠 갖느냐에 따라 결과가 달라진다.
+</Box>
+
+<Box kind="misconception">
+"로드 밸런서를 두면 서버가 죽어도 사용자 세션이 유지된다" — 아니다. 로드 밸런서는 다음 요청을 살아 있는 서버로 보낼 뿐, 죽은 서버 메모리에 있던 세션을 옮겨 주지 않는다. 세션이 살아남으려면 상태를 서버 밖 저장소에 둬야 한다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **"웹 서버 로그에 사용자 IP 대신 로드 밸런서 IP만 찍힌다" → `X-Forwarded-For` 헤더를 읽는다.** 로드 밸런서가 중간에서 연결을 받기 때문이지, 보안 그룹이나 NACL 문제가 아니다. ALB는 기본으로 이 헤더에 클라이언트 IP를 덧붙인다.
+- **"URL 경로·호스트 이름으로 다른 서버 묶음에 보내라" → L7(ALB).** L4 로드 밸런서는 HTTP 내용을 보지 않는다.
+- **대상에 공인 IP가 필요 없다.** 인터넷용(internet-facing) 로드 밸런서도 대상에는 사설 IP로 보낸다. "인스턴스마다 공인 IP를 붙인다"는 보기는 불필요하다.
+- Domain 2의 Task 2.1·2.2가 모두 "Load balancing concepts (for example, ALB)"를 지식 항목으로 들고, Task 2.2는 단일 장애점(single point of failure) 완화 설계를 스킬로 든다. Well-Architected REL10-BP01도 여러 AZ에 컴퓨팅을 나눠 두고 그 앞에 ALB나 NLB를 둬서 트래픽이 건강한 AZ로 가게 하라고 권한다.
+</Box>
+
+<Box kind="trap" goal="interview">
+- **"L4와 L7 로드 밸런서의 차이는?"** → 보는 정보가 다르다. L4는 IP·포트(연결) 기준으로 고르고, L7은 HTTP 요청 내용(경로, 헤더, 호스트)을 읽고 고른다. 그래서 L7은 요청 단위, L4는 연결 단위로 분산한다.
+- **"라운드 로빈과 최소 연결은 언제 쓰나?"** → 요청 처리 시간이 고르면 라운드 로빈, 들쭉날쭉하면 최소 연결(최소 미처리 요청). 라운드 로빈은 느린 요청이 몰린 서버에도 차례가 오면 또 보낸다.
+- **"세션은 어떻게 처리하나?"** → 먼저 상태를 외부 저장소로 빼는 stateless 설계를 말하고, 고정 세션(sticky session)은 보조 수단으로 말한다. 고정 세션만으로는 묶인 서버가 죽었을 때 그 서버 메모리의 세션을 살릴 수 없다.
+</Box>
+
+## 직접 해보기
+
+nginx 하나를 로드 밸런서로, nginx 두 개를 백엔드(app1, app2)로 띄워 라운드 로빈을 확인한다. Docker 29, nginx 1.27.5(`nginx:1.27-alpine`)에서 실행했다.
+
+```nginx
+# lb.conf
+upstream app {
+    zone app 64k;        # 워커들이 라운드 로빈 상태를 공유하게 한다
+    server app1:80;
+    server app2:80;
+}
+server {
+    listen 80;
+    location / { proxy_pass http://app; }
+}
+```
+
+```bash
+docker network create lbnet
+for n in app1 app2; do
+  docker run -d --rm --name $n --network lbnet nginx:1.27-alpine \
+    sh -c "echo 'hello from $n' > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+done
+docker run -d --rm --name lb --network lbnet -p 8080:80 \
+  -v "$PWD/lb.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine
+for i in 1 2 3 4; do curl -s localhost:8080; done
+```
+
+실제 출력:
+
+```text
+hello from app1
+hello from app2
+hello from app1
+hello from app2
+```
+
+`zone app 64k;` 줄이 없을 때는 같은 명령의 출력이 `hello from app1` 네 줄이었다. 요청을 수십 번으로 늘리면 app2도 섞여 나온다(위 "CS under the hood" 참고).
+
+이제 `docker stop app2`로 백엔드 하나를 죽이고 다시 4번 요청하면 전부 app1이 답한다. nginx 오류 로그(`docker logs lb`)에는 app2 연결 실패 뒤 그 서버를 잠시 빼는 기록이 남는다(일부 줄임). 이것이 nginx 문서가 말하는 수동(passive) 헬스 체크다. 실패한 요청 하나는 응답이 몇 초 늦게 왔다.
+
+```text
+hello from app1
+hello from app1
+hello from app1
+hello from app1
+[error] ... connect() failed (113: Host is unreachable) while connecting to upstream, ... upstream: "http://172.21.0.3:80/"
+[warn] ... upstream server temporarily disabled while connecting to upstream, ...
+```
+
+정리: `docker stop lb app1 && docker network rm lbnet`

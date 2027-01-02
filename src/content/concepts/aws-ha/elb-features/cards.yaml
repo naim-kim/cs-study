@@ -1,0 +1,35 @@
+cards:
+  - id: sticky-what
+    front: 고정 세션(sticky session)은 무엇이고, ALB에서는 어떻게 구현되나?
+    back: 한 사용자의 요청을 세션 동안 같은 대상에 보내는 기능. ALB는 쿠키(AWSALB 또는 애플리케이션 쿠키)로 대상을 기억한다.
+  - id: sticky-nlb
+    front: NLB의 고정 세션은 무엇을 기준으로 묶나?
+    back: 출발지 IP(stickiness.type = source_ip). 같은 NAT 뒤 클라이언트가 한 대상에 몰릴 수 있다.
+  - id: sticky-cookie-name
+    type: cloze
+    front: ALB 기간 기반 고정 세션 쿠키의 이름은 {{c1::AWSALB}}다.
+  - id: crosszone-math
+    front: "AZ A에 대상 2개, AZ B에 8개, 두 노드가 50%씩 받을 때 교차 영역을 끄면 대상 하나가 받는 비율은?"
+    back: A의 대상은 25%씩, B의 대상은 6.25%씩. 켜면 10개 모두 10%씩.
+  - id: crosszone-defaults
+    front: ELB 유형별 교차 영역 로드 밸런싱 기본값은?
+    back: ALB는 로드 밸런서 수준 항상 켬(대상 그룹에서 끌 수 있음), NLB와 GWLB는 꺼짐, CLB는 API·CLI로 만들면 꺼짐·콘솔이면 켬.
+  - id: sni-what
+    front: ELB에서 SNI 인증서 목록은 무엇을 가능하게 하나?
+    back: 같은 리스너·포트에서 도메인마다 다른 인증서를 쓰게 한다. 클라이언트가 보낸 호스트 이름으로 인증서를 고른다.
+  - id: default-cert
+    front: HTTPS 리스너의 기본 인증서는 언제 쓰이나?
+    back: 클라이언트가 SNI를 보내지 않았거나, 인증서 목록에 호스트 이름이 맞는 인증서가 없을 때.
+  - id: dereg-default
+    type: cloze
+    front: ALB 등록 취소 지연(deregistration delay)의 기본값은 {{c1::300}}초이고, 범위는 0~{{c2::3600}}초다.
+  - id: draining-name
+    front: CLB의 연결 드레이닝(connection draining)은 ALB·NLB에서 무엇이라 부르나?
+    back: 등록 취소 지연(deregistration delay).
+  - id: slow-start
+    front: ALB 느린 시작(slow start)은 무엇을 하나?
+    back: 새로 등록된 대상에 보내는 요청 수를 정한 기간(30~900초) 동안 선형으로 늘린다.
+  - id: hc-defaults
+    front: ALB 헬스 체크 기본값(인스턴스·IP 대상)은?
+    back: 간격 30초, 제한 시간 5초, 정상 판정 연속 5회, 비정상 판정 연속 2회, 성공 코드 200.
+    why: 문서 기준 2026-12-31 값이다.

@@ -1,0 +1,187 @@
+---
+id: auto-scaling-group
+title: { ko: 오토 스케일링 그룹·스케일링 정책, en: Auto Scaling groups and scaling policies }
+goals: [saa]
+module: aws-ha
+order: 40
+kind: concept
+summary: "Auto Scaling 그룹은 시작 템플릿으로 EC2를 띄우고 최소·원하는·최대 용량 안에서 수를 유지한다. 비정상 인스턴스는 교체하고, 대상 추적·단계·단순·예약·예측 정책으로 원하는 용량을 바꾼다."
+prerequisites: [ec2-basics, ami, ec2-user-data, load-balancing, horizontal-vs-vertical-scaling]
+related: [elb-features, elb-types, ec2-instance-types, aws-global-infrastructure, scalability-vs-ha]
+terms:
+  - { ko: 오토 스케일링 그룹, en: Auto Scaling group (ASG), def: 확장과 관리를 위해 하나의 논리 단위로 묶인 EC2 인스턴스 모음. }
+  - { ko: 원하는 용량, en: desired capacity, def: ASG가 유지하려는 인스턴스 수. 최소 이상 최대 이하여야 한다. }
+  - { ko: 시작 템플릿, en: launch template, def: "AMI, 인스턴스 유형, 키 페어, 보안 그룹 등 인스턴스 시작 설정을 담은 템플릿. 버전을 여러 개 둘 수 있다." }
+  - { ko: 대상 추적 정책, en: target tracking scaling policy, def: 지표와 목표값을 정하면 ASG가 그 값에 가깝게 용량을 늘리고 줄이는 동적 스케일링 정책. }
+  - { ko: 단계 스케일링, en: step scaling, def: CloudWatch 경보가 기준을 넘은 정도에 따라 미리 정한 단계별 양만큼 용량을 바꾸는 정책. }
+  - { ko: 휴지 기간, en: cooldown, def: 단순 스케일링 정책이 한 번 동작한 뒤 다음 동작까지 기다리는 시간. }
+  - { ko: 인스턴스 워밍업, en: instance warmup, def: 새 인스턴스가 InService가 된 뒤 그룹 집계 지표에 포함되기까지 기다리는 시간. }
+  - { ko: 수명 주기 후크, en: lifecycle hook, def: 인스턴스가 시작되거나 종료되기 직전에 대기 상태로 멈춰 사용자 작업을 할 시간을 주는 기능. }
+  - { ko: 인스턴스 새로 고침, en: instance refresh, def: 새 시작 템플릿 등으로 그룹의 인스턴스를 묶음 단위로 교체하는 기능. }
+sources:
+  - { title: "Amazon EC2 Auto Scaling User Guide — What is Amazon EC2 Auto Scaling?", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Auto Scaling groups", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Set scaling limits for your Auto Scaling group", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-capacity-limits.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Auto Scaling launch templates", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-templates.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Auto Scaling launch configurations (limitations)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-configurations.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — About the health checks for your Auto Scaling group", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Set the health check grace period", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-check-grace-period.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Dynamic scaling", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Target tracking scaling policies", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Step and simple scaling policies", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Scaling cooldowns", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Set the default instance warmup", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Scheduled scaling", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Predictive scaling", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Lifecycle hooks", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — How an instance refresh works", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-refresh-overview.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Understand the default values for an instance refresh", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Update an Auto Scaling group (existing instances keep their configuration)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/update-auto-scaling-group.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Amazon EC2 Auto Scaling instance lifecycle", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-lifecycle.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Add lifecycle hooks to your Auto Scaling group (heartbeat timeout range)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/adding-lifecycle-hooks.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Configure termination policies (default termination policy)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html", accessed: 2026-12-31 }
+  - { title: "EC2 Auto Scaling User Guide — Auto Scaling benefits for application architecture (AZ rebalancing)", url: "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html", accessed: 2026-12-31 }
+  - { title: "AWS CLI Command Reference — aws autoscaling put-scaling-policy", url: "https://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scaling-policy.html", accessed: 2026-12-31 }
+  - { title: "AWS Well-Architected Framework — REL07-BP01 Use automation when obtaining or scaling resources", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07-bp01.html", accessed: 2026-12-31 }
+  - { title: "AWS SAA-C03 exam guide — Domain 3 (Task 3.2)", url: "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html", accessed: 2026-12-31 }
+updated: 2026-12-31
+status: checked
+checkedBy: fact-checker
+checkedAt: 2026-12-31
+---
+
+import Box from '@/components/Box.astro'
+import Summary from '@/components/Summary.astro'
+
+<Summary>ASG는 "인스턴스 수를 지키는 관리자"다. 몇 대가 있어야 하는지(원하는 용량)는 정책이 정하고, ASG는 시작 템플릿으로 그 수를 맞추고 고장 난 것은 바꾼다.</Summary>
+
+```mermaid
+flowchart LR
+  CW["CloudWatch 지표<br/>(평균 CPU 등)"] -->|"경보"| POL["스케일링 정책<br/>대상 추적·단계·단순"]
+  SCH["예약·예측 스케일링"] --> DES
+  POL --> DES["원하는 용량 변경<br/>(최소 ≤ 원하는 ≤ 최대)"]
+  DES -->|"부족하면 시작"| LT["시작 템플릿<br/>(AMI·유형·보안 그룹)"]
+  LT --> PEND["Pending<br/>(수명 주기 후크 대기 가능)"]
+  PEND --> INS["InService<br/>대상 그룹에 자동 등록"]
+  HC["헬스 체크<br/>EC2(기본)·ELB"] -.->|"비정상이면 교체"| INS
+  DES -->|"넘치면 종료"| TERM["종료 정책으로 고른<br/>인스턴스 등록 취소 → 종료"]
+```
+
+## 한눈에 보기
+
+- ASG는 **최소(min) ≤ 원하는(desired) ≤ 최대(max)** 용량을 지킨다. 정책은 최소·최대를 넘겨서 원하는 용량을 바꾸지 못한다. 인스턴스 가중치를 쓸 때만 최대를 넘길 수 있다.
+- 인스턴스 설정은 **시작 템플릿**(launch template)에 담는다. 시작 구성(launch configuration)은 2024-10-01 이후 만든 계정에서는 새로 만들 수 없다.
+- **헬스 체크**: EC2 상태 검사가 기본이고, ELB 헬스 체크는 따로 켜야 쓴다. 비정상 인스턴스는 종료하고 새로 띄운다.
+- **여러 AZ**에 인스턴스를 고르게 나눈다. 로드 밸런서에 붙이면 새 인스턴스를 대상 그룹에 자동 등록한다.
+- 정책: **대상 추적**(권장) · **단계** · **단순**(휴지 기간) · **예약** · **예측**.
+
+## 설명
+
+### 세 숫자: 최소·원하는·최대
+
+ASG는 처음에 원하는 용량만큼 인스턴스를 띄우고, 그 수를 유지한다. 인스턴스가 예상치 못하게 종료되면(스팟 중단, 헬스 체크 실패, 사람이 끔) 새로 띄운다. 스케일링 정책이 원하는 용량을 바꾸더라도 최소보다 작게, 최대보다 크게 만들 수 없다. 예를 들어 최대 3, 현재 2인데 정책이 3대 추가를 요구하면 1대만 추가한다. 예외는 인스턴스 가중치를 쓸 때로, 가장 큰 가중치만큼까지 최대를 넘길 수 있다.
+
+### 시작 템플릿
+
+시작 템플릿에는 AMI ID, 인스턴스 유형, 키 페어, 보안 그룹 같은 시작 설정이 들어간다. 시작 구성과 달리 **버전**을 여러 개 둘 수 있다. 한 그룹에서 온디맨드와 스팟을 섞거나 인스턴스 유형을 여러 개 쓰는 기능은 시작 템플릿에서만 된다. 시작 구성은 2023-01-01부터 새 인스턴스 유형을 지원하지 않고, 2024-10-01 이후 만든 계정은 어떤 방법으로도 새 시작 구성을 만들 수 없다.
+
+### 헬스 체크와 교체
+
+| 헬스 체크 유형 | 무엇을 보나 | 기본 |
+|---|---|---|
+| EC2 상태 검사 | 인스턴스가 running인지, 하드웨어·소프트웨어 문제가 없는지 | 기본값, 끌 수 없음 |
+| ELB 헬스 체크 | 로드 밸런서가 정상이라고 보고하는지 | 켜야 함 |
+| EBS, VPC Lattice | 볼륨에 닿는지와 I/O 상태, VPC Lattice가 정상이라고 보고하는지 | 켜야 함 |
+| 사용자 정의(custom) | 직접 정한 검사 | 직접 구현 |
+
+기본 상태에서 ASG는 **ELB 헬스 체크 결과를 무시한다.** 그래서 웹 서버 프로세스가 죽어 ALB에서 비정상으로 보여도 인스턴스가 running이고 EC2 상태 검사를 통과하면 교체되지 않는다(EC2에서 애플리케이션 상태 검사를 연결해 둔 경우는 예외). ELB 헬스 체크를 켜면 다음 주기 검사 때 교체한다. 새 인스턴스가 부팅 중에 헬스 체크에 떨어져 종료되지 않게 **유예 기간**(health check grace period)을 둔다. 콘솔로 만들면 기본 300초, CLI·SDK로 만들면 기본 0초(꺼짐)다.
+
+### AZ 균형과 종료 순서
+
+여러 AZ를 지정하면 원하는 용량을 AZ에 나눠 띄우고, 인스턴스가 가장 적은 AZ부터 띄워 균형을 맞춘다. AZ 장애가 회복되면 다시 균형을 맞추는데, 이때 새 인스턴스를 먼저 띄우고 나서 예전 것을 종료한다. 줄일 때 기본 종료 정책은 ① 인스턴스가 가장 많은 AZ를 고르고 ② 그 안에서 오래된 설정(시작 구성, 다른 템플릿, 오래된 템플릿 버전)을 쓰는 인스턴스를 고른 뒤 ③ 다음 과금 시간에 가장 가까운 인스턴스를 고른다.
+
+### 스케일링 정책
+
+| 정책 | 동작 | 언제 |
+|---|---|---|
+| 대상 추적(target tracking) | 지표와 목표값(예: 평균 CPU 50%)을 정하면 ASG가 경보를 만들고 관리 | 기본 선택. AWS가 강하게 권장 |
+| 단계(step) | 경보 초과 정도에 따라 단계별로 다른 양만큼 조정 | 크게 넘으면 많이 늘려야 할 때 |
+| 단순(simple) | 경보 하나에 조정 하나, 동작 뒤 휴지 기간(cooldown) | AWS는 권장하지 않음 |
+| 예약(scheduled) | 정한 시각에 원하는·최소·최대 용량을 바꿈 | 수요 변화를 미리 알 때 |
+| 예측(predictive) | 과거 부하에서 일·주 단위 패턴을 찾아 미리 늘림 | 주기적 패턴 + 부팅이 오래 걸릴 때 |
+
+대상 추적의 미리 정의된 지표는 `ASGAverageCPUUtilization`, `ASGAverageNetworkIn`, `ASGAverageNetworkOut`, `ALBRequestCountPerTarget` 등이다. 대상 추적 정책이 여러 개면 **하나라도** 늘리자고 하면 늘리고, **모두** 줄이자고 할 때만 줄인다(가용성 우선). 대상 추적이 만든 CloudWatch 경보는 직접 고치거나 지우면 안 된다. 예약 스케일링의 반복 일정은 기본으로 **UTC** 기준이고, 시간대를 바꿀 수 있다.
+
+### 휴지 기간과 워밍업
+
+**휴지 기간**(cooldown)은 단순 스케일링 정책이 한 번 늘리거나 줄인 뒤, 그 효과가 지표에 보이기 전에 또 움직이지 않게 기다리는 시간이다. 기본 300초다. 대상 추적·단계 정책은 휴지 기간이 끝나길 기다리지 않고 바로 확장(scale-out)할 수 있다. 다만 그룹이 휴지 기간 중이면 축소(scale-in)는 늦어질 수 있다고 문서가 적는다. 대상 추적·단계 정책은 대신 새 인스턴스에 **워밍업**(warmup) 시간을 둬서, 그동안은 그룹 집계 지표에 넣지 않는다. AWS는 **기본 인스턴스 워밍업**(default instance warmup)을 켜라고 강하게 권하지만, 기본으로는 꺼져 있다. 꺼져 있으면 대상 추적·단계 정책은 기본 휴지 기간 값을 워밍업 시간으로 쓴다. 비정상 인스턴스 교체는 휴지 기간이 끝나길 기다리지 않는다.
+
+### 수명 주기 후크와 인스턴스 새로 고침
+
+**수명 주기 후크**(lifecycle hook)는 시작(`autoscaling:EC2_INSTANCE_LAUNCHING`)이나 종료(`autoscaling:EC2_INSTANCE_TERMINATING`) 직전에 인스턴스를 대기 상태로 멈춘다. 시작 때는 소프트웨어 설치를 끝낸 뒤 로드 밸런서에 등록되게 하고, 종료 때는 로그를 빼낼 수 있다. 대기 시간은 기본 1시간(30~7,200초)이고, 작업이 끝나면 `complete-lifecycle-action`으로 다음 단계로 넘긴다. 시간이 다 되면 기본 결과는 `ABANDON`이다.
+
+**인스턴스 새로 고침**(instance refresh)은 새 AMI나 사용자 데이터를 담은 시작 템플릿으로 그룹 전체를 교체한다. 기본 전략은 **롤링**(rolling)으로, 묶음 단위로 종료하고 새로 띄운다. 최소 정상 비율(MinHealthyPercentage)을 따로 정하지 않으면 기본 90%를 유지하며 바꾼다(인스턴스 유지 관리 정책이 있으면 그 값).
+
+<Box kind="analogy">
+ASG는 **온도 조절기(thermostat)가 달린 난방 시스템**이다. AWS 문서도 대상 추적을 이렇게 비유한다. 목표 온도(평균 CPU 50%)를 정하면 알아서 히터(인스턴스)를 켜고 끈다. 최소·최대는 "히터는 최소 2대, 최대 10대"라는 안전 범위다.
+
+이 비유가 틀리는 지점: 히터는 켜자마자 뜨거워지지만 인스턴스는 부팅·초기화 시간이 걸린다. 그래서 워밍업, 수명 주기 후크, 예측 스케일링이 따로 있다. 또 ASG는 고장 난 히터를 스스로 새것으로 바꾼다(헬스 체크 교체).
+</Box>
+
+<Box kind="under">
+**동적 스케일링은 피드백 루프(feedback loop)처럼 돈다.** 측정(CloudWatch 지표) → 비교(목표값·경보 임계값) → 조정(원하는 용량 변경) → 다시 측정을 반복한다. 제어 루프가 잘 돌려면 두 가지가 필요하다.
+
+첫째, **지표가 용량에 반비례해야 한다.** AWS 문서는 그룹을 두 배로 키우면 지표가 절반으로 떨어지는 지표(평균 CPU, 대상당 요청 수)를 고르라고 권한다. 그래야 지표 변화가 필요한 용량 변화와 비례해서, 늘리고 줄이는 양을 정확히 정할 수 있다. 문서는 인스턴스 수에 비례해 오르내리지 않는 지표는 대상 추적에 맞지 않는다고 적는다.
+
+둘째, **측정 지연을 고려해야 한다.** 막 뜬 인스턴스는 초기화 때문에 CPU가 잠깐 높거나 아직 트래픽을 받지 않는다. 이 값을 평균에 넣으면 루프가 과하게 반응한다. 휴지 기간과 워밍업은 "앞선 조정의 효과가 지표에 보일 때까지" 루프를 기다리게 하는 장치다. 그래서 워밍업 중에는 축소가 막히고, 확장 중인 인스턴스는 다음 확장 계산 때 이미 있는 용량으로 센다.
+
+여러 대상 추적 정책의 "하나라도 늘리면 늘리고, 모두 줄일 때만 줄인다" 규칙은 비대칭 제어다. AWS 문서는 이를 "항상 가용성을 우선한다"는 의도로 설명한다.
+</Box>
+
+<Box kind="misconception">
+"ASG를 ALB에 붙이면 ALB 헬스 체크로 자동 교체된다" — 기본은 아니다. ASG는 기본으로 EC2 상태 검사만 보고 ELB 헬스 체크 결과를 무시한다. 헬스 체크 유형에 ELB를 켜야 ALB가 비정상이라 한 인스턴스를 교체한다.
+</Box>
+
+## 시험 포인트
+
+<Box kind="trap" goal="saa">
+- **"앱이 죽었는데(ALB에서 unhealthy) 인스턴스가 교체되지 않는다" → ASG 헬스 체크 유형에 ELB를 추가한다.** EC2 상태 검사는 인스턴스 상태(running인지, 상태 검사가 impaired인지)를 볼 뿐 ALB의 판정은 보지 않는다.
+- **"새 인스턴스가 부팅 중에 계속 종료·재시작된다" → 헬스 체크 유예 기간을 늘린다**(또는 시작 수명 주기 후크로 준비를 끝낸 뒤 InService로).
+- **"평균 CPU를 50% 근처로 유지" → 대상 추적.** 단계·단순 정책처럼 경보를 직접 만들 필요가 없다. 단, CLI `put-scaling-policy`에서 `--policy-type`을 생략하면 기본값은 `SimpleScaling`이다.
+- **"매주 월요일 9시에 트래픽 급증, 미리 알고 있다" → 예약 스케일링.** 패턴이 반복되는데 정확한 시각을 정하기 어렵고 부팅이 오래 걸리면 → 예측 스케일링.
+- **휴지 기간이 끝나야 다음 조정을 하는 것은 단순 스케일링 정책이다.** 대상 추적·단계 정책의 확장은 휴지 기간을 기다리지 않고, 워밍업을 쓴다. 예외도 있다. 그룹이 휴지 기간 중이면 축소는 늦어질 수 있고, 기본 인스턴스 워밍업을 정하지 않았으면 기본 휴지 기간 값이 워밍업 시간으로 쓰인다.
+- **새 AMI로 전체 교체 → 인스턴스 새로 고침**(롤링, 인스턴스 유지 관리 정책이 없으면 최소 정상 비율 기본 90%). 그룹에 새 시작 템플릿을 연결하기만 하면 기존 인스턴스는 원래 설정대로 돌고, 새로 뜨는 인스턴스부터 적용된다.
+- Task 3.2가 "Amazon EC2 Auto Scaling"을 지식 항목으로, "스케일링 동작을 할 지표와 조건 정하기"를 스킬로 든다.
+</Box>
+
+## 직접 해보기
+
+```bash
+# 예시: AWS 계정 필요, 실행 안 함
+# 1) 두 AZ의 서브넷에 ASG를 만들고 ALB 대상 그룹에 붙인다. ELB 헬스 체크를 켜고 유예 기간 300초.
+aws autoscaling create-auto-scaling-group \
+    --auto-scaling-group-name web-asg \
+    --launch-template LaunchTemplateName=web-lt,Version='$Latest' \
+    --min-size 2 \
+    --max-size 6 \
+    --desired-capacity 2 \
+    --vpc-zone-identifier "subnet-0aaa1111bbbb2222c,subnet-0ddd3333eeee4444f" \
+    --target-group-arns arn:aws:elasticloadbalancing:ap-northeast-2:123456789012:targetgroup/web-tg/0123456789abcdef \
+    --health-check-type ELB \
+    --health-check-grace-period 300 \
+    --default-instance-warmup 120
+
+# 2) 평균 CPU 50%를 목표로 하는 대상 추적 정책
+aws autoscaling put-scaling-policy \
+    --auto-scaling-group-name web-asg \
+    --policy-name cpu50 \
+    --policy-type TargetTrackingScaling \
+    --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":50.0}'
+
+# 3) 새 시작 템플릿 버전으로 롤링 교체 (정상 비율 90% 유지)
+aws autoscaling start-instance-refresh \
+    --auto-scaling-group-name web-asg \
+    --preferences '{"MinHealthyPercentage": 90, "InstanceWarmup": 120}'
+```
+
+옵션과 값(`--launch-template`의 `LaunchTemplateName=…,Version=…` 형식, `--health-check-type ELB`, `--default-instance-warmup`, `--policy-type TargetTrackingScaling`, `PredefinedMetricType`, `TargetValue`, `MinHealthyPercentage`, `InstanceWarmup`)은 `docker run --rm amazon/aws-cli autoscaling <명령> help`(`create-auto-scaling-group`, `put-scaling-policy`, `start-instance-refresh`) 출력과 대조했다. 대상 추적 정책을 만들면 출력에 ASG가 대신 만든 CloudWatch 경보 두 개(AlarmHigh, AlarmLow)의 이름이 나온다(CLI 레퍼런스 예시 기준).

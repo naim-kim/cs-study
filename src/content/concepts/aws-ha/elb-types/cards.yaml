@@ -1,0 +1,32 @@
+cards:
+  - id: alb-layer
+    type: cloze
+    front: ALB는 OSI {{c1::7}}계층, NLB는 {{c2::4}}계층, GWLB는 {{c3::3}}계층에서 동작한다.
+  - id: alb-conditions
+    front: ALB 리스너 규칙의 조건 유형 여섯 가지는?
+    back: host-header, path-pattern, http-header, http-request-method, query-string, source-ip.
+  - id: static-ip
+    front: 고정 IP와 탄력적 IP를 가질 수 있는 ELB 유형은?
+    back: NLB. 켠 AZ마다 고정 IP가 생기고, 인터넷용이면 서브넷마다 탄력적 IP 하나를 붙일 수 있다.
+    why: 고객사 방화벽 허용 목록에 IP를 고정해야 하는 문제의 단서다.
+  - id: nlb-alb-target
+    front: 고정 IP와 HTTP 경로 라우팅이 둘 다 필요할 때 쓸 수 있는 구성은?
+    back: NLB 대상 그룹의 대상 유형을 alb로 하고 ALB 하나를 NLB 뒤에 등록한다.
+  - id: gwlb-use
+    front: GWLB(Gateway Load Balancer)는 무엇을 위한 로드 밸런서인가?
+    back: 방화벽, IDS/IPS, 심층 패킷 검사 같은 가상 어플라이언스를 트래픽 경로에 투명하게 끼워 넣고 확장하기 위한 것.
+  - id: geneve-port
+    type: cloze
+    front: GWLB와 어플라이언스는 {{c1::GENEVE}} 프로토콜, 포트 {{c2::6081}}로 트래픽을 주고받는다.
+  - id: alb-targets
+    front: ALB 대상 그룹의 대상 유형은?
+    back: instance, ip, lambda.
+  - id: clb-sni
+    front: 한 HTTPS 리스너에서 도메인별 인증서 여러 개(SNI)를 쓸 수 없는 ELB 유형은?
+    back: CLB(Classic Load Balancer).
+  - id: alb-two-az
+    type: cloze
+    front: ALB를 만들려면 최소 {{c1::두}} 개 이상의 AZ를 켜야 한다.
+  - id: udp-lb
+    front: UDP 트래픽을 분산해야 할 때 고를 ELB 유형은?
+    back: NLB. NLB 리스너는 UDP를 지원하고 ALB 리스너 프로토콜은 HTTP와 HTTPS다.

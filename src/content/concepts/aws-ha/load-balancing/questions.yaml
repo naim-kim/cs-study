@@ -1,0 +1,77 @@
+questions:
+  - id: r-single-contact
+    type: short
+    stem: 클라이언트 입장에서 로드 밸런서는 어떤 역할을 하나? (두 단어)
+    answer: [단일 접점, single point of contact, 하나의 접점]
+    explanation: 클라이언트는 로드 밸런서 주소 하나만 알고, 뒤의 서버 구성이 바뀌어도 그 주소는 그대로다.
+  - id: r-alb-default-algo
+    type: short
+    stem: ALB 대상 그룹의 기본 분산 알고리즘은?
+    answer: [라운드 로빈, round robin, round_robin]
+    explanation: 기본은 라운드 로빈이고, 최소 미처리 요청이나 가중 랜덤으로 바꿀 수 있다.
+  - id: r-variable-requests
+    type: short
+    stem: 요청마다 처리 시간이 크게 다를 때 ALB에서 고를 분산 알고리즘은?
+    answer: [최소 미처리 요청, least outstanding requests, least_outstanding_requests]
+    explanation: 처리 중인 요청이 가장 적은 대상에게 보내므로 느린 요청이 몰린 서버를 피한다. 라운드 로빈은 차례만 본다.
+  - id: r-xff
+    type: short
+    stem: ALB 뒤 웹 서버가 원래 클라이언트 IP를 확인하려면 어느 HTTP 헤더를 보나?
+    answer: [X-Forwarded-For, XFF]
+    explanation: 서버 접속 로그에는 로드 밸런서 IP만 남는다. ALB는 기본으로 이 헤더에 클라이언트 IP를 덧붙여 넘긴다.
+  - id: r-fail-open
+    type: short
+    stem: ALB 대상 그룹의 모든 대상이 비정상일 때 ALB가 모든 대상에 트래픽을 보내는 동작을 무엇이라 하나?
+    answer: [fail open, 페일 오픈]
+    explanation: 정상 대상이 하나도 없으면 상태와 상관없이 알고리즘대로 모든 대상에 보낸다.
+  - id: r-nlb-unit
+    type: short
+    stem: NLB는 TCP 트래픽을 요청 단위와 연결 단위 중 어느 단위로 대상에 묶나?
+    answer: [연결 단위, 연결, connection]
+    explanation: NLB는 플로 해시로 대상을 골라 TCP 연결 하나를 끝날 때까지 같은 대상에 보낸다. 요청 내용은 보지 않는다.
+  - id: q-path-routing
+    type: mcq
+    stem: 요구 사항 — /api 요청은 API 서버 묶음으로, /images 요청은 이미지 서버 묶음으로 보내야 한다. 어떤 성격의 로드 밸런서가 필요한가?
+    choices:
+      - HTTP 요청 내용을 읽는 L7 로드 밸런서
+      - IP·포트만 보는 L4 로드 밸런서
+      - DNS 라운드 로빈
+      - 서버마다 공인 IP를 붙이고 클라이언트가 고르게 한다
+    answer: 0
+    explanation: 경로는 HTTP 요청 안에 있으므로 요청을 읽는 L7(예 ALB 경로 조건)만 나눌 수 있다. L4는 연결 정보만 보고, DNS 라운드 로빈과 공인 IP 방식은 경로를 모른다.
+    goals: [saa, interview]
+    difficulty: 1
+  - id: q-client-ip
+    type: mcq
+    stem: 요구 사항 — ALB 뒤 EC2의 Apache 로그에 모든 요청이 같은 사설 IP 몇 개에서 온 것으로 찍힌다. 감사용으로 실제 사용자 IP를 남겨야 한다. 가장 적절한 조치는?
+    choices:
+      - 로그 형식에 X-Forwarded-For 헤더 값을 넣는다
+      - EC2 보안 그룹 인바운드를 0.0.0.0/0으로 연다
+      - EC2마다 탄력적 IP를 붙인다
+      - 서브넷 NACL에 사용자 IP 대역을 허용한다
+    answer: 0
+    explanation: 로그의 사설 IP는 ALB 노드 주소다. ALB는 원래 클라이언트 IP를 X-Forwarded-For에 담아 넘기므로 그 값을 로그에 남기면 된다. 보안 그룹·NACL·탄력적 IP는 로그에 찍히는 주소를 바꾸지 않는다.
+    goals: [saa]
+    difficulty: 1
+  - id: q-stateless-multi
+    type: multi
+    stem: 로드 밸런서 뒤 웹 서버 설계에 대한 설명으로 옳은 것을 두 개 고르세요.
+    choices:
+      - 라운드 로빈에서는 같은 사용자의 다음 요청이 다른 서버로 갈 수 있다
+      - 세션 상태를 외부 저장소에 두면 고장 난 서버를 새것으로 바꾸기 쉽다
+      - 로드 밸런서는 죽은 서버 메모리의 세션을 살아 있는 서버로 옮겨 준다
+      - 대상 서버에는 반드시 공인 IP가 있어야 한다
+    answer: [0, 1]
+    explanation: 라운드 로빈은 요청마다 대상을 고르므로 사용자가 서버를 옮겨 다닌다. 상태를 밖으로 빼면 서버가 disposable해진다. 로드 밸런서는 세션을 옮기지 않고, 대상에는 사설 IP로 보낸다.
+    goals: [saa, interview]
+    difficulty: 2
+  - id: q-request-order
+    type: order
+    stem: 클라이언트가 ELB 뒤 웹 서버에 요청할 때 일어나는 순서대로 놓으세요.
+    choices:
+      - 클라이언트가 로드 밸런서 DNS 이름을 조회해 노드 IP를 받는다
+      - 클라이언트가 노드 IP 중 하나로 요청을 보낸다
+      - 노드가 알고리즘으로 건강한 대상 하나를 고른다
+      - 노드가 대상의 사설 IP로 요청을 보낸다
+    explanation: ELB 문서의 요청 라우팅 순서다. DNS가 노드 IP를 주고, 요청을 받은 노드가 건강한 대상을 골라 사설 IP로 전달한다.
+    difficulty: 2
